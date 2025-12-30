@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection Grundlagen - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🔍 Fraud Detection Grundlagen</h1>
+        <div class="module-meta">
+            <span>📅 Tag 2 - Session 2</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>🛡️ Security</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Betrugsarten im Finanzwesen verstehen</li>
+            <li>Supervised Learning für Fraud Detection anwenden</li>
+            <li>Mit unbalancierten Daten umgehen</li>
+            <li>Falsch-Positive reduzieren ohne Betrug zu übersehen</li>
+        </ul>
+
+        <h2>1. Betrugsarten im Finanzwesen</h2>
+
+        <h3>1.1 Überblick</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Betrugsart</th>
+                    <th>Beschreibung</th>
+                    <th>Typische Signale</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Kartenbetrug</td>
+                    <td>Gestohlene/gefälschte Karten</td>
+                    <td>Ungewöhnlicher Ort, hoher Betrag</td>
+                </tr>
+                <tr>
+                    <td>Account Takeover</td>
+                    <td>Übernahme fremder Konten</td>
+                    <td>Neues Gerät, Passwortänderung</td>
+                </tr>
+                <tr>
+                    <td>Identitätsbetrug</td>
+                    <td>Falsche Identität bei Kontoeröffnung</td>
+                    <td>Inkonsistente Daten, Synthetic Identity</td>
+                </tr>
+                <tr>
+                    <td>Interner Betrug</td>
+                    <td>Missbrauch durch Mitarbeiter</td>
+                    <td>Ungewöhnliche Zugriffsmuster</td>
+                </tr>
+                <tr>
+                    <td>Geldwäsche</td>
+                    <td>Verschleierung illegaler Gelder</td>
+                    <td>Strukturierung, Smurfing</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <strong>💡 Die Herausforderung:</strong>
+            <ul>
+                <li>Betrug ist selten: typisch 0.1-1% aller Transaktionen</li>
+                <li>Betrüger passen sich an: Muster ändern sich ständig</li>
+                <li>Falsch-Positive kosten: Kundenärger, Support-Aufwand</li>
+                <li>Falsch-Negative kosten mehr: Finanzielle Verluste</li>
+            </ul>
+        </div>
+
+        <h2>2. Supervised Fraud Detection</h2>
+
+        <h3>2.1 Datenaufbereitung</h3>
+        <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+def prepare_fraud_data(df):
+    """
+    Bereitet Transaktionsdaten für Fraud Detection vor
+    """
+
+    # Feature Engineering
+    df['hour'] = pd.to_datetime(df['timestamp']).dt.hour
+    df['day_of_week'] = pd.to_datetime(df['timestamp']).dt.dayofweek
+    df['is_weekend'] = df['day_of_week'].isin([5, 6]).astype(int)
+    df['is_night'] = df['hour'].isin(list(range(0, 6)) + list(range(22, 24))).astype(int)
+
+    # Aggregierte Features pro Kunde (Verhaltensprofile)
+    customer_stats = df.groupby('customer_id').agg({
+        'amount': ['mean', 'std', 'max'],
+        'merchant_category': 'nunique',
+        'transaction_id': 'count'
+    }).reset_index()
+    customer_stats.columns = ['customer_id', 'avg_amount', 'std_amount',
+                              'max_amount', 'unique_merchants', 'tx_count']
+
+    df = df.merge(customer_stats, on='customer_id', how='left')
+
+    # Abweichung vom normalen Verhalten
+    df['amount_zscore'] = (df['amount'] - df['avg_amount']) / (df['std_amount'] + 1)
+    df['is_high_amount'] = (df['amount'] > df['avg_amount'] * 3).astype(int)
+
+    # Velocity Features (Geschwindigkeit)
+    df = df.sort_values(['customer_id', 'timestamp'])
+    df['time_since_last'] = df.groupby('customer_id')['timestamp'].diff().dt.total_seconds()
+    df['rapid_succession'] = (df['time_since_last'] < 60).astype(int)
+
+    return df
+
+# Klassenverteilung prüfen
+def check_class_balance(y):
+    counts = y.value_counts()
+    print("KLASSENVERTEILUNG")
+    print("=" * 40)
+    print(f"Legitim (0): {counts[0]:,} ({counts[0]/len(y)*100:.2f}%)")
+    print(f"Betrug (1):  {counts[1]:,} ({counts[1]/len(y)*100:.2f}%)")
+    print(f"Ratio: 1:{counts[0]//counts[1]}")</code>
+        </div>
+
+        <h3>2.2 Umgang mit unbalancierten Daten</h3>
+        <div class="code-block">
+<code>from imblearn.over_sampling import SMOTE
+from imblearn.under_sampling import RandomUnderSampler
+from imblearn.pipeline import Pipeline as ImbPipeline
+
+def balance_fraud_data(X_train, y_train, method='smote'):
+    """
+    Verschiedene Methoden zum Balancieren
+    """
+
+    if method == 'smote':
+        # SMOTE: Synthetische Samples für Minderheitsklasse
+        sampler = SMOTE(random_state=42)
+        X_balanced, y_balanced = sampler.fit_resample(X_train, y_train)
+
+    elif method == 'undersample':
+        # Unterabtastung der Mehrheitsklasse
+        sampler = RandomUnderSampler(random_state=42)
+        X_balanced, y_balanced = sampler.fit_resample(X_train, y_train)
+
+    elif method == 'combined':
+        # Kombination: Erst Unterabtastung, dann SMOTE
+        over = SMOTE(sampling_strategy=0.5, random_state=42)
+        under = RandomUnderSampler(sampling_strategy=0.8, random_state=42)
+        pipeline = ImbPipeline([('under', under), ('over', over)])
+        X_balanced, y_balanced = pipeline.fit_resample(X_train, y_train)
+
+    print(f"Original: {len(y_train):,} Samples")
+    print(f"Balanced: {len(y_balanced):,} Samples")
+    print(f"Fraud-Rate: {y_balanced.mean()*100:.1f}%")
+
+    return X_balanced, y_balanced
+
+
+# Alternative: Class Weights im Modell
+def train_with_class_weights(X_train, y_train, X_test, y_test):
+    """
+    Nutzt Class Weights statt Resampling
+    """
+    from sklearn.ensemble import RandomForestClassifier
+
+    # Automatische Gewichtung
+    model = RandomForestClassifier(
+        n_estimators=100,
+        class_weight='balanced',  # Automatische Anpassung
+        random_state=42,
+        n_jobs=-1
+    )
+
+    model.fit(X_train, y_train)
+
+    # Oder manuelle Gewichte
+    # Bei 1:100 Ratio: Betrug 100x wichtiger
+    fraud_ratio = y_train.value_counts()[0] / y_train.value_counts()[1]
+    custom_weights = {0: 1, 1: fraud_ratio}
+
+    model_custom = RandomForestClassifier(
+        n_estimators=100,
+        class_weight=custom_weights,
+        random_state=42
+    )
+
+    return model</code>
+        </div>
+
+        <h3>2.3 Modell-Training</h3>
+        <div class="code-block">
+<code>from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from xgboost import XGBClassifier
+from sklearn.metrics import (
+    precision_recall_curve, average_precision_score,
+    confusion_matrix, classification_report
+)
+
+def train_fraud_models(X_train, y_train, X_test, y_test):
+    """
+    Trainiert mehrere Fraud Detection Modelle
+    """
+
+    models = {
+        'Random Forest': RandomForestClassifier(
+            n_estimators=200,
+            max_depth=10,
+            class_weight='balanced',
+            random_state=42,
+            n_jobs=-1
+        ),
+        'XGBoost': XGBClassifier(
+            n_estimators=200,
+            max_depth=6,
+            scale_pos_weight=len(y_train[y_train==0])/len(y_train[y_train==1]),
+            random_state=42,
+            use_label_encoder=False,
+            eval_metric='auc'
+        ),
+        'Gradient Boosting': GradientBoostingClassifier(
+            n_estimators=200,
+            max_depth=5,
+            learning_rate=0.05,
+            random_state=42
+        )
+    }
+
+    results = {}
+
+    for name, model in models.items():
+        print(f"\nTraining {name}...")
+        model.fit(X_train, y_train)
+
+        y_pred = model.predict(X_test)
+        y_prob = model.predict_proba(X_test)[:, 1]
+
+        # Metriken berechnen
+        results[name] = {
+            'model': model,
+            'predictions': y_pred,
+            'probabilities': y_prob,
+            'auprc': average_precision_score(y_test, y_prob),
+            'confusion_matrix': confusion_matrix(y_test, y_pred)
+        }
+
+        print(f"  AUPRC: {results[name]['auprc']:.4f}")
+
+    return results</code>
+        </div>
+
+        <h2>3. Evaluation für Fraud Detection</h2>
+
+        <div class="warning-box">
+            <strong>⚠️ Accuracy ist irreführend bei Fraud!</strong>
+            <p>
+                Bei 99.9% legitimen Transaktionen erreicht ein Modell, das alles als
+                "legitim" klassifiziert, 99.9% Accuracy - aber findet keinen Betrug!
+            </p>
+        </div>
+
+        <h3>3.1 Die richtigen Metriken</h3>
+        <div class="code-block">
+<code>def evaluate_fraud_model(y_true, y_pred, y_prob, model_name="Model"):
+    """
+    Umfassende Evaluation für Fraud Detection
+    """
+
+    print(f"\n{'='*60}")
+    print(f"EVALUATION: {model_name}")
+    print(f"{'='*60}")
+
+    # Confusion Matrix
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
+
+    print("\nCONFUSION MATRIX")
+    print(f"                  Predicted")
+    print(f"                  Legitim    Betrug")
+    print(f"Actual Legitim    {tn:>7,}   {fp:>7,}")
+    print(f"Actual Betrug     {fn:>7,}   {tp:>7,}")
+
+    # Wichtige Metriken für Fraud
+    precision = tp / (tp + fp) if (tp + fp) > 0 else 0
+    recall = tp / (tp + fn) if (tp + fn) > 0 else 0  # = Detection Rate
+    fpr = fp / (fp + tn) if (fp + tn) > 0 else 0     # = False Positive Rate
+
+    print(f"\nKERNMETRIKEN")
+    print(f"  Precision (Genauigkeit):     {precision:.2%}")
+    print(f"  Recall (Detection Rate):     {recall:.2%}")
+    print(f"  False Positive Rate:         {fpr:.2%}")
+    print(f"  F1-Score:                    {2*precision*recall/(precision+recall):.2%}")
+
+    # Area Under Precision-Recall Curve (wichtiger als ROC-AUC bei Imbalance!)
+    auprc = average_precision_score(y_true, y_prob)
+    print(f"  AUPRC:                       {auprc:.4f}")
+
+    # Business-relevante Metriken
+    print(f"\nBUSINESS IMPACT")
+    print(f"  Erkannter Betrug:            {tp:,} von {tp+fn:,}")
+    print(f"  Übersehener Betrug:          {fn:,}")
+    print(f"  Falsche Alarme:              {fp:,}")
+    print(f"  Alarm-Rate:                  {(tp+fp)/len(y_true)*100:.3f}%")
+
+    return {
+        'precision': precision,
+        'recall': recall,
+        'fpr': fpr,
+        'auprc': auprc
+    }</code>
+        </div>
+
+        <h3>3.2 Schwellenwert-Optimierung</h3>
+        <div class="code-block">
+<code>def optimize_fraud_threshold(y_true, y_prob, min_recall=0.90):
+    """
+    Findet den optimalen Schwellenwert für Fraud Detection
+
+    Ziel: Minimiere False Positives bei mindestens X% Recall
+    """
+
+    from sklearn.metrics import precision_recall_curve
+
+    precisions, recalls, thresholds = precision_recall_curve(y_true, y_prob)
+
+    # Finde Threshold mit mindestens min_recall
+    valid_idx = recalls[:-1] >= min_recall
+    if valid_idx.any():
+        # Höchste Precision bei Recall >= min_recall
+        best_idx = np.where(valid_idx)[0][np.argmax(precisions[:-1][valid_idx])]
+        best_threshold = thresholds[best_idx]
+        best_precision = precisions[best_idx]
+        best_recall = recalls[best_idx]
+    else:
+        best_threshold = 0.5
+        best_precision = 0
+        best_recall = 0
+
+    print(f"THRESHOLD-OPTIMIERUNG")
+    print(f"{'='*50}")
+    print(f"Anforderung: Mindestens {min_recall:.0%} Recall")
+    print(f"Optimaler Threshold: {best_threshold:.4f}")
+    print(f"Resultierende Precision: {best_precision:.2%}")
+    print(f"Resultierende Recall: {best_recall:.2%}")
+
+    # Threshold-Tabelle
+    print(f"\nTHRESHOLD-ANALYSE")
+    print(f"{'Threshold':>12} {'Precision':>12} {'Recall':>12} {'F1':>12}")
+    print("-" * 50)
+
+    for thresh in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:
+        y_pred = (y_prob >= thresh).astype(int)
+        if y_pred.sum() > 0:
+            p = precision_score(y_true, y_pred)
+            r = recall_score(y_true, y_pred)
+            f1 = 2*p*r/(p+r) if (p+r) > 0 else 0
+            print(f"{thresh:>12.2f} {p:>12.2%} {r:>12.2%} {f1:>12.2%}")
+
+    return best_threshold</code>
+        </div>
+
+        <h2>4. Feature Importance für Fraud</h2>
+        <div class="code-block">
+<code>import shap
+
+def explain_fraud_model(model, X_train, X_test, feature_names):
+    """
+    Erklärt Fraud Detection Modell mit SHAP
+    """
+
+    # SHAP Explainer
+    explainer = shap.TreeExplainer(model)
+    shap_values = explainer.shap_values(X_test)
+
+    # Bei Klassifikation: SHAP values für positive Klasse
+    if isinstance(shap_values, list):
+        shap_values = shap_values[1]
+
+    # Global Feature Importance
+    importance = pd.DataFrame({
+        'feature': feature_names,
+        'importance': np.abs(shap_values).mean(0)
+    }).sort_values('importance', ascending=False)
+
+    print("TOP FRAUD INDIKATOREN")
+    print("=" * 50)
+    print(importance.head(10).to_string(index=False))
+
+    # Einzelne Fraud-Fälle erklären
+    def explain_single_fraud(idx):
+        """Erklärt warum eine Transaktion als Betrug klassifiziert wurde"""
+
+        print(f"\nERKLÄRUNG FÜR TRANSAKTION {idx}")
+        print("-" * 50)
+
+        feature_contributions = pd.DataFrame({
+            'feature': feature_names,
+            'value': X_test.iloc[idx].values,
+            'shap_value': shap_values[idx]
+        }).sort_values('shap_value', key=abs, ascending=False)
+
+        print(feature_contributions.head(5).to_string(index=False))
+
+    return explainer, shap_values, importance</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Fraud Detection erfordert spezielle Metriken (AUPRC, nicht Accuracy)</li>
+                <li>Unbalancierte Daten: SMOTE, Class Weights oder kombiniert</li>
+                <li>Threshold-Optimierung: Balance zwischen Detection Rate und False Positives</li>
+                <li>Feature Engineering: Verhaltensprofile und Velocity-Features sind entscheidend</li>
+                <li>Explainability wichtig für Investigation und Compliance</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="01-kreditrisiko.html" class="nav-button">← Vorherige Session</a>
+            <a href="03-anomalie.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag2-02" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

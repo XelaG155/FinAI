@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regulatorische Landschaft - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>⚖️ Regulatorische Landschaft für AI im Finanzwesen</h1>
+        <div class="module-meta">
+            <span>📅 Tag 4 - Session 1</span>
+            <span>⏱️ 120 Minuten</span>
+            <span>📊 RegTech & Compliance</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Die wichtigsten Regulierungen für AI im Finanzsektor verstehen (DSGVO, MiFID II, Basel III/IV)</li>
+            <li>Den EU AI Act und seine Auswirkungen auf Finanz-AI kennenlernen</li>
+            <li>Regulatorische Anforderungen an AI-Systeme implementieren können</li>
+            <li>Compliance-Frameworks für AI-gestützte Finanzdienstleistungen entwickeln</li>
+            <li>Model Governance und Risk Management verstehen</li>
+        </ul>
+
+        <h2>1. Überblick: Regulierung von AI im Finanzwesen</h2>
+        <p>
+            Der Einsatz von Künstlicher Intelligenz im Finanzsektor unterliegt einer Vielzahl von Regulierungen,
+            die sowohl allgemeine Datenschutzaspekte als auch spezifische finanzrechtliche Anforderungen umfassen.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Wichtig:</strong> AI-Systeme im Finanzbereich müssen gleichzeitig mehrere regulatorische
+            Frameworks erfüllen - von Datenschutz über Finanzmarktregulierung bis hin zu spezifischen AI-Vorschriften.
+        </div>
+
+        <h2>2. DSGVO (Datenschutz-Grundverordnung)</h2>
+        <p>
+            Die DSGVO ist seit 2018 in Kraft und stellt strikte Anforderungen an die Verarbeitung personenbezogener Daten,
+            was direkte Auswirkungen auf AI-Systeme hat.
+        </p>
+
+        <h3>2.1 Zentrale DSGVO-Prinzipien für AI</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Prinzip</th>
+                    <th>Beschreibung</th>
+                    <th>AI-Implikation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Rechtmäßigkeit</td>
+                    <td>Rechtsgrundlage erforderlich</td>
+                    <td>Einwilligung oder berechtigtes Interesse für AI-Verarbeitung</td>
+                </tr>
+                <tr>
+                    <td>Zweckbindung</td>
+                    <td>Daten nur für festgelegte Zwecke</td>
+                    <td>Keine ungerechtfertigte Zweckänderung beim Re-Training</td>
+                </tr>
+                <tr>
+                    <td>Datenminimierung</td>
+                    <td>Nur notwendige Daten</td>
+                    <td>Feature Selection, Dimensionsreduktion</td>
+                </tr>
+                <tr>
+                    <td>Richtigkeit</td>
+                    <td>Daten aktuell und korrekt</td>
+                    <td>Data Quality Monitoring, regelmäßige Updates</td>
+                </tr>
+                <tr>
+                    <td>Speicherbegrenzung</td>
+                    <td>Zeitlich begrenzte Speicherung</td>
+                    <td>Data Retention Policies, automatische Löschung</td>
+                </tr>
+                <tr>
+                    <td>Integrität</td>
+                    <td>Sicherheit der Verarbeitung</td>
+                    <td>Verschlüsselung, Pseudonymisierung, Anonymisierung</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>2.2 Recht auf Erklärung (Art. 22 DSGVO)</h3>
+        <p>
+            Artikel 22 DSGVO gibt Betroffenen das Recht, nicht einer ausschließlich auf einer automatisierten
+            Verarbeitung beruhenden Entscheidung unterworfen zu werden, die rechtliche Wirkung entfaltet.
+        </p>
+
+        <div class="warning-box">
+            <strong>⚠️ Achtung:</strong> AI-Systeme, die automatisierte Entscheidungen treffen (z.B. Kreditablehnung),
+            müssen aussagekräftige Informationen über die involvierte Logik bereitstellen können.
+        </div>
+
+        <div class="code-block">
+<code># DSGVO-konforme Datenverschlüsselung für AI-Training
+import pandas as pd
+from cryptography.fernet import Fernet
+import hashlib
+
+class GDPRCompliantDataHandler:
+    """Handler für DSGVO-konforme Datenverarbeitung"""
+
+    def __init__(self, encryption_key=None):
+        if encryption_key is None:
+            encryption_key = Fernet.generate_key()
+        self.cipher = Fernet(encryption_key)
+        self.encryption_key = encryption_key
+
+    def pseudonymize(self, data, identifier_column):
+        """
+        Pseudonymisierung von Identifikatoren
+        Art. 4 Nr. 5 DSGVO
+        """
+        data = data.copy()
+        data[identifier_column] = data[identifier_column].apply(
+            lambda x: hashlib.sha256(str(x).encode()).hexdigest()
+        )
+        return data
+
+    def encrypt_sensitive_data(self, data, sensitive_columns):
+        """
+        Verschlüsselung sensibler Daten
+        Art. 32 DSGVO - Sicherheit der Verarbeitung
+        """
+        data = data.copy()
+        for col in sensitive_columns:
+            data[col] = data[col].apply(
+                lambda x: self.cipher.encrypt(str(x).encode()).decode()
+            )
+        return data
+
+    def anonymize_for_training(self, data, identifier_cols, sensitive_cols):
+        """
+        Vollständige Anonymisierung für ML-Training
+        Erwägungsgrund 26 DSGVO
+        """
+        # Entfernen direkter Identifikatoren
+        data = data.drop(columns=identifier_cols)
+
+        # Aggregation/Generalisierung
+        # Beispiel: Alter -> Altersgruppe
+        if 'age' in data.columns:
+            data['age_group'] = pd.cut(
+                data['age'],
+                bins=[0, 25, 35, 45, 55, 65, 100],
+                labels=['18-25', '26-35', '36-45', '46-55', '56-65', '65+']
+            )
+            data = data.drop('age', axis=1)
+
+        # K-Anonymity prüfen
+        return data
+
+    def implement_right_to_erasure(self, model_data, user_id):
+        """
+        Umsetzung des Rechts auf Löschung (Art. 17 DSGVO)
+        """
+        # Daten des Nutzers löschen
+        cleaned_data = model_data[model_data['user_id'] != user_id]
+
+        # Hinweis: Modell muss ggf. neu trainiert werden
+        return cleaned_data
+
+# Beispiel-Verwendung
+handler = GDPRCompliantDataHandler()
+
+# Beispiel-Daten
+df = pd.DataFrame({
+    'customer_id': [1, 2, 3, 4, 5],
+    'name': ['Max Müller', 'Anna Schmidt', 'Tom Weber', 'Lisa Klein', 'Paul Gross'],
+    'age': [28, 35, 42, 31, 55],
+    'income': [45000, 62000, 58000, 71000, 48000],
+    'credit_score': [720, 680, 750, 690, 710]
+})
+
+# Pseudonymisierung
+df_pseudo = handler.pseudonymize(df, 'customer_id')
+
+# Anonymisierung für Training
+df_anon = handler.anonymize_for_training(
+    df,
+    identifier_cols=['customer_id', 'name'],
+    sensitive_cols=[]
+)
+
+print("Anonymisierte Trainingsdaten:")
+print(df_anon.head())</code>
+        </div>
+
+        <h2>3. MiFID II (Markets in Financial Instruments Directive)</h2>
+        <p>
+            MiFID II ist die zentrale EU-Regulierung für Wertpapierfirmen und reguliert auch den Einsatz
+            von algorithmischem Trading und AI-gestützten Anlageberatungen.
+        </p>
+
+        <h3>3.1 Anforderungen an Algorithmic Trading</h3>
+        <ul>
+            <li><strong>Algorithmus-Registrierung:</strong> Handelssysteme müssen bei der Aufsicht angemeldet werden</li>
+            <li><strong>Pre-Trade Controls:</strong> Risikokontrollen vor Orderausführung</li>
+            <li><strong>Post-Trade Monitoring:</strong> Überwachung und Aufzeichnung aller Trades</li>
+            <li><strong>Kill Switch:</strong> Mechanismus zum sofortigen Stoppen des Handels</li>
+            <li><strong>Testing:</strong> Umfassende Tests vor Produktionsfreigabe</li>
+        </ul>
+
+        <div class="code-block">
+<code># MiFID II Compliance: Pre-Trade Risk Controls
+import numpy as np
+from datetime import datetime, timedelta
+
+class MiFIDCompliantTradingSystem:
+    """
+    AI-Handelssystem mit MiFID II Compliance Controls
+    """
+
+    def __init__(self, max_order_value=100000, max_daily_loss=50000):
+        self.max_order_value = max_order_value
+        self.max_daily_loss = max_daily_loss
+        self.daily_pnl = 0
+        self.kill_switch_active = False
+        self.trade_log = []
+
+    def pre_trade_checks(self, order_value, position_size):
+        """
+        Pre-Trade Controls gemäß MiFID II
+        """
+        checks_passed = True
+        rejection_reason = None
+
+        # 1. Order Value Limit
+        if abs(order_value) > self.max_order_value:
+            checks_passed = False
+            rejection_reason = "Order value exceeds limit"
+
+        # 2. Daily Loss Limit
+        if self.daily_pnl < -self.max_daily_loss:
+            checks_passed = False
+            rejection_reason = "Daily loss limit reached"
+            self.activate_kill_switch()
+
+        # 3. Position Concentration
+        if abs(position_size) > 0.1:  # Max 10% of portfolio
+            checks_passed = False
+            rejection_reason = "Position concentration too high"
+
+        # 4. Kill Switch Check
+        if self.kill_switch_active:
+            checks_passed = False
+            rejection_reason = "Kill switch is active"
+
+        return checks_passed, rejection_reason
+
+    def execute_trade(self, symbol, quantity, price, ai_signal):
+        """
+        Trade-Ausführung mit vollständiger Dokumentation
+        """
+        order_value = quantity * price
+
+        # Pre-Trade Checks
+        checks_passed, reason = self.pre_trade_checks(order_value, quantity)
+
+        trade_record = {
+            'timestamp': datetime.now(),
+            'symbol': symbol,
+            'quantity': quantity,
+            'price': price,
+            'order_value': order_value,
+            'ai_signal': ai_signal,
+            'checks_passed': checks_passed,
+            'rejection_reason': reason,
+            'executed': checks_passed
+        }
+
+        # Trade-Log für MiFID II Reporting
+        self.trade_log.append(trade_record)
+
+        if checks_passed:
+            # Simulierte Ausführung
+            pnl = np.random.randn() * 1000  # Simplified
+            self.daily_pnl += pnl
+            trade_record['pnl'] = pnl
+            print(f"✅ Trade executed: {symbol} {quantity}@{price}")
+        else:
+            print(f"❌ Trade rejected: {reason}")
+
+        return trade_record
+
+    def activate_kill_switch(self):
+        """
+        Kill Switch Aktivierung gemäß MiFID II Art. 48
+        """
+        self.kill_switch_active = True
+        print("🛑 KILL SWITCH ACTIVATED - All trading stopped")
+        self.notify_compliance_team()
+
+    def notify_compliance_team(self):
+        """
+        Benachrichtigung an Compliance bei kritischen Events
+        """
+        print("📧 Compliance team notified")
+
+    def generate_mifid_report(self):
+        """
+        MiFID II Reporting: Algorithmic Trading Reports
+        """
+        report = pd.DataFrame(self.trade_log)
+
+        summary = {
+            'total_trades': len(self.trade_log),
+            'executed_trades': sum(t['executed'] for t in self.trade_log),
+            'rejected_trades': sum(not t['executed'] for t in self.trade_log),
+            'total_pnl': self.daily_pnl,
+            'kill_switch_activated': self.kill_switch_active
+        }
+
+        return report, summary
+
+# Beispiel-Verwendung
+trading_system = MiFIDCompliantTradingSystem()
+
+# AI-generierte Handelssignale
+trading_system.execute_trade('AAPL', 100, 150.5, ai_signal=0.85)
+trading_system.execute_trade('MSFT', 200, 300.2, ai_signal=0.72)
+
+# Report generieren
+report, summary = trading_system.generate_mifid_report()
+print("\nMiFID II Trade Summary:", summary)</code>
+        </div>
+
+        <h2>4. Basel III/IV - Kapitalanforderungen für AI-Modelle</h2>
+        <p>
+            Basel III und IV definieren Eigenkapitalanforderungen für Banken und stellen besondere Anforderungen
+            an Risikomodelle, einschließlich AI-basierter Modelle.
+        </p>
+
+        <h3>4.1 Model Risk Management (SR 11-7)</h3>
+        <div class="info-box">
+            <strong>💡 Model Risk:</strong> Das Risiko finanzieller Verluste durch Entscheidungen, die auf
+            fehlerhaften oder falsch verwendeten Modellen basieren.
+        </div>
+
+        <ul>
+            <li><strong>Model Validation:</strong> Unabhängige Überprüfung durch separate Teams</li>
+            <li><strong>Back-Testing:</strong> Regelmäßige Überprüfung der Modellperformance</li>
+            <li><strong>Stress Testing:</strong> Verhalten unter extremen Bedingungen testen</li>
+            <li><strong>Model Inventory:</strong> Zentrale Dokumentation aller Modelle</li>
+            <li><strong>Governance:</strong> Klare Verantwortlichkeiten und Freigabeprozesse</li>
+        </ul>
+
+        <div class="code-block">
+<code># Basel III/IV Compliance: Model Risk Management
+import pandas as pd
+import numpy as np
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+from datetime import datetime
+
+class ModelRiskManagement:
+    """
+    Model Risk Management Framework gemäß Basel III/IV
+    """
+
+    def __init__(self, model_name, model_version):
+        self.model_name = model_name
+        self.model_version = model_version
+        self.validation_results = {}
+        self.model_metadata = {
+            'name': model_name,
+            'version': model_version,
+            'creation_date': datetime.now(),
+            'status': 'in_development'
+        }
+
+    def validate_model(self, model, X_test, y_test, X_train, y_train):
+        """
+        Umfassende Model Validation
+        """
+        print(f"🔍 Validating {self.model_name} v{self.model_version}...")
+
+        # 1. Performance Validation
+        train_predictions = model.predict(X_train)
+        test_predictions = model.predict(X_test)
+
+        self.validation_results['train_rmse'] = np.sqrt(
+            mean_squared_error(y_train, train_predictions)
+        )
+        self.validation_results['test_rmse'] = np.sqrt(
+            mean_squared_error(y_test, test_predictions)
+        )
+
+        # 2. Overfitting Check
+        performance_gap = (
+            self.validation_results['test_rmse'] -
+            self.validation_results['train_rmse']
+        )
+        self.validation_results['overfitting_detected'] = performance_gap > 0.1
+
+        # 3. Stability Check
+        self.validation_results['stability_score'] = self.check_stability(
+            model, X_test
+        )
+
+        # 4. Back-Testing
+        self.validation_results['backtesting'] = self.perform_backtesting(
+            model, X_test, y_test
+        )
+
+        return self.validation_results
+
+    def check_stability(self, model, X_test, n_perturbations=100):
+        """
+        Prüfung der Modellstabilität bei Input-Perturbationen
+        """
+        base_predictions = model.predict(X_test)
+        perturbation_variance = []
+
+        for _ in range(n_perturbations):
+            # Kleine Störungen hinzufügen
+            X_perturbed = X_test + np.random.normal(0, 0.01, X_test.shape)
+            perturbed_predictions = model.predict(X_perturbed)
+            variance = np.mean(
+                np.abs(perturbed_predictions - base_predictions)
+            )
+            perturbation_variance.append(variance)
+
+        stability_score = 1 / (1 + np.mean(perturbation_variance))
+        return stability_score
+
+    def perform_backtesting(self, model, X_test, y_test, window_size=50):
+        """
+        Rolling Window Backtesting
+        """
+        backtesting_results = []
+
+        for i in range(0, len(X_test) - window_size, window_size):
+            window_X = X_test[i:i+window_size]
+            window_y = y_test[i:i+window_size]
+
+            predictions = model.predict(window_X)
+            window_rmse = np.sqrt(mean_squared_error(window_y, predictions))
+
+            backtesting_results.append({
+                'window': i // window_size,
+                'rmse': window_rmse
+            })
+
+        return pd.DataFrame(backtesting_results)
+
+    def stress_testing(self, model, X_test, stress_scenarios):
+        """
+        Stress Testing unter extremen Szenarien
+        Basel III Säule 2
+        """
+        stress_results = {}
+
+        for scenario_name, scenario_func in stress_scenarios.items():
+            X_stressed = scenario_func(X_test)
+            predictions = model.predict(X_stressed)
+
+            stress_results[scenario_name] = {
+                'mean_prediction': np.mean(predictions),
+                'std_prediction': np.std(predictions),
+                'min_prediction': np.min(predictions),
+                'max_prediction': np.max(predictions)
+            }
+
+        return stress_results
+
+    def approve_for_production(self, approval_criteria):
+        """
+        Freigabe für Produktion basierend auf Validierungskriterien
+        """
+        approved = True
+        reasons = []
+
+        # Kriterien prüfen
+        if self.validation_results.get('overfitting_detected', True):
+            approved = False
+            reasons.append("Overfitting detected")
+
+        if self.validation_results.get('test_rmse', float('inf')) > approval_criteria.get('max_rmse', 0.1):
+            approved = False
+            reasons.append("RMSE exceeds threshold")
+
+        if self.validation_results.get('stability_score', 0) < approval_criteria.get('min_stability', 0.8):
+            approved = False
+            reasons.append("Insufficient stability")
+
+        if approved:
+            self.model_metadata['status'] = 'approved'
+            self.model_metadata['approval_date'] = datetime.now()
+            print("✅ Model approved for production")
+        else:
+            self.model_metadata['status'] = 'rejected'
+            print(f"❌ Model rejected: {', '.join(reasons)}")
+
+        return approved, reasons
+
+# Beispiel-Verwendung
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.datasets import make_regression
+
+# Dummy-Daten
+X, y = make_regression(n_samples=1000, n_features=20, noise=0.1, random_state=42)
+X_train, X_test = X[:800], X[800:]
+y_train, y_test = y[:800], y[800:]
+
+# Model Risk Management
+mrm = ModelRiskManagement("CreditRiskModel", "2.1")
+
+# Modell trainieren
+model = RandomForestRegressor(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+
+# Validation durchführen
+validation_results = mrm.validate_model(model, X_test, y_test, X_train, y_train)
+
+# Freigabe prüfen
+approval_criteria = {'max_rmse': 50, 'min_stability': 0.7}
+approved, reasons = mrm.approve_for_production(approval_criteria)</code>
+        </div>
+
+        <h2>5. EU AI Act - Die neue AI-Regulierung</h2>
+        <p>
+            Der EU AI Act, verabschiedet 2024, ist das weltweit erste umfassende Gesetz zur Regulierung
+            von Künstlicher Intelligenz. Er klassifiziert AI-Systeme nach Risikoklassen.
+        </p>
+
+        <h3>5.1 Risikoklassifizierung</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Risikostufe</th>
+                    <th>Beispiele (Finanz)</th>
+                    <th>Anforderungen</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Unannehmbares Risiko</strong></td>
+                    <td>Social Scoring durch Banken</td>
+                    <td>❌ Verboten</td>
+                </tr>
+                <tr>
+                    <td><strong>Hohes Risiko</strong></td>
+                    <td>Kreditscoring, Bonitätsprüfung</td>
+                    <td>✅ Strenge Auflagen, Konformitätsbewertung</td>
+                </tr>
+                <tr>
+                    <td><strong>Begrenztes Risiko</strong></td>
+                    <td>Chatbots, Kundenservice</td>
+                    <td>⚠️ Transparenzpflichten</td>
+                </tr>
+                <tr>
+                    <td><strong>Minimales Risiko</strong></td>
+                    <td>Spam-Filter, Datenanalyse</td>
+                    <td>✅ Keine besonderen Pflichten</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>5.2 Anforderungen an Hochrisiko-AI-Systeme</h3>
+        <ul>
+            <li><strong>Risikomanagement:</strong> Kontinuierliches Risikomanagement-System</li>
+            <li><strong>Datenqualität:</strong> Hohe Standards für Trainingsdaten</li>
+            <li><strong>Technische Dokumentation:</strong> Umfassende System-Dokumentation</li>
+            <li><strong>Aufzeichnungen:</strong> Automatische Logging-Mechanismen</li>
+            <li><strong>Transparenz:</strong> Informationen für Nutzer bereitstellen</li>
+            <li><strong>Menschliche Aufsicht:</strong> Human-in-the-loop Mechanismen</li>
+            <li><strong>Robustheit:</strong> Cybersecurity und Zuverlässigkeit</li>
+        </ul>
+
+        <div class="code-block">
+<code># EU AI Act Compliance Framework
+import json
+from datetime import datetime
+from typing import Dict, List, Any
+
+class EUAIActCompliance:
+    """
+    Compliance Framework für EU AI Act
+    """
+
+    RISK_LEVELS = {
+        'unacceptable': 0,  # Verboten
+        'high': 3,
+        'limited': 2,
+        'minimal': 1
+    }
+
+    def __init__(self, system_name: str, purpose: str):
+        self.system_name = system_name
+        self.purpose = purpose
+        self.risk_level = None
+        self.compliance_documentation = {
+            'system_name': system_name,
+            'purpose': purpose,
+            'creation_date': datetime.now().isoformat(),
+            'risk_assessment': {},
+            'data_governance': {},
+            'technical_documentation': {},
+            'human_oversight': {},
+            'audit_trail': []
+        }
+
+    def assess_risk_level(self, application_domain: str,
+                         decision_impact: str) -> str:
+        """
+        Risikoklassifizierung gemäß EU AI Act Annex III
+        """
+        # Hochrisiko-Bereiche im Finanzsektor
+        high_risk_domains = [
+            'credit_scoring',
+            'loan_approval',
+            'insurance_underwriting',
+            'creditworthiness_assessment'
+        ]
+
+        if application_domain in high_risk_domains:
+            if decision_impact in ['automatic', 'significant']:
+                self.risk_level = 'high'
+            else:
+                self.risk_level = 'limited'
+        else:
+            self.risk_level = 'minimal'
+
+        self.compliance_documentation['risk_assessment'] = {
+            'risk_level': self.risk_level,
+            'domain': application_domain,
+            'impact': decision_impact,
+            'assessment_date': datetime.now().isoformat()
+        }
+
+        return self.risk_level
+
+    def document_data_governance(self, training_data_info: Dict):
+        """
+        Daten-Governance Dokumentation (Art. 10 EU AI Act)
+        """
+        required_fields = [
+            'data_sources',
+            'data_quality_measures',
+            'bias_mitigation',
+            'data_minimization',
+            'data_retention_policy'
+        ]
+
+        for field in required_fields:
+            if field not in training_data_info:
+                raise ValueError(f"Missing required field: {field}")
+
+        self.compliance_documentation['data_governance'] = {
+            **training_data_info,
+            'documented_date': datetime.now().isoformat()
+        }
+
+    def implement_human_oversight(self, oversight_config: Dict):
+        """
+        Human Oversight Implementation (Art. 14 EU AI Act)
+        """
+        self.compliance_documentation['human_oversight'] = {
+            'oversight_level': oversight_config.get('level', 'human-in-the-loop'),
+            'override_capability': oversight_config.get('can_override', True),
+            'monitoring_frequency': oversight_config.get('frequency', 'continuous'),
+            'responsible_persons': oversight_config.get('persons', []),
+            'escalation_procedure': oversight_config.get('escalation', '')
+        }
+
+    def log_decision(self, input_data: Dict, output: Any,
+                    confidence: float, human_reviewed: bool = False):
+        """
+        Automatische Protokollierung (Art. 12 EU AI Act)
+        """
+        log_entry = {
+            'timestamp': datetime.now().isoformat(),
+            'input_data_hash': hash(str(input_data)),  # Simplified
+            'output': output,
+            'confidence': confidence,
+            'human_reviewed': human_reviewed,
+            'system_version': '1.0'  # Track system version
+        }
+
+        self.compliance_documentation['audit_trail'].append(log_entry)
+
+    def generate_technical_documentation(self, model_info: Dict):
+        """
+        Technische Dokumentation (Annex IV EU AI Act)
+        """
+        required_sections = [
+            'general_description',
+            'development_process',
+            'data_requirements',
+            'performance_metrics',
+            'risk_management',
+            'validation_procedures',
+            'computational_resources'
+        ]
+
+        self.compliance_documentation['technical_documentation'] = {
+            'model_architecture': model_info.get('architecture', ''),
+            'training_procedure': model_info.get('training', ''),
+            'performance_metrics': model_info.get('metrics', {}),
+            'limitations': model_info.get('limitations', []),
+            'validation_results': model_info.get('validation', {}),
+            'documentation_date': datetime.now().isoformat()
+        }
+
+    def generate_transparency_notice(self) -> str:
+        """
+        Transparenz-Information für Nutzer (Art. 13 EU AI Act)
+        """
+        notice = f"""
+        🤖 AI-SYSTEM INFORMATION
+
+        Dieses System verwendet Künstliche Intelligenz.
+
+        System: {self.system_name}
+        Zweck: {self.purpose}
+        Risikostufe: {self.risk_level}
+
+        Sie haben das Recht auf:
+        - Information über die Funktionsweise des Systems
+        - Menschliche Überprüfung automatisierter Entscheidungen
+        - Widerspruch gegen automatisierte Entscheidungen
+
+        Kontakt: ai-compliance@finai-academy.de
+        """
+        return notice
+
+    def export_compliance_report(self, filepath: str):
+        """
+        Export der vollständigen Compliance-Dokumentation
+        """
+        with open(filepath, 'w', encoding='utf-8') as f:
+            json.dump(self.compliance_documentation, f, indent=2,
+                     ensure_ascii=False)
+        print(f"✅ Compliance report exported to {filepath}")
+
+# Beispiel-Verwendung
+ai_system = EUAIActCompliance(
+    system_name="CreditDecisionAI",
+    purpose="Automated credit approval for consumer loans"
+)
+
+# 1. Risikobewertung
+risk_level = ai_system.assess_risk_level(
+    application_domain='credit_scoring',
+    decision_impact='automatic'
+)
+print(f"Risk Level: {risk_level}")
+
+# 2. Daten-Governance dokumentieren
+ai_system.document_data_governance({
+    'data_sources': ['Credit Bureau', 'Transaction History', 'Income Verification'],
+    'data_quality_measures': 'Automated validation, manual review',
+    'bias_mitigation': 'Fairness constraints, demographic parity testing',
+    'data_minimization': 'Only necessary features used',
+    'data_retention_policy': '7 years as per regulatory requirements'
+})
+
+# 3. Human Oversight konfigurieren
+ai_system.implement_human_oversight({
+    'level': 'human-in-the-loop',
+    'can_override': True,
+    'frequency': 'all high-value decisions',
+    'persons': ['Credit Officer A', 'Credit Officer B'],
+    'escalation': 'Manager review for declined high-value applications'
+})
+
+# 4. Entscheidung protokollieren
+ai_system.log_decision(
+    input_data={'income': 50000, 'credit_score': 720, 'debt_ratio': 0.3},
+    output='approved',
+    confidence=0.89,
+    human_reviewed=False
+)
+
+# 5. Transparenz-Hinweis generieren
+notice = ai_system.generate_transparency_notice()
+print(notice)
+
+# 6. Compliance-Report exportieren
+ai_system.export_compliance_report('eu_ai_act_compliance_report.json')</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li><strong>DSGVO:</strong> Datenschutz, Pseudonymisierung, Recht auf Erklärung</li>
+                <li><strong>MiFID II:</strong> Algorithmic Trading Controls, Pre-Trade Checks, Kill Switch</li>
+                <li><strong>Basel III/IV:</strong> Model Risk Management, Validation, Stress Testing</li>
+                <li><strong>EU AI Act:</strong> Risikoklassifizierung, besondere Anforderungen für Hochrisiko-AI</li>
+                <li><strong>Compliance:</strong> Dokumentation, Human Oversight, Audit Trails sind essentiell</li>
+            </ul>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Wichtige Hinweise:</strong>
+            <ul>
+                <li>AI-Systeme im Finanzbereich unterliegen multiplen regulatorischen Frameworks</li>
+                <li>Hochrisiko-AI (Kreditscoring) erfordert umfassende Compliance-Maßnahmen</li>
+                <li>Technische und organisatorische Maßnahmen müssen Hand in Hand gehen</li>
+                <li>Regelmäßige Updates und Anpassungen an neue Regulierungen erforderlich</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="../../index.html#tag4" class="nav-button">← Zurück zur Übersicht</a>
+            <a href="02-kyc-aml.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag4-01" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

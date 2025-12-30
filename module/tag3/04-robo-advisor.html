@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robo-Advisors - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🤖 Robo-Advisors: Automatisierte Anlageberatung</h1>
+        <div class="module-meta">
+            <span>📅 Tag 3 - Session 4</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>📊 Wealth Management</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Robo-Advisor Architektur und Komponenten verstehen</li>
+            <li>Risk Profiling und Kundensegmentierung implementieren</li>
+            <li>Automatisierte Asset Allocation Strategien entwickeln</li>
+            <li>Portfolio Rebalancing und Tax-Loss Harvesting automatisieren</li>
+        </ul>
+
+        <h2>1. Was sind Robo-Advisors?</h2>
+
+        <h3>1.1 Definition und Marktüberblick</h3>
+        <p>
+            <strong>Robo-Advisors</strong> sind digitale Plattformen, die automatisierte,
+            algorithmusbasierte Finanzplanung und Anlageberatung anbieten - mit minimaler
+            menschlicher Intervention.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Kernkomponenten eines Robo-Advisors:</strong>
+            <ul>
+                <li><strong>Risk Profiling:</strong> Automatische Ermittlung der Risikobereitschaft</li>
+                <li><strong>Goal Planning:</strong> Definition und Tracking von Anlagezielen</li>
+                <li><strong>Asset Allocation:</strong> Optimale Portfolio-Zusammenstellung</li>
+                <li><strong>Rebalancing:</strong> Automatisches Wiederausrichten des Portfolios</li>
+                <li><strong>Tax Optimization:</strong> Steueroptimierung (Tax-Loss Harvesting)</li>
+                <li><strong>Reporting:</strong> Performance-Berichte und Transparenz</li>
+            </ul>
+        </div>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Anbieter</th>
+                    <th>Besonderheit</th>
+                    <th>Zielgruppe</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Betterment</strong></td>
+                    <td>Goal-based Investing, Tax-Loss Harvesting</td>
+                    <td>Retail-Investoren</td>
+                </tr>
+                <tr>
+                    <td><strong>Wealthfront</strong></td>
+                    <td>Direct Indexing, Financial Planning</td>
+                    <td>Tech-affine Millennials</td>
+                </tr>
+                <tr>
+                    <td><strong>Vanguard Digital</strong></td>
+                    <td>Low-Cost ETFs, Hybrid-Beratung</td>
+                    <td>Kostenorientierte Anleger</td>
+                </tr>
+                <tr>
+                    <td><strong>Scalable Capital</strong></td>
+                    <td>VaR-basierte Risikokontrolle</td>
+                    <td>Europäische Investoren</td>
+                </tr>
+                <tr>
+                    <td><strong>Trade Republic</strong></td>
+                    <td>Sparplan-Automatisierung</td>
+                    <td>Einsteiger, Sparer</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Risk Profiling und Kundensegmentierung</h2>
+
+        <h3>2.1 Risk Assessment Questionnaire</h3>
+        <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+from dataclasses import dataclass
+from typing import List, Dict
+
+@dataclass
+class Question:
+    """Einzelne Risiko-Frage"""
+    question_id: str
+    text: str
+    question_type: str  # multiple_choice, scale, numeric
+    options: List[Dict]  # [{"text": "...", "score": int}]
+    weight: float = 1.0  # Gewichtung der Frage
+
+class RiskProfiler:
+    """
+    Automatisches Risk Profiling für Robo-Advisor
+    """
+    def __init__(self):
+        self.questions = self._create_questionnaire()
+
+    def _create_questionnaire(self) -> List[Question]:
+        """Erstellt Risk Assessment Fragebogen"""
+        return [
+            Question(
+                question_id="age",
+                text="Wie alt sind Sie?",
+                question_type="numeric",
+                options=[
+                    {"range": (18, 30), "score": 5},
+                    {"range": (31, 45), "score": 4},
+                    {"range": (46, 60), "score": 3},
+                    {"range": (61, 75), "score": 2},
+                    {"range": (76, 100), "score": 1}
+                ],
+                weight=1.5
+            ),
+            Question(
+                question_id="investment_horizon",
+                text="Wie lange planen Sie, Ihr Geld anzulegen?",
+                question_type="multiple_choice",
+                options=[
+                    {"text": "< 2 Jahre", "score": 1},
+                    {"text": "2-5 Jahre", "score": 2},
+                    {"text": "5-10 Jahre", "score": 3},
+                    {"text": "10-20 Jahre", "score": 4},
+                    {"text": "> 20 Jahre", "score": 5}
+                ],
+                weight=2.0
+            ),
+            Question(
+                question_id="investment_experience",
+                text="Wie viel Erfahrung haben Sie mit Wertpapieranlagen?",
+                question_type="multiple_choice",
+                options=[
+                    {"text": "Keine Erfahrung", "score": 1},
+                    {"text": "Grundkenntnisse", "score": 2},
+                    {"text": "Moderate Erfahrung", "score": 3},
+                    {"text": "Erfahrener Investor", "score": 4},
+                    {"text": "Professioneller Investor", "score": 5}
+                ],
+                weight=1.2
+            ),
+            Question(
+                question_id="loss_tolerance",
+                text="Ihr Portfolio verliert 20% in einem Monat. Was tun Sie?",
+                question_type="multiple_choice",
+                options=[
+                    {"text": "Sofort alles verkaufen", "score": 1},
+                    {"text": "Teilweise verkaufen", "score": 2},
+                    {"text": "Nichts tun", "score": 3},
+                    {"text": "Nachkaufen bei niedrigen Preisen", "score": 4},
+                    {"text": "Massiv nachkaufen", "score": 5}
+                ],
+                weight=2.5
+            ),
+            Question(
+                question_id="income_stability",
+                text="Wie stabil ist Ihr Einkommen?",
+                question_type="multiple_choice",
+                options=[
+                    {"text": "Sehr unsicher", "score": 1},
+                    {"text": "Unsicher", "score": 2},
+                    {"text": "Durchschnittlich", "score": 3},
+                    {"text": "Stabil", "score": 4},
+                    {"text": "Sehr stabil", "score": 5}
+                ],
+                weight=1.0
+            ),
+            Question(
+                question_id="financial_cushion",
+                text="Wie viele Monatsausgaben haben Sie als Notfallreserve?",
+                question_type="multiple_choice",
+                options=[
+                    {"text": "< 3 Monate", "score": 1},
+                    {"text": "3-6 Monate", "score": 2},
+                    {"text": "6-12 Monate", "score": 3},
+                    {"text": "> 12 Monate", "score": 4}
+                ],
+                weight=1.3
+            )
+        ]
+
+    def calculate_risk_score(self, answers: Dict[str, any]) -> Dict:
+        """
+        Berechnet Risk Score aus Antworten
+
+        Returns:
+            {
+                'raw_score': float,
+                'normalized_score': float (0-100),
+                'risk_category': str,
+                'recommended_allocation': dict
+            }
+        """
+        total_score = 0
+        total_weight = 0
+
+        for question in self.questions:
+            answer = answers.get(question.question_id)
+            if answer is None:
+                continue
+
+            # Score für diese Frage ermitteln
+            if question.question_type == "numeric":
+                # Finde passenden Range
+                for option in question.options:
+                    if option["range"][0] <= answer <= option["range"][1]:
+                        score = option["score"]
+                        break
+            else:  # multiple_choice
+                score = answer  # Direkt der Score
+
+            total_score += score * question.weight
+            total_weight += question.weight * 5  # Max score per question = 5
+
+        # Normalisiere auf 0-100
+        normalized_score = (total_score / total_weight) * 100
+
+        # Risk Category
+        if normalized_score < 20:
+            risk_category = "Very Conservative"
+            equity_allocation = 0.20
+        elif normalized_score < 40:
+            risk_category = "Conservative"
+            equity_allocation = 0.40
+        elif normalized_score < 60:
+            risk_category = "Moderate"
+            equity_allocation = 0.60
+        elif normalized_score < 80:
+            risk_category = "Growth"
+            equity_allocation = 0.80
+        else:
+            risk_category = "Aggressive"
+            equity_allocation = 0.95
+
+        return {
+            'raw_score': total_score,
+            'normalized_score': normalized_score,
+            'risk_category': risk_category,
+            'recommended_allocation': {
+                'equities': equity_allocation,
+                'bonds': 1 - equity_allocation
+            }
+        }
+
+
+# Beispiel: Risk Profiling
+profiler = RiskProfiler()
+
+client_answers = {
+    'age': 35,
+    'investment_horizon': 4,  # 10-20 Jahre
+    'investment_experience': 3,  # Moderate
+    'loss_tolerance': 3,  # Nichts tun
+    'income_stability': 4,  # Stabil
+    'financial_cushion': 3  # 6-12 Monate
+}
+
+risk_profile = profiler.calculate_risk_score(client_answers)
+
+print("RISK PROFILE ASSESSMENT")
+print("=" * 60)
+print(f"Risk Score: {risk_profile['normalized_score']:.1f}/100")
+print(f"Risk Category: {risk_profile['risk_category']}")
+print(f"\nRecommended Allocation:")
+print(f"  Equities: {risk_profile['recommended_allocation']['equities']:.0%}")
+print(f"  Bonds:    {risk_profile['recommended_allocation']['bonds']:.0%}")</code>
+        </div>
+
+        <h3>2.2 Advanced Client Segmentation</h3>
+        <div class="code-block">
+<code>from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
+class ClientSegmentation:
+    """
+    ML-basierte Kundensegmentierung für personalisierte Portfolios
+    """
+    def __init__(self, n_segments: int = 5):
+        self.n_segments = n_segments
+        self.scaler = StandardScaler()
+        self.kmeans = KMeans(n_clusters=n_segments, random_state=42)
+
+    def create_features(self, client_data: pd.DataFrame) -> pd.DataFrame:
+        """
+        Erstellt Features für Segmentierung
+        """
+        features = client_data[['age', 'income', 'net_worth',
+                                'investment_horizon', 'risk_tolerance']].copy()
+
+        # Zusätzliche Features
+        features['income_to_networth'] = features['income'] / features['net_worth']
+        features['risk_capacity'] = (
+            features['net_worth'] * features['investment_horizon'] / features['age']
+        )
+
+        return features
+
+    def fit(self, client_data: pd.DataFrame):
+        """Trainiert Segmentierungsmodell"""
+        features = self.create_features(client_data)
+        features_scaled = self.scaler.fit_transform(features)
+        self.kmeans.fit(features_scaled)
+
+    def predict_segment(self, client_data: pd.DataFrame) -> np.ndarray:
+        """Ordnet Kunden Segmenten zu"""
+        features = self.create_features(client_data)
+        features_scaled = self.scaler.transform(features)
+        return self.kmeans.predict(features_scaled)
+
+    def get_segment_profiles(self, client_data: pd.DataFrame) -> pd.DataFrame:
+        """Analysiert Segment-Profile"""
+        features = self.create_features(client_data)
+        segments = self.predict_segment(client_data)
+
+        features['segment'] = segments
+
+        # Durchschnittswerte pro Segment
+        profiles = features.groupby('segment').agg({
+            'age': 'mean',
+            'income': 'mean',
+            'net_worth': 'mean',
+            'investment_horizon': 'mean',
+            'risk_tolerance': 'mean',
+            'risk_capacity': 'mean'
+        }).round(2)
+
+        return profiles</code>
+        </div>
+
+        <h2>3. Automatisierte Asset Allocation</h2>
+
+        <h3>3.1 Model Portfolios und ETF-Auswahl</h3>
+        <div class="code-block">
+<code>class ModelPortfolioBuilder:
+    """
+    Erstellt Model Portfolios basierend auf Risk Profile
+    """
+    def __init__(self):
+        self.etf_universe = self._define_etf_universe()
+
+    def _define_etf_universe(self) -> pd.DataFrame:
+        """
+        Definiert ETF-Universum für Portfolio-Konstruktion
+        """
+        etfs = pd.DataFrame({
+            'ticker': ['VTI', 'VXUS', 'BND', 'BNDX', 'VNQ', 'GLD', 'TIP'],
+            'name': [
+                'US Total Stock Market',
+                'International Stocks',
+                'US Total Bond Market',
+                'International Bonds',
+                'Real Estate (REITs)',
+                'Gold',
+                'Inflation-Protected Bonds'
+            ],
+            'asset_class': [
+                'US_Equity', 'International_Equity', 'US_Bonds',
+                'International_Bonds', 'Real_Estate', 'Commodities',
+                'Inflation_Protected'
+            ],
+            'expense_ratio': [0.03, 0.08, 0.04, 0.07, 0.12, 0.17, 0.05],
+            'expected_return': [0.08, 0.07, 0.03, 0.025, 0.06, 0.02, 0.025],
+            'expected_volatility': [0.18, 0.22, 0.04, 0.05, 0.20, 0.15, 0.03]
+        })
+
+        return etfs
+
+    def build_model_portfolio(self, risk_category: str,
+                             esg_preference: bool = False) -> Dict:
+        """
+        Erstellt Model Portfolio für Risk Category
+
+        risk_category: Very Conservative, Conservative, Moderate, Growth, Aggressive
+        esg_preference: Bevorzugung von ESG-konformen ETFs
+        """
+        # Basis-Allokationen
+        allocations = {
+            'Very Conservative': {
+                'US_Equity': 0.10,
+                'International_Equity': 0.05,
+                'US_Bonds': 0.50,
+                'International_Bonds': 0.20,
+                'Inflation_Protected': 0.15
+            },
+            'Conservative': {
+                'US_Equity': 0.25,
+                'International_Equity': 0.15,
+                'US_Bonds': 0.35,
+                'International_Bonds': 0.15,
+                'Real_Estate': 0.05,
+                'Inflation_Protected': 0.05
+            },
+            'Moderate': {
+                'US_Equity': 0.40,
+                'International_Equity': 0.20,
+                'US_Bonds': 0.20,
+                'International_Bonds': 0.10,
+                'Real_Estate': 0.07,
+                'Commodities': 0.03
+            },
+            'Growth': {
+                'US_Equity': 0.55,
+                'International_Equity': 0.25,
+                'US_Bonds': 0.10,
+                'Real_Estate': 0.07,
+                'Commodities': 0.03
+            },
+            'Aggressive': {
+                'US_Equity': 0.65,
+                'International_Equity': 0.30,
+                'Real_Estate': 0.05
+            }
+        }
+
+        target_allocation = allocations.get(risk_category, allocations['Moderate'])
+
+        # ETFs auswählen
+        portfolio = []
+        for asset_class, weight in target_allocation.items():
+            # Finde besten ETF für Asset Class
+            etf = self.etf_universe[
+                self.etf_universe['asset_class'] == asset_class
+            ].iloc[0]
+
+            portfolio.append({
+                'ticker': etf['ticker'],
+                'name': etf['name'],
+                'asset_class': asset_class,
+                'weight': weight,
+                'expense_ratio': etf['expense_ratio']
+            })
+
+        portfolio_df = pd.DataFrame(portfolio)
+
+        # Portfolio-Metriken
+        expected_return = np.sum(
+            portfolio_df['weight'] *
+            [self.etf_universe[self.etf_universe['ticker'] == t]['expected_return'].values[0]
+             for t in portfolio_df['ticker']]
+        )
+
+        expected_vol = np.sqrt(np.sum(
+            (portfolio_df['weight'] ** 2) *
+            [self.etf_universe[self.etf_universe['ticker'] == t]['expected_volatility'].values[0] ** 2
+             for t in portfolio_df['ticker']]
+        ))  # Vereinfachte Berechnung (ohne Korrelationen)
+
+        blended_expense_ratio = np.sum(portfolio_df['weight'] * portfolio_df['expense_ratio'])
+
+        return {
+            'portfolio': portfolio_df,
+            'expected_return': expected_return,
+            'expected_volatility': expected_vol,
+            'sharpe_ratio': expected_return / expected_vol,
+            'expense_ratio': blended_expense_ratio
+        }
+
+
+# Beispiel
+builder = ModelPortfolioBuilder()
+moderate_portfolio = builder.build_model_portfolio('Moderate')
+
+print("\nMODEL PORTFOLIO: Moderate")
+print("=" * 70)
+print(moderate_portfolio['portfolio'].to_string(index=False))
+print(f"\nExpected Return:     {moderate_portfolio['expected_return']:.2%}")
+print(f"Expected Volatility: {moderate_portfolio['expected_volatility']:.2%}")
+print(f"Sharpe Ratio:        {moderate_portfolio['sharpe_ratio']:.2f}")
+print(f"Expense Ratio:       {moderate_portfolio['expense_ratio']:.2%}")</code>
+        </div>
+
+        <h2>4. Portfolio Rebalancing</h2>
+
+        <h3>4.1 Automatisches Rebalancing</h3>
+        <div class="code-block">
+<code>class PortfolioRebalancer:
+    """
+    Automatisches Portfolio Rebalancing
+    """
+    def __init__(self, target_allocation: pd.DataFrame,
+                 threshold: float = 0.05,
+                 min_trade_size: float = 100):
+        """
+        target_allocation: DataFrame mit Spalten [ticker, target_weight]
+        threshold: Rebalancing-Schwelle (5% = 0.05)
+        min_trade_size: Minimale Handelsgröße in $
+        """
+        self.target_allocation = target_allocation.set_index('ticker')
+        self.threshold = threshold
+        self.min_trade_size = min_trade_size
+
+    def check_rebalancing_needed(self, current_holdings: pd.DataFrame,
+                                 current_prices: pd.Series) -> bool:
+        """
+        Prüft ob Rebalancing nötig ist
+
+        current_holdings: DataFrame [ticker, quantity]
+        current_prices: Series mit aktuellen Preisen
+        """
+        # Aktuellen Portfolio-Wert berechnen
+        current_holdings = current_holdings.set_index('ticker')
+        current_values = current_holdings['quantity'] * current_prices
+        total_value = current_values.sum()
+
+        # Aktuelle Gewichte
+        current_weights = current_values / total_value
+
+        # Abweichung von Target
+        for ticker in self.target_allocation.index:
+            current_weight = current_weights.get(ticker, 0)
+            target_weight = self.target_allocation.loc[ticker, 'target_weight']
+
+            drift = abs(current_weight - target_weight)
+
+            # Wenn irgendein Asset über Threshold driftet → Rebalancing
+            if drift > self.threshold:
+                return True
+
+        return False
+
+    def calculate_rebalancing_trades(self, current_holdings: pd.DataFrame,
+                                    current_prices: pd.Series,
+                                    cash_available: float = 0) -> pd.DataFrame:
+        """
+        Berechnet notwendige Trades für Rebalancing
+        """
+        current_holdings = current_holdings.set_index('ticker')
+
+        # Aktueller Portfolio-Wert
+        current_values = current_holdings['quantity'] * current_prices
+        total_value = current_values.sum() + cash_available
+
+        # Ziel-Werte
+        target_values = self.target_allocation['target_weight'] * total_value
+
+        # Differenzen
+        trades = []
+        for ticker in self.target_allocation.index:
+            current_qty = current_holdings.loc[ticker, 'quantity'] if ticker in current_holdings.index else 0
+            current_value = current_qty * current_prices[ticker]
+            target_value = target_values[ticker]
+
+            value_diff = target_value - current_value
+            shares_diff = value_diff / current_prices[ticker]
+
+            # Nur traden wenn über min_trade_size
+            if abs(value_diff) > self.min_trade_size:
+                trades.append({
+                    'ticker': ticker,
+                    'current_shares': current_qty,
+                    'current_value': current_value,
+                    'target_value': target_value,
+                    'value_diff': value_diff,
+                    'shares_to_trade': shares_diff,
+                    'action': 'BUY' if shares_diff > 0 else 'SELL'
+                })
+
+        return pd.DataFrame(trades)
+
+    def execute_rebalancing(self, trades: pd.DataFrame,
+                           execution_cost: float = 0.0) -> Dict:
+        """
+        Simuliert Rebalancing-Ausführung
+
+        execution_cost: Kosten pro Trade ($ oder %)
+        """
+        total_turnover = trades['value_diff'].abs().sum()
+        num_trades = len(trades)
+        total_cost = num_trades * execution_cost
+
+        return {
+            'trades': trades,
+            'total_turnover': total_turnover,
+            'num_trades': num_trades,
+            'total_cost': total_cost
+        }
+
+
+# Beispiel: Rebalancing
+target_alloc = pd.DataFrame({
+    'ticker': ['VTI', 'VXUS', 'BND'],
+    'target_weight': [0.50, 0.30, 0.20]
+})
+
+current_holdings_df = pd.DataFrame({
+    'ticker': ['VTI', 'VXUS', 'BND'],
+    'quantity': [45, 35, 30]  # Shares
+})
+
+current_prices_series = pd.Series({
+    'VTI': 220,
+    'VXUS': 85,
+    'BND': 80
+})
+
+rebalancer = PortfolioRebalancer(target_alloc, threshold=0.05)
+
+needs_rebalancing = rebalancer.check_rebalancing_needed(
+    current_holdings_df, current_prices_series
+)
+
+if needs_rebalancing:
+    trades = rebalancer.calculate_rebalancing_trades(
+        current_holdings_df, current_prices_series, cash_available=500
+    )
+    result = rebalancer.execute_rebalancing(trades, execution_cost=5)
+
+    print("\nREBALANCING REQUIRED")
+    print("=" * 70)
+    print(result['trades'].to_string(index=False))
+    print(f"\nTotal Turnover: ${result['total_turnover']:.2f}")
+    print(f"Number of Trades: {result['num_trades']}")
+    print(f"Total Cost: ${result['total_cost']:.2f}")
+else:
+    print("\nNo rebalancing needed.")</code>
+        </div>
+
+        <h3>4.2 Tax-Loss Harvesting</h3>
+        <div class="code-block">
+<code>class TaxLossHarvester:
+    """
+    Automatisches Tax-Loss Harvesting
+    Verkaufe Verlustpositionen für Steuervorteile
+    """
+    def __init__(self, min_loss_threshold: float = 1000,
+                 wash_sale_days: int = 30):
+        """
+        min_loss_threshold: Minimaler Verlust für Harvesting ($)
+        wash_sale_days: Wash Sale Rule Zeitraum (30 Tage in USA)
+        """
+        self.min_loss_threshold = min_loss_threshold
+        self.wash_sale_days = wash_sale_days
+
+    def identify_loss_positions(self, holdings: pd.DataFrame,
+                                current_prices: pd.Series) -> pd.DataFrame:
+        """
+        Identifiziert Positionen mit unrealisierten Verlusten
+
+        holdings: DataFrame [ticker, quantity, cost_basis, purchase_date]
+        """
+        holdings = holdings.copy()
+        holdings['current_price'] = holdings['ticker'].map(current_prices)
+        holdings['current_value'] = holdings['quantity'] * holdings['current_price']
+        holdings['cost_value'] = holdings['quantity'] * holdings['cost_basis']
+        holdings['unrealized_pnl'] = holdings['current_value'] - holdings['cost_value']
+
+        # Nur Verlustpositionen
+        loss_positions = holdings[holdings['unrealized_pnl'] < -self.min_loss_threshold].copy()
+
+        # Sortiere nach größtem Verlust
+        loss_positions = loss_positions.sort_values('unrealized_pnl')
+
+        return loss_positions
+
+    def find_replacement_etf(self, ticker: str) -> str:
+        """
+        Findet Ersatz-ETF zur Vermeidung der Wash Sale Rule
+
+        Beispiel: VTI (Total Market) → SCHB (ähnlicher ETF)
+        """
+        replacements = {
+            'VTI': 'SCHB',   # Total US Market
+            'VXUS': 'IXUS',  # International
+            'BND': 'AGG',    # US Bonds
+            'VNQ': 'IYR',    # Real Estate
+        }
+
+        return replacements.get(ticker, None)
+
+    def execute_tax_loss_harvest(self, holdings: pd.DataFrame,
+                                 current_prices: pd.Series,
+                                 current_date: pd.Timestamp) -> Dict:
+        """
+        Führt Tax-Loss Harvesting durch
+        """
+        loss_positions = self.identify_loss_positions(holdings, current_prices)
+
+        if len(loss_positions) == 0:
+            return {'harvested_losses': 0, 'trades': []}
+
+        trades = []
+        total_harvested_loss = 0
+
+        for _, position in loss_positions.iterrows():
+            ticker = position['ticker']
+            quantity = position['quantity']
+            unrealized_loss = position['unrealized_pnl']
+
+            # Check Wash Sale Rule
+            days_held = (current_date - position['purchase_date']).days
+            if days_held < self.wash_sale_days:
+                continue  # Zu früh für Tax-Loss Harvesting
+
+            # Finde Ersatz-ETF
+            replacement_ticker = self.find_replacement_etf(ticker)
+
+            if replacement_ticker is None:
+                continue
+
+            # Trade: Verkaufe Original, Kaufe Replacement
+            trades.append({
+                'action': 'SELL',
+                'ticker': ticker,
+                'quantity': quantity,
+                'price': position['current_price'],
+                'realized_loss': unrealized_loss
+            })
+
+            trades.append({
+                'action': 'BUY',
+                'ticker': replacement_ticker,
+                'quantity': quantity,  # Gleiche Anzahl Shares
+                'price': current_prices.get(replacement_ticker, position['current_price']),
+                'realized_loss': 0
+            })
+
+            total_harvested_loss += abs(unrealized_loss)
+
+        # Steuerersparnis (angenommen 25% Steuersatz auf Kapitalgewinne)
+        tax_benefit = total_harvested_loss * 0.25
+
+        return {
+            'harvested_losses': total_harvested_loss,
+            'tax_benefit': tax_benefit,
+            'trades': pd.DataFrame(trades),
+            'num_harvests': len(loss_positions)
+        }
+
+
+# Beispiel: Tax-Loss Harvesting
+holdings_with_cost = pd.DataFrame({
+    'ticker': ['VTI', 'VXUS', 'BND'],
+    'quantity': [50, 40, 30],
+    'cost_basis': [230, 95, 85],  # Kaufpreis
+    'purchase_date': pd.to_datetime(['2024-01-15', '2024-02-20', '2024-03-10'])
+})
+
+current_prices_tlh = pd.Series({
+    'VTI': 220,   # -$10 Verlust
+    'VXUS': 80,   # -$15 Verlust
+    'BND': 85,    # Break-even
+    'SCHB': 219,  # Replacement für VTI
+    'IXUS': 81    # Replacement für VXUS
+})
+
+harvester = TaxLossHarvester(min_loss_threshold=200)
+result = harvester.execute_tax_loss_harvest(
+    holdings_with_cost,
+    current_prices_tlh,
+    pd.Timestamp('2024-12-01')
+)
+
+print("\nTAX-LOSS HARVESTING")
+print("=" * 70)
+if len(result['trades']) > 0:
+    print(result['trades'].to_string(index=False))
+    print(f"\nTotal Harvested Losses: ${result['harvested_losses']:.2f}")
+    print(f"Estimated Tax Benefit:  ${result['tax_benefit']:.2f}")
+else:
+    print("No tax-loss harvesting opportunities found.")</code>
+        </div>
+
+        <h2>5. End-to-End Robo-Advisor System</h2>
+
+        <div class="code-block">
+<code>class RoboAdvisor:
+    """
+    Vollständiges Robo-Advisor System
+    """
+    def __init__(self):
+        self.risk_profiler = RiskProfiler()
+        self.portfolio_builder = ModelPortfolioBuilder()
+        self.rebalancer = None
+        self.tax_harvester = TaxLossHarvester()
+
+    def onboard_client(self, client_info: Dict) -> Dict:
+        """
+        Onboarding: Risk Assessment + Portfolio Creation
+        """
+        # 1. Risk Profiling
+        risk_profile = self.risk_profiler.calculate_risk_score(client_info['questionnaire'])
+
+        # 2. Build Model Portfolio
+        portfolio = self.portfolio_builder.build_model_portfolio(
+            risk_profile['risk_category'],
+            esg_preference=client_info.get('esg_preference', False)
+        )
+
+        # 3. Initialize Rebalancer
+        target_allocation = portfolio['portfolio'][['ticker', 'weight']].copy()
+        target_allocation.columns = ['ticker', 'target_weight']
+        self.rebalancer = PortfolioRebalancer(target_allocation)
+
+        return {
+            'client_id': client_info['client_id'],
+            'risk_profile': risk_profile,
+            'recommended_portfolio': portfolio,
+            'next_rebalancing_date': pd.Timestamp.now() + pd.DateOffset(months=3)
+        }
+
+    def execute_periodic_maintenance(self, client_portfolio: Dict,
+                                    current_prices: pd.Series,
+                                    current_date: pd.Timestamp) -> Dict:
+        """
+        Monatliche Portfolio-Wartung
+        """
+        results = {
+            'rebalancing': None,
+            'tax_loss_harvesting': None,
+            'actions_taken': []
+        }
+
+        # 1. Check Rebalancing
+        if self.rebalancer.check_rebalancing_needed(
+            client_portfolio['holdings'], current_prices
+        ):
+            trades = self.rebalancer.calculate_rebalancing_trades(
+                client_portfolio['holdings'],
+                current_prices,
+                client_portfolio.get('cash', 0)
+            )
+            results['rebalancing'] = self.rebalancer.execute_rebalancing(trades)
+            results['actions_taken'].append('Rebalancing')
+
+        # 2. Tax-Loss Harvesting (nur in Q4 für Jahresabschluss)
+        if current_date.month in [10, 11, 12]:
+            tlh_result = self.tax_harvester.execute_tax_loss_harvest(
+                client_portfolio['holdings'],
+                current_prices,
+                current_date
+            )
+            if tlh_result['harvested_losses'] > 0:
+                results['tax_loss_harvesting'] = tlh_result
+                results['actions_taken'].append('Tax-Loss Harvesting')
+
+        return results
+
+    def generate_performance_report(self, client_portfolio: Dict,
+                                   benchmark_returns: pd.Series) -> Dict:
+        """
+        Generiert Performance-Report für Kunden
+        """
+        portfolio_returns = client_portfolio['returns']
+
+        # Metriken berechnen
+        total_return = (portfolio_returns + 1).prod() - 1
+        annualized_return = (1 + total_return) ** (252 / len(portfolio_returns)) - 1
+
+        volatility = portfolio_returns.std() * np.sqrt(252)
+        sharpe_ratio = annualized_return / volatility if volatility > 0 else 0
+
+        # Benchmark Comparison
+        benchmark_total_return = (benchmark_returns + 1).prod() - 1
+        alpha = total_return - benchmark_total_return
+
+        # Drawdown
+        cumulative = (1 + portfolio_returns).cumprod()
+        running_max = cumulative.cummax()
+        drawdown = (cumulative - running_max) / running_max
+        max_drawdown = drawdown.min()
+
+        return {
+            'period': f"{portfolio_returns.index[0]} to {portfolio_returns.index[-1]}",
+            'total_return': total_return,
+            'annualized_return': annualized_return,
+            'volatility': volatility,
+            'sharpe_ratio': sharpe_ratio,
+            'max_drawdown': max_drawdown,
+            'alpha_vs_benchmark': alpha,
+            'current_value': client_portfolio['current_value']
+        }
+
+
+# Beispiel: Vollständiger Workflow
+robo = RoboAdvisor()
+
+# Onboarding
+client_data = {
+    'client_id': 'CLIENT_001',
+    'questionnaire': {
+        'age': 35,
+        'investment_horizon': 4,
+        'investment_experience': 3,
+        'loss_tolerance': 3,
+        'income_stability': 4,
+        'financial_cushion': 3
+    },
+    'esg_preference': False
+}
+
+onboarding_result = robo.onboard_client(client_data)
+
+print("\n" + "="*70)
+print("ROBO-ADVISOR: CLIENT ONBOARDING")
+print("="*70)
+print(f"\nClient ID: {onboarding_result['client_id']}")
+print(f"Risk Category: {onboarding_result['risk_profile']['risk_category']}")
+print(f"Risk Score: {onboarding_result['risk_profile']['normalized_score']:.1f}/100")
+print("\nRecommended Portfolio:")
+print(onboarding_result['recommended_portfolio']['portfolio'][['ticker', 'name', 'weight']].to_string(index=False))
+print(f"\nExpected Annual Return: {onboarding_result['recommended_portfolio']['expected_return']:.2%}")
+print(f"Expected Volatility: {onboarding_result['recommended_portfolio']['expected_volatility']:.2%}")
+print(f"Next Rebalancing: {onboarding_result['next_rebalancing_date'].strftime('%Y-%m-%d')}")</code>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Regulatorische und praktische Hinweise:</strong>
+            <ul>
+                <li><strong>Fiduciary Duty:</strong> Robo-Advisors müssen im besten Interesse des Kunden handeln</li>
+                <li><strong>Disclosure:</strong> Vollständige Offenlegung von Kosten, Risiken und Algorithmen</li>
+                <li><strong>Suitability:</strong> Risk Profiling muss angemessen und regelmäßig aktualisiert werden</li>
+                <li><strong>Cybersecurity:</strong> Schutz sensibler Kundendaten ist kritisch</li>
+                <li><strong>Market Conditions:</strong> Modelle können in extremen Marktlagen versagen</li>
+                <li><strong>Human Oversight:</strong> Algorithmen sollten regelmäßig überwacht werden</li>
+            </ul>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Robo-Advisors demokratisieren Zugang zu professionellem Portfolio-Management</li>
+                <li>Risk Profiling ist Grundlage für personalisierte Asset Allocation</li>
+                <li>Automatisches Rebalancing hält Portfolio auf Ziel-Allokation</li>
+                <li>Tax-Loss Harvesting kann signifikante Steuervorteile generieren</li>
+                <li>End-to-End Automatisierung reduziert Kosten und menschliche Fehler</li>
+                <li>Regulatorische Compliance und transparente Kommunikation sind essentiell</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="03-portfolio.html" class="nav-button">← Vorherige Session</a>
+            <a href="../../index.html#tag4" class="nav-button">Tag 4 →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag3-04" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

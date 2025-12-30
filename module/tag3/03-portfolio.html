@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio-Optimierung - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>📊 Portfolio-Optimierung mit AI</h1>
+        <div class="module-meta">
+            <span>📅 Tag 3 - Session 3</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>📊 Portfolio Management</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Moderne Portfolio-Theorie (MPT) verstehen und anwenden</li>
+            <li>Mean-Variance Optimierung implementieren</li>
+            <li>AI-basierte Portfolio-Optimierung mit ML durchführen</li>
+            <li>Reinforcement Learning für dynamisches Portfolio Management nutzen</li>
+        </ul>
+
+        <h2>1. Moderne Portfolio-Theorie (MPT)</h2>
+
+        <h3>1.1 Grundlagen nach Markowitz</h3>
+        <p>
+            Die <strong>Moderne Portfolio-Theorie</strong> von Harry Markowitz (1952)
+            bildet die Grundlage für quantitatives Portfolio-Management. Kernidee:
+            Diversifikation reduziert Risiko ohne Rendite zu opfern.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Zentrale Konzepte:</strong>
+            <ul>
+                <li><strong>Erwartete Rendite:</strong> E[R] = Durchschnittliche erwartete Return</li>
+                <li><strong>Risiko (Volatilität):</strong> σ = Standardabweichung der Returns</li>
+                <li><strong>Korrelation:</strong> Wie stark bewegen sich Assets zusammen?</li>
+                <li><strong>Efficient Frontier:</strong> Optimale Portfolios mit bestem Risk-Return Trade-off</li>
+                <li><strong>Sharpe Ratio:</strong> (Return - Risk-Free Rate) / Volatilität</li>
+            </ul>
+        </div>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Strategie</th>
+                    <th>Ziel</th>
+                    <th>Verwendung</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Minimum Variance</strong></td>
+                    <td>Minimales Risiko</td>
+                    <td>Konservative Anleger</td>
+                </tr>
+                <tr>
+                    <td><strong>Maximum Sharpe</strong></td>
+                    <td>Beste Risk-Adjusted Return</td>
+                    <td>Balanced Portfolios</td>
+                </tr>
+                <tr>
+                    <td><strong>Risk Parity</strong></td>
+                    <td>Gleiches Risikobudget pro Asset</td>
+                    <td>Diversifizierte Strategien</td>
+                </tr>
+                <tr>
+                    <td><strong>Maximum Return</strong></td>
+                    <td>Höchste Rendite</td>
+                    <td>Aggressive Anleger</td>
+                </tr>
+                <tr>
+                    <td><strong>Black-Litterman</strong></td>
+                    <td>Marktgleichgewicht + Views</td>
+                    <td>Institutionelle Investoren</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Mean-Variance Optimierung</h2>
+
+        <h3>2.1 Klassische Markowitz-Optimierung</h3>
+        <div class="code-block">
+<code>import numpy as np
+import pandas as pd
+from scipy.optimize import minimize
+from typing import Tuple
+
+class PortfolioOptimizer:
+    """
+    Mean-Variance Portfolio Optimierung nach Markowitz
+    """
+    def __init__(self, returns: pd.DataFrame, risk_free_rate: float = 0.02):
+        """
+        returns: DataFrame mit historischen Returns (Spalten = Assets)
+        risk_free_rate: Risikofreier Zinssatz (annualisiert)
+        """
+        self.returns = returns
+        self.risk_free_rate = risk_free_rate
+        self.n_assets = len(returns.columns)
+
+        # Berechne erwartete Returns und Kovarianzmatrix
+        self.expected_returns = returns.mean() * 252  # Annualisiert
+        self.cov_matrix = returns.cov() * 252  # Annualisiert
+
+    def portfolio_performance(self, weights: np.ndarray) -> Tuple[float, float]:
+        """
+        Berechnet Portfolio Return und Risiko
+
+        Returns:
+            (return, volatility)
+        """
+        portfolio_return = np.sum(self.expected_returns * weights)
+        portfolio_volatility = np.sqrt(np.dot(weights.T, np.dot(self.cov_matrix, weights)))
+
+        return portfolio_return, portfolio_volatility
+
+    def neg_sharpe_ratio(self, weights: np.ndarray) -> float:
+        """Negative Sharpe Ratio (für Minimierung)"""
+        ret, vol = self.portfolio_performance(weights)
+        sharpe = (ret - self.risk_free_rate) / vol
+        return -sharpe
+
+    def portfolio_variance(self, weights: np.ndarray) -> float:
+        """Portfolio Varianz"""
+        return np.dot(weights.T, np.dot(self.cov_matrix, weights))
+
+    def optimize_max_sharpe(self) -> dict:
+        """
+        Optimiert Portfolio für maximale Sharpe Ratio
+        """
+        # Constraints: Summe der Gewichte = 1
+        constraints = ({'type': 'eq', 'fun': lambda x: np.sum(x) - 1})
+
+        # Bounds: 0 <= weight <= 1 (Long-Only)
+        bounds = tuple((0, 1) for _ in range(self.n_assets))
+
+        # Initial guess: Equal weights
+        initial_weights = np.array([1/self.n_assets] * self.n_assets)
+
+        # Optimierung
+        result = minimize(
+            self.neg_sharpe_ratio,
+            initial_weights,
+            method='SLSQP',
+            bounds=bounds,
+            constraints=constraints
+        )
+
+        if not result.success:
+            raise ValueError("Optimization failed: " + result.message)
+
+        optimal_weights = result.x
+        ret, vol = self.portfolio_performance(optimal_weights)
+        sharpe = (ret - self.risk_free_rate) / vol
+
+        return {
+            'weights': optimal_weights,
+            'return': ret,
+            'volatility': vol,
+            'sharpe_ratio': sharpe
+        }
+
+    def optimize_min_variance(self) -> dict:
+        """
+        Optimiert Portfolio für minimale Varianz
+        """
+        constraints = ({'type': 'eq', 'fun': lambda x: np.sum(x) - 1})
+        bounds = tuple((0, 1) for _ in range(self.n_assets))
+        initial_weights = np.array([1/self.n_assets] * self.n_assets)
+
+        result = minimize(
+            self.portfolio_variance,
+            initial_weights,
+            method='SLSQP',
+            bounds=bounds,
+            constraints=constraints
+        )
+
+        optimal_weights = result.x
+        ret, vol = self.portfolio_performance(optimal_weights)
+
+        return {
+            'weights': optimal_weights,
+            'return': ret,
+            'volatility': vol,
+            'sharpe_ratio': (ret - self.risk_free_rate) / vol
+        }
+
+    def optimize_target_return(self, target_return: float) -> dict:
+        """
+        Optimiert Portfolio für minimale Varianz bei Ziel-Rendite
+        """
+        constraints = (
+            {'type': 'eq', 'fun': lambda x: np.sum(x) - 1},
+            {'type': 'eq', 'fun': lambda x: np.sum(self.expected_returns * x) - target_return}
+        )
+        bounds = tuple((0, 1) for _ in range(self.n_assets))
+        initial_weights = np.array([1/self.n_assets] * self.n_assets)
+
+        result = minimize(
+            self.portfolio_variance,
+            initial_weights,
+            method='SLSQP',
+            bounds=bounds,
+            constraints=constraints
+        )
+
+        optimal_weights = result.x
+        ret, vol = self.portfolio_performance(optimal_weights)
+
+        return {
+            'weights': optimal_weights,
+            'return': ret,
+            'volatility': vol,
+            'sharpe_ratio': (ret - self.risk_free_rate) / vol
+        }
+
+    def efficient_frontier(self, n_points: int = 50) -> pd.DataFrame:
+        """
+        Berechnet die Efficient Frontier
+        """
+        min_return = self.expected_returns.min()
+        max_return = self.expected_returns.max()
+
+        target_returns = np.linspace(min_return, max_return, n_points)
+        frontier = []
+
+        for target_ret in target_returns:
+            try:
+                result = self.optimize_target_return(target_ret)
+                frontier.append({
+                    'return': result['return'],
+                    'volatility': result['volatility'],
+                    'sharpe_ratio': result['sharpe_ratio']
+                })
+            except:
+                continue
+
+        return pd.DataFrame(frontier)
+
+
+# Beispiel: Portfolio-Optimierung
+def example_portfolio_optimization():
+    """
+    Beispiel für Portfolio-Optimierung mit realistischen Daten
+    """
+    # Simuliere Returns für 5 Assets
+    np.random.seed(42)
+    dates = pd.date_range('2020-01-01', periods=1000, freq='D')
+
+    # Assets mit unterschiedlichen Charakteristiken
+    assets = {
+        'Stock_A': np.random.normal(0.0008, 0.02, 1000),  # High Risk, High Return
+        'Stock_B': np.random.normal(0.0005, 0.015, 1000), # Medium Risk/Return
+        'Stock_C': np.random.normal(0.0003, 0.01, 1000),  # Low Risk, Low Return
+        'Bond': np.random.normal(0.0002, 0.005, 1000),    # Very Low Risk
+        'Gold': np.random.normal(0.0001, 0.012, 1000)     # Diversifier
+    }
+
+    returns_df = pd.DataFrame(assets, index=dates)
+
+    # Portfolio Optimizer
+    optimizer = PortfolioOptimizer(returns_df, risk_free_rate=0.02)
+
+    print("PORTFOLIO OPTIMIERUNG")
+    print("=" * 70)
+
+    # Maximum Sharpe Ratio Portfolio
+    max_sharpe = optimizer.optimize_max_sharpe()
+    print("\n1. Maximum Sharpe Ratio Portfolio:")
+    print(f"   Expected Return:  {max_sharpe['return']:.2%}")
+    print(f"   Volatility:       {max_sharpe['volatility']:.2%}")
+    print(f"   Sharpe Ratio:     {max_sharpe['sharpe_ratio']:.2f}")
+    print("\n   Gewichte:")
+    for asset, weight in zip(returns_df.columns, max_sharpe['weights']):
+        print(f"   {asset:<15} {weight:.2%}")
+
+    # Minimum Variance Portfolio
+    min_var = optimizer.optimize_min_variance()
+    print("\n2. Minimum Variance Portfolio:")
+    print(f"   Expected Return:  {min_var['return']:.2%}")
+    print(f"   Volatility:       {min_var['volatility']:.2%}")
+    print(f"   Sharpe Ratio:     {min_var['sharpe_ratio']:.2f}")
+    print("\n   Gewichte:")
+    for asset, weight in zip(returns_df.columns, min_var['weights']):
+        print(f"   {asset:<15} {weight:.2%}")
+
+example_portfolio_optimization()</code>
+        </div>
+
+        <h3>2.2 Erweiterte Constraints</h3>
+        <div class="code-block">
+<code>class ConstrainedPortfolioOptimizer(PortfolioOptimizer):
+    """
+    Portfolio-Optimierung mit erweiterten Constraints
+    """
+
+    def optimize_with_constraints(self, min_weight: float = 0.05,
+                                  max_weight: float = 0.40,
+                                  sector_limits: dict = None) -> dict:
+        """
+        Optimierung mit realistischen Constraints
+
+        min_weight: Minimales Gewicht pro Asset (vermeidet zu kleine Positionen)
+        max_weight: Maximales Gewicht pro Asset (vermeidet Konzentration)
+        sector_limits: Dict mit Sektor-Limits, z.B. {'Tech': 0.3, 'Finance': 0.4}
+        """
+
+        def constraint_min_weights(x):
+            """Alle Gewichte >= min_weight oder = 0"""
+            return np.sum((x >= min_weight) | (x == 0)) - self.n_assets
+
+        # Standard Constraints
+        constraints = [
+            {'type': 'eq', 'fun': lambda x: np.sum(x) - 1}  # Summe = 1
+        ]
+
+        # Bounds mit min/max Gewichten
+        bounds = tuple((0, max_weight) for _ in range(self.n_assets))
+
+        initial_weights = np.array([1/self.n_assets] * self.n_assets)
+
+        result = minimize(
+            self.neg_sharpe_ratio,
+            initial_weights,
+            method='SLSQP',
+            bounds=bounds,
+            constraints=constraints
+        )
+
+        optimal_weights = result.x
+
+        # Post-processing: Setze kleine Gewichte auf 0
+        optimal_weights[optimal_weights < min_weight] = 0
+
+        # Renormalisieren
+        optimal_weights = optimal_weights / optimal_weights.sum()
+
+        ret, vol = self.portfolio_performance(optimal_weights)
+        sharpe = (ret - self.risk_free_rate) / vol
+
+        return {
+            'weights': optimal_weights,
+            'return': ret,
+            'volatility': vol,
+            'sharpe_ratio': sharpe,
+            'n_positions': np.sum(optimal_weights > 0)
+        }
+
+
+class RiskParityOptimizer:
+    """
+    Risk Parity Portfolio: Jedes Asset trägt gleich viel zum Gesamtrisiko bei
+    """
+    def __init__(self, returns: pd.DataFrame):
+        self.returns = returns
+        self.cov_matrix = returns.cov() * 252
+        self.n_assets = len(returns.columns)
+
+    def risk_contribution(self, weights: np.ndarray) -> np.ndarray:
+        """
+        Berechnet Risikobeitrag jedes Assets zum Portfolio-Risiko
+        """
+        portfolio_vol = np.sqrt(np.dot(weights.T, np.dot(self.cov_matrix, weights)))
+        marginal_contrib = np.dot(self.cov_matrix, weights)
+        risk_contrib = weights * marginal_contrib / portfolio_vol
+
+        return risk_contrib
+
+    def risk_parity_objective(self, weights: np.ndarray) -> float:
+        """
+        Objective Function: Minimiere Varianz der Risikobeiträge
+        """
+        risk_contrib = self.risk_contribution(weights)
+        target_risk = 1.0 / self.n_assets  # Gleiches Risiko für alle
+
+        # Quadratische Abweichung vom Ziel
+        return np.sum((risk_contrib - target_risk) ** 2)
+
+    def optimize(self) -> dict:
+        """Optimiert für Risk Parity"""
+        constraints = ({'type': 'eq', 'fun': lambda x: np.sum(x) - 1})
+        bounds = tuple((0.001, 1) for _ in range(self.n_assets))
+        initial_weights = np.array([1/self.n_assets] * self.n_assets)
+
+        result = minimize(
+            self.risk_parity_objective,
+            initial_weights,
+            method='SLSQP',
+            bounds=bounds,
+            constraints=constraints
+        )
+
+        optimal_weights = result.x
+        risk_contrib = self.risk_contribution(optimal_weights)
+
+        return {
+            'weights': optimal_weights,
+            'risk_contributions': risk_contrib,
+            'portfolio_vol': np.sqrt(np.dot(optimal_weights.T,
+                                           np.dot(self.cov_matrix, optimal_weights)))
+        }</code>
+        </div>
+
+        <h2>3. Black-Litterman Model</h2>
+
+        <p>
+            Das <strong>Black-Litterman Model</strong> kombiniert Marktgleichgewicht
+            mit subjektiven Ansichten (Views) des Investors.
+        </p>
+
+        <div class="code-block">
+<code>class BlackLittermanOptimizer:
+    """
+    Black-Litterman Portfolio-Optimierung
+    Kombiniert Markt-Equilibrium mit Investor-Views
+    """
+    def __init__(self, returns: pd.DataFrame, market_caps: pd.Series,
+                 risk_free_rate: float = 0.02, delta: float = 2.5):
+        """
+        returns: Historische Returns
+        market_caps: Marktkapitalisierungen der Assets
+        risk_free_rate: Risikofreier Zinssatz
+        delta: Risk Aversion Parameter (typisch 2-4)
+        """
+        self.returns = returns
+        self.market_caps = market_caps
+        self.risk_free_rate = risk_free_rate
+        self.delta = delta
+
+        self.cov_matrix = returns.cov() * 252
+
+        # Market-Cap Weights (Equilibrium)
+        self.market_weights = market_caps / market_caps.sum()
+
+    def implied_returns(self) -> pd.Series:
+        """
+        Berechnet implizite Equilibrium-Returns aus Marktgewichten
+        Reverse Optimization: Welche Returns implizieren diese Gewichte?
+        """
+        # Π = δ * Σ * w_market
+        implied_ret = self.delta * np.dot(self.cov_matrix, self.market_weights)
+        return pd.Series(implied_ret, index=self.returns.columns)
+
+    def black_litterman(self, P: np.ndarray, Q: np.ndarray,
+                       omega: np.ndarray = None, tau: float = 0.025) -> pd.Series:
+        """
+        Black-Litterman Formel
+
+        P: View Matrix (k x n), k = Anzahl Views, n = Anzahl Assets
+           Jede Zeile repräsentiert einen View
+        Q: View Returns (k x 1), erwartete Returns der Views
+        omega: Uncertainty Matrix der Views (k x k)
+               Wenn None, wird diagonale Matrix mit tau * P * Σ * P.T verwendet
+        tau: Unsicherheit über Equilibrium (typisch 0.01-0.05)
+
+        Returns:
+            Posterior Expected Returns (kombiniert Equilibrium + Views)
+        """
+        # Implizite Equilibrium Returns
+        pi = self.implied_returns().values
+
+        if omega is None:
+            # Standard: Proportional zur View-Varianz
+            omega = np.diag(np.diag(tau * np.dot(P, np.dot(self.cov_matrix, P.T))))
+
+        # Black-Litterman Formel
+        # E[R] = [(τΣ)^-1 + P'Ω^-1P]^-1 [(τΣ)^-1 π + P'Ω^-1 Q]
+
+        tau_sigma_inv = np.linalg.inv(tau * self.cov_matrix)
+        omega_inv = np.linalg.inv(omega)
+
+        # Posterior Covariance
+        M_inv = tau_sigma_inv + np.dot(P.T, np.dot(omega_inv, P))
+        M = np.linalg.inv(M_inv)
+
+        # Posterior Returns
+        posterior_returns = np.dot(M, (
+            np.dot(tau_sigma_inv, pi) + np.dot(P.T, np.dot(omega_inv, Q))
+        ))
+
+        return pd.Series(posterior_returns, index=self.returns.columns)
+
+    def optimize_with_views(self, P: np.ndarray, Q: np.ndarray) -> dict:
+        """
+        Optimiert Portfolio mit Black-Litterman Returns
+        """
+        # Berechne BL Returns
+        bl_returns = self.black_litterman(P, Q)
+
+        # Standard Mean-Variance Optimierung mit BL Returns
+        def neg_sharpe(weights):
+            ret = np.sum(bl_returns * weights)
+            vol = np.sqrt(np.dot(weights.T, np.dot(self.cov_matrix, weights)))
+            return -(ret - self.risk_free_rate) / vol
+
+        constraints = ({'type': 'eq', 'fun': lambda x: np.sum(x) - 1})
+        bounds = tuple((0, 1) for _ in range(len(bl_returns)))
+        initial = np.array([1/len(bl_returns)] * len(bl_returns))
+
+        result = minimize(neg_sharpe, initial, method='SLSQP',
+                         bounds=bounds, constraints=constraints)
+
+        optimal_weights = result.x
+        ret = np.sum(bl_returns * optimal_weights)
+        vol = np.sqrt(np.dot(optimal_weights.T, np.dot(self.cov_matrix, optimal_weights)))
+
+        return {
+            'weights': optimal_weights,
+            'bl_returns': bl_returns,
+            'equilibrium_returns': self.implied_returns(),
+            'return': ret,
+            'volatility': vol,
+            'sharpe_ratio': (ret - self.risk_free_rate) / vol
+        }
+
+
+# Beispiel: Black-Litterman mit Views
+def example_black_litterman():
+    """
+    Beispiel für Black-Litterman Optimierung
+    """
+    # Simuliere Daten
+    np.random.seed(42)
+    assets = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'JPM']
+    returns = pd.DataFrame(
+        np.random.randn(1000, 5) * 0.01,
+        columns=assets
+    )
+    market_caps = pd.Series([2500, 2300, 1800, 1600, 400], index=assets)
+
+    bl_opt = BlackLittermanOptimizer(returns, market_caps)
+
+    print("\nBLACK-LITTERMAN OPTIMIERUNG")
+    print("=" * 70)
+
+    # Views definieren
+    # View 1: AAPL wird MSFT um 5% outperformen
+    # View 2: Tech Sektor (AAPL, MSFT, GOOGL, AMZN) wird um 3% steigen
+
+    P = np.array([
+        [1, -1, 0, 0, 0],           # AAPL - MSFT
+        [0.25, 0.25, 0.25, 0.25, 0] # Durchschnitt Tech Stocks
+    ])
+
+    Q = np.array([0.05, 0.03])  # Expected outperformance
+
+    result = bl_opt.optimize_with_views(P, Q)
+
+    print("\nEquilibrium Returns (Market Implied):")
+    for asset, ret in result['equilibrium_returns'].items():
+        print(f"  {asset}: {ret:.2%}")
+
+    print("\nBlack-Litterman Returns (mit Views):")
+    for asset, ret in result['bl_returns'].items():
+        print(f"  {asset}: {ret:.2%}")
+
+    print("\nOptimale Gewichte:")
+    for asset, weight in zip(assets, result['weights']):
+        print(f"  {asset}: {weight:.2%}")
+
+example_black_litterman()</code>
+        </div>
+
+        <h2>4. Machine Learning für Portfolio-Optimierung</h2>
+
+        <h3>4.1 ML-basierte Return Prediction</h3>
+        <div class="code-block">
+<code>from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import TimeSeriesSplit
+
+class MLPortfolioOptimizer:
+    """
+    Portfolio-Optimierung mit ML-basierten Return-Prognosen
+    """
+    def __init__(self, price_data: pd.DataFrame, feature_data: pd.DataFrame):
+        """
+        price_data: DataFrame mit Preisen (Spalten = Assets)
+        feature_data: DataFrame mit Features für ML-Modell
+        """
+        self.price_data = price_data
+        self.feature_data = feature_data
+        self.models = {}
+
+    def train_return_models(self, lookforward: int = 20):
+        """
+        Trainiert ML-Modelle zur Return-Prognose für jedes Asset
+        """
+        for asset in self.price_data.columns:
+            print(f"Training model for {asset}...")
+
+            # Target: Forward Return
+            returns = self.price_data[asset].pct_change(lookforward).shift(-lookforward)
+
+            # Alignment
+            df = pd.concat([self.feature_data, returns.rename('target')], axis=1).dropna()
+
+            X = df.drop('target', axis=1)
+            y = df['target']
+
+            # Time Series Split für Validierung
+            tscv = TimeSeriesSplit(n_splits=5)
+
+            best_score = -np.inf
+            best_model = None
+
+            for train_idx, val_idx in tscv.split(X):
+                X_train, X_val = X.iloc[train_idx], X.iloc[val_idx]
+                y_train, y_val = y.iloc[train_idx], y.iloc[val_idx]
+
+                model = RandomForestRegressor(
+                    n_estimators=100,
+                    max_depth=8,
+                    min_samples_split=20,
+                    random_state=42
+                )
+                model.fit(X_train, y_train)
+
+                score = model.score(X_val, y_val)
+                if score > best_score:
+                    best_score = score
+                    best_model = model
+
+            self.models[asset] = best_model
+            print(f"  Best R² Score: {best_score:.4f}")
+
+    def predict_returns(self, features: pd.DataFrame) -> pd.Series:
+        """
+        Prognostiziert Returns für alle Assets
+        """
+        predictions = {}
+        for asset, model in self.models.items():
+            predictions[asset] = model.predict(features)[-1]  # Letzte Prognose
+
+        return pd.Series(predictions)
+
+    def optimize_portfolio(self, predicted_returns: pd.Series,
+                          cov_matrix: pd.DataFrame,
+                          risk_free_rate: float = 0.02) -> dict:
+        """
+        Optimiert Portfolio basierend auf ML-Prognosen
+        """
+        n_assets = len(predicted_returns)
+
+        def neg_sharpe(weights):
+            ret = np.sum(predicted_returns * weights)
+            vol = np.sqrt(np.dot(weights.T, np.dot(cov_matrix, weights)))
+            return -(ret - risk_free_rate) / vol
+
+        constraints = ({'type': 'eq', 'fun': lambda x: np.sum(x) - 1})
+        bounds = tuple((0, 0.4) for _ in range(n_assets))  # Max 40% per asset
+        initial = np.array([1/n_assets] * n_assets)
+
+        result = minimize(neg_sharpe, initial, method='SLSQP',
+                         bounds=bounds, constraints=constraints)
+
+        optimal_weights = result.x
+        ret = np.sum(predicted_returns * optimal_weights)
+        vol = np.sqrt(np.dot(optimal_weights.T, np.dot(cov_matrix, optimal_weights)))
+
+        return {
+            'weights': optimal_weights,
+            'predicted_return': ret,
+            'predicted_volatility': vol,
+            'sharpe_ratio': (ret - risk_free_rate) / vol
+        }</code>
+        </div>
+
+        <h2>5. Reinforcement Learning für Portfolio Management</h2>
+
+        <p>
+            Reinforcement Learning ermöglicht dynamisches, adaptives Portfolio-Management,
+            das auf sich ändernde Marktbedingungen reagiert.
+        </p>
+
+        <div class="code-block">
+<code>import torch
+import torch.nn as nn
+import torch.optim as optim
+
+class PortfolioEnv:
+    """
+    Gym-ähnliches Environment für Portfolio Management
+    """
+    def __init__(self, price_data: pd.DataFrame, initial_balance: float = 10000):
+        self.price_data = price_data
+        self.initial_balance = initial_balance
+        self.n_assets = len(price_data.columns)
+
+        self.reset()
+
+    def reset(self):
+        """Reset Environment"""
+        self.current_step = 0
+        self.balance = self.initial_balance
+        self.holdings = np.zeros(self.n_assets)
+        self.portfolio_value_history = [self.initial_balance]
+
+        return self._get_state()
+
+    def _get_state(self):
+        """
+        State: [current prices, holdings, portfolio value, returns, ...]
+        """
+        if self.current_step >= len(self.price_data):
+            return None
+
+        prices = self.price_data.iloc[self.current_step].values
+
+        # Normalisierte Holdings
+        total_value = self.balance + np.sum(self.holdings * prices)
+        holdings_value = self.holdings * prices
+        holdings_pct = holdings_value / total_value if total_value > 0 else holdings_value
+
+        # Recent returns
+        if self.current_step > 0:
+            recent_returns = (prices / self.price_data.iloc[self.current_step - 1].values) - 1
+        else:
+            recent_returns = np.zeros(self.n_assets)
+
+        state = np.concatenate([
+            prices / prices.max(),  # Normalisierte Preise
+            holdings_pct,
+            [self.balance / total_value],
+            recent_returns
+        ])
+
+        return state
+
+    def step(self, action):
+        """
+        Action: Neue Portfolio-Gewichte [w1, w2, ..., wn]
+        Summe sollte <= 1 sein (Rest = Cash)
+        """
+        if self.current_step >= len(self.price_data) - 1:
+            return None, 0, True, {}
+
+        current_prices = self.price_data.iloc[self.current_step].values
+        next_prices = self.price_data.iloc[self.current_step + 1].values
+
+        # Aktueller Portfolio-Wert
+        current_value = self.balance + np.sum(self.holdings * current_prices)
+
+        # Rebalance basierend auf action (neue Gewichte)
+        target_values = action * current_value
+        new_holdings = target_values / current_prices
+
+        # Transaction Costs (0.1% pro Trade)
+        transaction_costs = np.sum(np.abs(new_holdings - self.holdings) * current_prices) * 0.001
+
+        self.holdings = new_holdings
+        self.balance = current_value - np.sum(target_values) - transaction_costs
+
+        # Nächster Zeitschritt
+        self.current_step += 1
+        new_value = self.balance + np.sum(self.holdings * next_prices)
+
+        # Reward: Log Return
+        reward = np.log(new_value / current_value) if current_value > 0 else 0
+
+        # Penalty für zu hohe Volatilität
+        volatility_penalty = np.std(action) * 0.1
+        reward -= volatility_penalty
+
+        self.portfolio_value_history.append(new_value)
+
+        done = (self.current_step >= len(self.price_data) - 1)
+        next_state = self._get_state()
+
+        return next_state, reward, done, {'portfolio_value': new_value}
+
+
+class PolicyNetwork(nn.Module):
+    """
+    Deep RL Policy Network für Portfolio Allocation
+    """
+    def __init__(self, state_dim, action_dim, hidden_dim=128):
+        super(PolicyNetwork, self).__init__()
+
+        self.network = nn.Sequential(
+            nn.Linear(state_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(0.2),
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(0.2),
+            nn.Linear(hidden_dim, action_dim),
+            nn.Softmax(dim=-1)  # Gewichte summieren zu 1
+        )
+
+    def forward(self, state):
+        return self.network(state)
+
+
+class PortfolioRLAgent:
+    """
+    Reinforcement Learning Agent für Portfolio Management
+    """
+    def __init__(self, state_dim, action_dim, lr=0.001):
+        self.policy = PolicyNetwork(state_dim, action_dim)
+        self.optimizer = optim.Adam(self.policy.parameters(), lr=lr)
+
+        self.saved_log_probs = []
+        self.rewards = []
+
+    def select_action(self, state):
+        """Wähle Action basierend auf Policy"""
+        state_tensor = torch.FloatTensor(state).unsqueeze(0)
+        action_probs = self.policy(state_tensor)
+
+        # Sample aus Verteilung
+        m = torch.distributions.Categorical(action_probs)
+        action_idx = m.sample()
+
+        # Speichere Log-Prob für Training
+        self.saved_log_probs.append(m.log_prob(action_idx))
+
+        # Konvertiere zu Portfolio-Gewichten
+        return action_probs.detach().numpy()[0]
+
+    def train_step(self, gamma=0.99):
+        """
+        Policy Gradient Training (REINFORCE)
+        """
+        R = 0
+        policy_loss = []
+        returns = []
+
+        # Berechne Discounted Returns
+        for r in self.rewards[::-1]:
+            R = r + gamma * R
+            returns.insert(0, R)
+
+        returns = torch.tensor(returns)
+        returns = (returns - returns.mean()) / (returns.std() + 1e-9)
+
+        # Berechne Loss
+        for log_prob, R in zip(self.saved_log_probs, returns):
+            policy_loss.append(-log_prob * R)
+
+        # Optimization Step
+        self.optimizer.zero_grad()
+        loss = torch.stack(policy_loss).sum()
+        loss.backward()
+        self.optimizer.step()
+
+        # Reset
+        self.saved_log_probs = []
+        self.rewards = []
+
+        return loss.item()
+
+
+# Training Loop
+def train_rl_portfolio(env, agent, episodes=100):
+    """
+    Trainiert RL Agent für Portfolio Management
+    """
+    for episode in range(episodes):
+        state = env.reset()
+        episode_reward = 0
+
+        while True:
+            action = agent.select_action(state)
+            next_state, reward, done, info = env.step(action)
+
+            agent.rewards.append(reward)
+            episode_reward += reward
+
+            if done:
+                break
+
+            state = next_state
+
+        # Training Step
+        loss = agent.train_step()
+
+        if (episode + 1) % 10 == 0:
+            final_value = env.portfolio_value_history[-1]
+            total_return = (final_value - env.initial_balance) / env.initial_balance
+            print(f"Episode {episode+1}: Return = {total_return:.2%}, "
+                  f"Final Value = ${final_value:.2f}, Loss = {loss:.4f}")</code>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Wichtige Hinweise zur Portfolio-Optimierung:</strong>
+            <ul>
+                <li><strong>Estimation Error:</strong> Erwartete Returns sind schwer zu schätzen - oft dominiert der Fehler</li>
+                <li><strong>Rebalancing Costs:</strong> Transaction Costs können Strategie-Returns auffressen</li>
+                <li><strong>Parameter Instability:</strong> Kovarianzmatrix ist zeitvariant, regelmäßig updaten</li>
+                <li><strong>Overfitting:</strong> Besonders bei ML/RL - Out-of-Sample Testing essentiell</li>
+                <li><strong>Regime Changes:</strong> Modelle können in neuen Marktregimen versagen</li>
+                <li><strong>Constraints:</strong> Realistische Constraints (Liquidität, Leerverkaufsverbote) berücksichtigen</li>
+            </ul>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Moderne Portfolio-Theorie bildet Grundlage für quantitatives Portfolio-Management</li>
+                <li>Mean-Variance Optimierung mit realistischen Constraints implementieren</li>
+                <li>Black-Litterman kombiniert Marktgleichgewicht mit subjektiven Views</li>
+                <li>ML kann Return-Prognosen verbessern, aber Vorsicht vor Overfitting</li>
+                <li>Reinforcement Learning ermöglicht dynamisches, adaptives Portfolio-Management</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="02-prognosen.html" class="nav-button">← Vorherige Session</a>
+            <a href="04-robo-advisor.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag3-03" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

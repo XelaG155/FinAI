@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Best Practices & Do's and Don'ts - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>✅ Best Practices & Do's and Don'ts</h1>
+        <div class="module-meta">
+            <span>📅 Tag 6 - Session 2</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>📋 Best Practices</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Bewährte Methoden für ML-Projekte im Finanzsektor kennenlernen</li>
+            <li>Häufige Fehler erkennen und vermeiden</li>
+            <li>Checklisten für verschiedene Projektphasen anwenden</li>
+            <li>Lessons Learned aus realen Projekten verstehen</li>
+        </ul>
+
+        <h2>1. Do's and Don'ts im Überblick</h2>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Phase</th>
+                    <th>✅ DO</th>
+                    <th>❌ DON'T</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Problem Definition</strong></td>
+                    <td>
+                        • Business-Wert quantifizieren<br>
+                        • Stakeholder einbinden<br>
+                        • Success Metrics definieren
+                    </td>
+                    <td>
+                        • Direkt mit Modellierung starten<br>
+                        • Unrealistische Erwartungen setzen<br>
+                        • Problem als rein technisch sehen
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Datensammlung</strong></td>
+                    <td>
+                        • Datenqualität prüfen<br>
+                        • Datenschutz sicherstellen<br>
+                        • Dokumentation pflegen
+                    </td>
+                    <td>
+                        • Daten blindlings verwenden<br>
+                        • GDPR/Compliance ignorieren<br>
+                        • Datenprovenienz vernachlässigen
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Feature Engineering</strong></td>
+                    <td>
+                        • Domain-Wissen nutzen<br>
+                        • Features dokumentieren<br>
+                        • Feature Store verwenden
+                    </td>
+                    <td>
+                        • Features ohne Business-Logik<br>
+                        • Data Leakage riskieren<br>
+                        • Unnötige Komplexität
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Modellierung</strong></td>
+                    <td>
+                        • Einfache Baseline starten<br>
+                        • Cross-Validation nutzen<br>
+                        • Experiments tracken
+                    </td>
+                    <td>
+                        • Direkt komplexe Modelle<br>
+                        • Nur auf Accuracy fokussieren<br>
+                        • Overfitting ignorieren
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Evaluation</strong></td>
+                    <td>
+                        • Business-Metriken verwenden<br>
+                        • Fehleranalyse durchführen<br>
+                        • Interpretierbarkeit sichern
+                    </td>
+                    <td>
+                        • Nur technische Metriken<br>
+                        • Test-Set für Tuning nutzen<br>
+                        • Black-Box akzeptieren
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Deployment</strong></td>
+                    <td>
+                        • Stufenweise deployen (Canary)<br>
+                        • Monitoring einrichten<br>
+                        • Rollback-Plan haben
+                    </td>
+                    <td>
+                        • Direkt auf 100% Traffic<br>
+                        • Ohne Monitoring deployen<br>
+                        • Production ≠ Development
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Datenqualität & Data Leakage</h2>
+
+        <h3>2.1 Data Leakage vermeiden</h3>
+        <p>
+            <strong>Data Leakage</strong> ist einer der häufigsten und gefährlichsten Fehler.
+            Das Modell lernt Information, die in Produktion nicht verfügbar sein wird.
+        </p>
+
+        <div class="warning-box">
+            <strong>⚠️ Häufige Data Leakage Quellen:</strong>
+            <ul>
+                <li><strong>Target Leakage:</strong> Features enthalten Information über das Target</li>
+                <li><strong>Train-Test Contamination:</strong> Test-Daten beeinflussen Training</li>
+                <li><strong>Temporal Leakage:</strong> Zukünftige Information im Training</li>
+                <li><strong>Preprocessing Leakage:</strong> Scaler auf allen Daten gefittet</li>
+            </ul>
+        </div>
+
+        <div class="code-block">
+<code># ❌ FALSCH: Data Leakage Beispiele
+
+# Beispiel 1: Preprocessing Leakage
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+
+# FALSCH: Scaler VOR dem Split fitten
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)  # ❌ Test-Daten beeinflussen Scaler!
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, y)
+
+# Beispiel 2: Target Leakage
+# Feature: "credit_approved" → Target: "default"
+# Problem: Approval-Entscheidung erfolgte NACH Kreditvergabe!
+
+# Beispiel 3: Temporal Leakage
+# Training mit Daten von 2020-2023
+# Feature: "economic_indicator_2024"  ❌ Zukunftsinformation!
+
+# ✅ RICHTIG: Data Leakage vermeiden
+
+# 1. Split ZUERST
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+# 2. Scaler nur auf Training-Daten
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)  # ✅ Nur Training
+X_test_scaled = scaler.transform(X_test)  # ✅ Nur transform
+
+# 3. Temporale Validierung
+# Training: 2020-2022
+# Validation: 2023
+# Test: 2024
+train_data = df[df['date'] < '2023-01-01']
+val_data = df[(df['date'] >= '2023-01-01') & (df['date'] < '2024-01-01')]
+test_data = df[df['date'] >= '2024-01-01']</code>
+        </div>
+
+        <h3>2.2 Datenqualitäts-Checks</h3>
+        <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+from datetime import datetime
+
+class DataQualityChecker:
+    """
+    Umfassende Datenqualitäts-Prüfung
+    """
+
+    def __init__(self, df):
+        self.df = df
+        self.issues = []
+
+    def run_all_checks(self):
+        """Führt alle Checks durch"""
+        print("=" * 60)
+        print("DATA QUALITY REPORT")
+        print("=" * 60)
+
+        self.check_missing_values()
+        self.check_duplicates()
+        self.check_data_types()
+        self.check_outliers()
+        self.check_distributions()
+        self.check_cardinality()
+
+        self.print_summary()
+
+    def check_missing_values(self):
+        """Prüft auf fehlende Werte"""
+        print("\n1. MISSING VALUES")
+        print("-" * 60)
+
+        missing = self.df.isnull().sum()
+        missing_pct = (missing / len(self.df)) * 100
+
+        missing_df = pd.DataFrame({
+            'missing': missing,
+            'percentage': missing_pct
+        }).query('missing > 0').sort_values('percentage', ascending=False)
+
+        if len(missing_df) > 0:
+            print(missing_df)
+            for col in missing_df.index:
+                pct = missing_pct[col]
+                if pct > 50:
+                    self.issues.append(f"CRITICAL: {col} has {pct:.1f}% missing")
+                elif pct > 10:
+                    self.issues.append(f"WARNING: {col} has {pct:.1f}% missing")
+        else:
+            print("✓ No missing values")
+
+    def check_duplicates(self):
+        """Prüft auf Duplikate"""
+        print("\n2. DUPLICATES")
+        print("-" * 60)
+
+        duplicates = self.df.duplicated().sum()
+        if duplicates > 0:
+            pct = (duplicates / len(self.df)) * 100
+            print(f"Found {duplicates:,} duplicate rows ({pct:.2f}%)")
+            self.issues.append(f"WARNING: {duplicates} duplicate rows found")
+        else:
+            print("✓ No duplicates")
+
+    def check_data_types(self):
+        """Prüft Datentypen"""
+        print("\n3. DATA TYPES")
+        print("-" * 60)
+
+        for col in self.df.columns:
+            dtype = self.df[col].dtype
+
+            # Numerische Spalten sollten numeric sein
+            if 'amount' in col.lower() or 'score' in col.lower():
+                if dtype not in ['int64', 'float64']:
+                    self.issues.append(f"WARNING: {col} should be numeric but is {dtype}")
+
+            # ID-Spalten sollten string sein
+            if 'id' in col.lower():
+                if dtype not in ['object', 'string']:
+                    self.issues.append(f"WARNING: {col} should be string but is {dtype}")
+
+        print(f"✓ Checked {len(self.df.columns)} columns")
+
+    def check_outliers(self, z_threshold=3):
+        """Prüft auf Outliers (Z-Score Methode)"""
+        print("\n4. OUTLIERS")
+        print("-" * 60)
+
+        numeric_cols = self.df.select_dtypes(include=[np.number]).columns
+
+        for col in numeric_cols:
+            z_scores = np.abs((self.df[col] - self.df[col].mean()) / self.df[col].std())
+            outliers = (z_scores > z_threshold).sum()
+
+            if outliers > 0:
+                pct = (outliers / len(self.df)) * 100
+                if pct > 5:
+                    print(f"{col}: {outliers} outliers ({pct:.2f}%)")
+                    self.issues.append(f"INFO: {col} has {pct:.2f}% outliers")
+
+    def check_distributions(self):
+        """Prüft Verteilungen"""
+        print("\n5. DISTRIBUTIONS")
+        print("-" * 60)
+
+        numeric_cols = self.df.select_dtypes(include=[np.number]).columns
+
+        for col in numeric_cols:
+            skewness = self.df[col].skew()
+            if abs(skewness) > 2:
+                print(f"{col}: Highly skewed (skewness={skewness:.2f})")
+                self.issues.append(f"INFO: {col} is highly skewed")
+
+    def check_cardinality(self):
+        """Prüft Kardinalität kategorischer Features"""
+        print("\n6. CARDINALITY")
+        print("-" * 60)
+
+        categorical_cols = self.df.select_dtypes(include=['object']).columns
+
+        for col in categorical_cols:
+            nunique = self.df[col].nunique()
+            pct = (nunique / len(self.df)) * 100
+
+            if pct > 90:
+                print(f"{col}: {nunique} unique values ({pct:.1f}% of rows)")
+                self.issues.append(f"WARNING: {col} has very high cardinality")
+
+    def print_summary(self):
+        """Druckt Zusammenfassung"""
+        print("\n" + "=" * 60)
+        print("SUMMARY")
+        print("=" * 60)
+
+        if len(self.issues) == 0:
+            print("✓ All checks passed!")
+        else:
+            critical = sum(1 for i in self.issues if 'CRITICAL' in i)
+            warnings = sum(1 for i in self.issues if 'WARNING' in i)
+            info = sum(1 for i in self.issues if 'INFO' in i)
+
+            print(f"Total issues: {len(self.issues)}")
+            print(f"  - Critical: {critical}")
+            print(f"  - Warnings: {warnings}")
+            print(f"  - Info: {info}")
+            print("\nIssues:")
+            for issue in self.issues:
+                print(f"  • {issue}")
+
+# Verwendung
+checker = DataQualityChecker(df)
+checker.run_all_checks()</code>
+        </div>
+
+        <h2>3. Feature Engineering Best Practices</h2>
+
+        <div class="info-box">
+            <strong>💡 Goldene Regeln des Feature Engineering:</strong>
+            <ol>
+                <li><strong>Start Simple:</strong> Beginne mit einfachen Features</li>
+                <li><strong>Domain Knowledge:</strong> Nutze Finanz-Expertise</li>
+                <li><strong>Document Everything:</strong> Jedes Feature dokumentieren</li>
+                <li><strong>Test for Leakage:</strong> Temporal Validation durchführen</li>
+                <li><strong>Measure Impact:</strong> Feature Importance tracken</li>
+            </ol>
+        </div>
+
+        <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+from sklearn.base import BaseEstimator, TransformerMixin
+
+class FinancialFeatureEngineer(BaseEstimator, TransformerMixin):
+    """
+    Best Practice: Feature Engineering als sklearn-kompatible Pipeline
+    """
+
+    def __init__(self):
+        self.feature_names_ = []
+
+    def fit(self, X, y=None):
+        """Fit-Methode (für sklearn Kompatibilität)"""
+        return self
+
+    def transform(self, X):
+        """Erstellt Features"""
+        X = X.copy()
+
+        # 1. Ratio Features (sehr informativ in Finance)
+        X['debt_to_income_ratio'] = X['total_debt'] / X['annual_income']
+        X['loan_to_income_ratio'] = X['loan_amount'] / X['annual_income']
+        X['payment_to_income_ratio'] = (X['loan_amount'] / X['loan_term']) / (X['annual_income'] / 12)
+
+        # 2. Binned Features
+        X['age_group'] = pd.cut(
+            X['age'],
+            bins=[0, 25, 35, 45, 55, 65, 100],
+            labels=['18-25', '26-35', '36-45', '46-55', '56-65', '65+']
+        )
+
+        X['income_tier'] = pd.qcut(
+            X['annual_income'],
+            q=5,
+            labels=['Very Low', 'Low', 'Medium', 'High', 'Very High']
+        )
+
+        # 3. Interaction Features
+        X['high_risk_indicator'] = (
+            (X['credit_score'] < 650) &
+            (X['debt_to_income_ratio'] > 0.4)
+        ).astype(int)
+
+        # 4. Time-based Features
+        if 'application_date' in X.columns:
+            X['application_month'] = pd.to_datetime(X['application_date']).dt.month
+            X['application_day_of_week'] = pd.to_datetime(X['application_date']).dt.dayofweek
+            X['is_month_end'] = (pd.to_datetime(X['application_date']).dt.day > 25).astype(int)
+
+        # 5. Domain-specific Features
+        # Credit Utilization (typisches Finanz-Feature)
+        if 'credit_limit' in X.columns and 'credit_balance' in X.columns:
+            X['credit_utilization'] = X['credit_balance'] / X['credit_limit']
+
+        # Feature Namen speichern
+        self.feature_names_ = X.columns.tolist()
+
+        return X
+
+    def get_feature_names_out(self, input_features=None):
+        """Feature Namen für sklearn Pipeline"""
+        return self.feature_names_
+
+# ✅ Best Practice: Pipeline verwenden
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestClassifier
+
+pipeline = Pipeline([
+    ('feature_engineering', FinancialFeatureEngineer()),
+    ('scaling', StandardScaler()),
+    ('classifier', RandomForestClassifier())
+])
+
+# Training mit einer Zeile
+pipeline.fit(X_train, y_train)
+
+# Prediction automatisch mit allen Steps
+predictions = pipeline.predict(X_test)</code>
+        </div>
+
+        <h2>4. Model Evaluation Best Practices</h2>
+
+        <h3>4.1 Richtige Metriken wählen</h3>
+
+        <div class="warning-box">
+            <strong>⚠️ Häufiger Fehler: Falsche Metriken!</strong>
+            <p>
+                <strong>Accuracy ist oft die FALSCHE Metrik</strong> im Finanzbereich.
+                Bei unbalancierten Daten (z.B. 5% Default-Rate) erreicht ein Modell,
+                das immer "kein Default" vorhersagt, 95% Accuracy!
+            </p>
+        </div>
+
+        <div class="code-block">
+<code>from sklearn.metrics import (
+    accuracy_score, precision_score, recall_score, f1_score,
+    roc_auc_score, average_precision_score, confusion_matrix,
+    classification_report
+)
+import numpy as np
+
+class ComprehensiveEvaluator:
+    """
+    Umfassende Modell-Evaluation für Finanz-ML
+    """
+
+    def __init__(self, y_true, y_pred, y_prob=None):
+        self.y_true = y_true
+        self.y_pred = y_pred
+        self.y_prob = y_prob
+
+    def evaluate_all(self):
+        """Führt alle Evaluationen durch"""
+        print("=" * 70)
+        print("COMPREHENSIVE MODEL EVALUATION")
+        print("=" * 70)
+
+        self.print_basic_metrics()
+        self.print_confusion_matrix()
+        self.print_business_metrics()
+        if self.y_prob is not None:
+            self.print_probabilistic_metrics()
+        self.print_error_analysis()
+
+    def print_basic_metrics(self):
+        """Standard ML Metriken"""
+        print("\n1. STANDARD METRICS")
+        print("-" * 70)
+
+        print(f"Accuracy:  {accuracy_score(self.y_true, self.y_pred):.4f}")
+        print(f"Precision: {precision_score(self.y_true, self.y_pred):.4f}")
+        print(f"Recall:    {recall_score(self.y_true, self.y_pred):.4f}")
+        print(f"F1-Score:  {f1_score(self.y_true, self.y_pred):.4f}")
+
+    def print_confusion_matrix(self):
+        """Confusion Matrix mit Interpretation"""
+        print("\n2. CONFUSION MATRIX")
+        print("-" * 70)
+
+        tn, fp, fn, tp = confusion_matrix(self.y_true, self.y_pred).ravel()
+
+        print(f"True Negatives:  {tn:>6,}  (Korrekt als gut klassifiziert)")
+        print(f"False Positives: {fp:>6,}  (Fälschlich als schlecht klassifiziert)")
+        print(f"False Negatives: {fn:>6,}  (Übersehene Ausfälle - KRITISCH!)")
+        print(f"True Positives:  {tp:>6,}  (Korrekt erkannte Ausfälle)")
+
+        # Raten berechnen
+        print(f"\nFalse Positive Rate: {fp/(fp+tn):.2%}")
+        print(f"False Negative Rate: {fn/(fn+tp):.2%}")
+
+    def print_business_metrics(self):
+        """Business-relevante Metriken"""
+        print("\n3. BUSINESS METRICS")
+        print("-" * 70)
+
+        tn, fp, fn, tp = confusion_matrix(self.y_true, self.y_pred).ravel()
+
+        # Annahmen (anpassbar)
+        avg_loan = 10000
+        loss_rate = 0.7  # 70% Verlust bei Default
+        profit_margin = 0.08  # 8% Zinsmarge
+
+        # Kosten berechnen
+        avoided_loss = tp * avg_loan * loss_rate
+        good_revenue = tn * avg_loan * profit_margin
+        actual_loss = fn * avg_loan * loss_rate
+        opportunity_cost = fp * avg_loan * profit_margin
+
+        net_benefit = avoided_loss + good_revenue - actual_loss - opportunity_cost
+
+        print(f"Vermiedene Verluste:       €{avoided_loss:>12,.0f}")
+        print(f"Einnahmen (gute Kredite):  €{good_revenue:>12,.0f}")
+        print(f"Tatsächliche Verluste:    -€{actual_loss:>12,.0f}")
+        print(f"Verpasste Opportunities:  -€{opportunity_cost:>12,.0f}")
+        print("-" * 70)
+        print(f"NETTO-BENEFIT:             €{net_benefit:>12,.0f}")
+
+        # Break-even Recall
+        break_even_recall = (loss_rate / (loss_rate + profit_margin))
+        print(f"\nBreak-even Recall: {break_even_recall:.2%}")
+        print(f"Aktueller Recall:  {recall_score(self.y_true, self.y_pred):.2%}")
+
+    def print_probabilistic_metrics(self):
+        """Metriken für Wahrscheinlichkeiten"""
+        print("\n4. PROBABILISTIC METRICS")
+        print("-" * 70)
+
+        auc = roc_auc_score(self.y_true, self.y_prob)
+        ap = average_precision_score(self.y_true, self.y_prob)
+
+        print(f"ROC-AUC:              {auc:.4f}")
+        print(f"Average Precision:    {ap:.4f}")
+
+        # Calibration Check
+        prob_mean = self.y_prob.mean()
+        actual_mean = self.y_true.mean()
+        print(f"\nCalibration Check:")
+        print(f"  Predicted default rate: {prob_mean:.2%}")
+        print(f"  Actual default rate:    {actual_mean:.2%}")
+        print(f"  Difference:             {abs(prob_mean - actual_mean):.2%}")
+
+    def print_error_analysis(self):
+        """Analysiert Fehler"""
+        print("\n5. ERROR ANALYSIS")
+        print("-" * 70)
+
+        # False Negatives (übersehene Ausfälle)
+        fn_mask = (self.y_true == 1) & (self.y_pred == 0)
+        fn_count = fn_mask.sum()
+
+        # False Positives (fälschlich abgelehnt)
+        fp_mask = (self.y_true == 0) & (self.y_pred == 1)
+        fp_count = fp_mask.sum()
+
+        print(f"False Negatives: {fn_count} (übersehene Ausfälle)")
+        print(f"False Positives: {fp_count} (fälschlich abgelehnte Kunden)")
+
+        if self.y_prob is not None:
+            # Konfidenz bei Fehlern
+            fn_confidence = self.y_prob[fn_mask].mean() if fn_count > 0 else 0
+            fp_confidence = self.y_prob[fp_mask].mean() if fp_count > 0 else 0
+
+            print(f"\nDurchschnittliche Konfidenz bei FN: {fn_confidence:.2%}")
+            print(f"Durchschnittliche Konfidenz bei FP: {fp_confidence:.2%}")
+
+# Verwendung
+evaluator = ComprehensiveEvaluator(y_test, y_pred, y_prob)
+evaluator.evaluate_all()</code>
+        </div>
+
+        <h3>4.2 Cross-Validation richtig machen</h3>
+
+        <div class="code-block">
+<code>from sklearn.model_selection import (
+    cross_val_score,
+    StratifiedKFold,
+    TimeSeriesSplit
+)
+
+# ❌ FALSCH: Standard K-Fold bei Zeitreihen
+from sklearn.model_selection import KFold
+cv = KFold(n_splits=5)
+scores = cross_val_score(model, X, y, cv=cv)  # ❌ Data Leakage!
+
+# ✅ RICHTIG: Stratified K-Fold bei unbalancierten Daten
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+scores = cross_val_score(model, X, y, cv=cv, scoring='roc_auc')
+
+print(f"ROC-AUC: {scores.mean():.4f} (+/- {scores.std()*2:.4f})")
+
+# ✅ RICHTIG: Time Series Split bei Zeitreihen-Daten
+cv = TimeSeriesSplit(n_splits=5)
+scores = cross_val_score(model, X, y, cv=cv, scoring='roc_auc')
+
+# ✅ BEST PRACTICE: Nested Cross-Validation für Hyperparameter-Tuning
+from sklearn.model_selection import GridSearchCV
+
+# Outer loop: Model evaluation
+outer_cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+# Inner loop: Hyperparameter tuning
+inner_cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
+
+# Grid Search
+param_grid = {
+    'n_estimators': [50, 100, 200],
+    'max_depth': [5, 10, 15]
+}
+
+grid_search = GridSearchCV(
+    RandomForestClassifier(random_state=42),
+    param_grid,
+    cv=inner_cv,
+    scoring='roc_auc',
+    n_jobs=-1
+)
+
+# Nested CV
+nested_scores = cross_val_score(
+    grid_search,
+    X, y,
+    cv=outer_cv,
+    scoring='roc_auc'
+)
+
+print(f"Nested CV ROC-AUC: {nested_scores.mean():.4f} (+/- {nested_scores.std()*2:.4f})")</code>
+        </div>
+
+        <h2>5. Produktions-Checkliste</h2>
+
+        <div class="info-box">
+            <strong>📋 Checkliste vor Deployment:</strong>
+
+            <h4>Daten & Features</h4>
+            <ul>
+                <li>☐ Alle Features sind in Produktion verfügbar</li>
+                <li>☐ Feature-Berechnung ist reproduzierbar</li>
+                <li>☐ Kein Data Leakage vorhanden</li>
+                <li>☐ Datenqualitäts-Checks implementiert</li>
+                <li>☐ Feature Store integriert (wenn vorhanden)</li>
+            </ul>
+
+            <h4>Modell</h4>
+            <ul>
+                <li>☐ Modell auf repräsentativen Daten trainiert</li>
+                <li>☐ Cross-Validation durchgeführt</li>
+                <li>☐ Auf Hold-out Test-Set evaluiert</li>
+                <li>☐ Business-Metriken erfüllen Anforderungen</li>
+                <li>☐ Model explainability gesichert</li>
+                <li>☐ Fairness-Tests bestanden</li>
+            </ul>
+
+            <h4>Infrastruktur</h4>
+            <ul>
+                <li>☐ API getestet (Load-Tests)</li>
+                <li>☐ Docker Container erstellt</li>
+                <li>☐ Monitoring aufgesetzt</li>
+                <li>☐ Alerting konfiguriert</li>
+                <li>☐ Logging implementiert</li>
+                <li>☐ Rollback-Prozess definiert</li>
+            </ul>
+
+            <h4>Compliance & Governance</h4>
+            <ul>
+                <li>☐ Model Risk Management Review</li>
+                <li>☐ GDPR/Datenschutz geprüft</li>
+                <li>☐ Dokumentation vollständig</li>
+                <li>☐ Stakeholder-Approval eingeholt</li>
+                <li>☐ Audit Trail vorhanden</li>
+            </ul>
+
+            <h4>Testing</h4>
+            <ul>
+                <li>☐ Unit Tests für Features</li>
+                <li>☐ Integration Tests für Pipeline</li>
+                <li>☐ Shadow Deployment durchgeführt</li>
+                <li>☐ A/B Test geplant</li>
+            </ul>
+        </div>
+
+        <h2>6. Häufige Fehler und Lösungen</h2>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Problem</th>
+                    <th>Symptom</th>
+                    <th>Lösung</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Overfitting</strong></td>
+                    <td>
+                        Training Accuracy: 99%<br>
+                        Test Accuracy: 75%
+                    </td>
+                    <td>
+                        • Regularisierung (L1/L2)<br>
+                        • Mehr Daten sammeln<br>
+                        • Einfacheres Modell<br>
+                        • Cross-Validation
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Underfitting</strong></td>
+                    <td>
+                        Training Accuracy: 70%<br>
+                        Test Accuracy: 68%
+                    </td>
+                    <td>
+                        • Komplexeres Modell<br>
+                        • Mehr Features<br>
+                        • Feature Engineering<br>
+                        • Längeres Training
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Class Imbalance</strong></td>
+                    <td>
+                        Hohe Accuracy, aber<br>
+                        niedriger Recall
+                    </td>
+                    <td>
+                        • SMOTE/Oversampling<br>
+                        • Class Weights<br>
+                        • Threshold Tuning<br>
+                        • Ensemble Methods
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Model Drift</strong></td>
+                    <td>
+                        Performance sinkt<br>
+                        über Zeit
+                    </td>
+                    <td>
+                        • Monitoring einrichten<br>
+                        • Regelmäßiges Retraining<br>
+                        • A/B Testing<br>
+                        • Champion/Challenger
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Slow Inference</strong></td>
+                    <td>
+                        API Response > 1s
+                    </td>
+                    <td>
+                        • Model Quantization<br>
+                        • Feature Caching<br>
+                        • Batch Prediction<br>
+                        • Einfacheres Modell
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>7. Lessons Learned aus realen Projekten</h2>
+
+        <div class="warning-box">
+            <strong>📚 Real-World Lessons:</strong>
+
+            <h4>Lesson 1: "Perfect is the enemy of good"</h4>
+            <p>
+                Ein einfaches Logistic Regression Modell, das in 2 Wochen deployed wurde,
+                brachte mehr Business Value als ein komplexes Deep Learning Modell,
+                das 6 Monate in Entwicklung war.
+            </p>
+            <p><strong>Takeaway:</strong> Start simple, iterate fast.</p>
+
+            <h4>Lesson 2: "Data Quality > Model Complexity"</h4>
+            <p>
+                Verbesserung der Datenqualität von 80% auf 95% brachte 15% bessere Performance.
+                Wechsel von Random Forest zu XGBoost nur 2% Verbesserung.
+            </p>
+            <p><strong>Takeaway:</strong> Investiere zuerst in Daten, dann in Modelle.</p>
+
+            <h4>Lesson 3: "Monitoring is not optional"</h4>
+            <p>
+                Modell lief 3 Monate ohne Monitoring. Performance war von 85% auf 65% gefallen,
+                aber niemand hat es bemerkt. Kostete €500k an falschen Entscheidungen.
+            </p>
+            <p><strong>Takeaway:</strong> Monitoring MUSS von Tag 1 dabei sein.</p>
+
+            <h4>Lesson 4: "Stakeholder Alignment is crucial"</h4>
+            <p>
+                Technisch perfektes Modell wurde nicht genutzt, weil Business Stakeholder
+                die Ergebnisse nicht verstanden und nicht vertrauten.
+            </p>
+            <p><strong>Takeaway:</strong> Explainability und Stakeholder-Kommunikation sind essentiell.</p>
+
+            <h4>Lesson 5: "Test in Production"</h4>
+            <p>
+                Modell performte exzellent in Tests (AUC 0.92), aber in Produktion nur 0.78.
+                Grund: Training-Daten waren nicht repräsentativ für echte Kunden.
+            </p>
+            <p><strong>Takeaway:</strong> Shadow Deployment und A/B Tests sind unverzichtbar.</p>
+        </div>
+
+        <h2>8. Code Review Checkliste</h2>
+
+        <div class="code-block">
+<code># Checkliste für ML Code Review
+
+"""
+CODE QUALITY
+"""
+# ☐ Code ist PEP8-konform
+# ☐ Funktionen haben Docstrings
+# ☐ Variable Namen sind aussagekräftig
+# ☐ Keine hartkodierten Werte (Config verwenden)
+# ☐ Error Handling implementiert
+# ☐ Logging vorhanden
+
+"""
+REPRODUZIERBARKEIT
+"""
+# ☐ Random Seeds gesetzt
+# ☐ Requirements.txt/environment.yml vorhanden
+# ☐ Daten-Versioning (DVC)
+# ☐ Experiment Tracking (MLflow)
+
+"""
+TESTING
+"""
+# ☐ Unit Tests für Feature-Funktionen
+# ☐ Integration Tests für Pipeline
+# ☐ Test Coverage > 80%
+# ☐ Edge Cases getestet
+
+"""
+DATA VALIDATION
+"""
+# ☐ Input Validation implementiert
+# ☐ Data Quality Checks vorhanden
+# ☐ Schema Validation (z.B. Great Expectations)
+
+"""
+PERFORMANCE
+"""
+# ☐ Code ist effizient (keine unnötigen Loops)
+# ☐ Daten werden in Batches verarbeitet
+# ☐ Memory-Profiling durchgeführt
+# ☐ Latency-Tests durchgeführt
+
+"""
+SECURITY
+"""
+# ☐ Keine Secrets im Code
+# ☐ Input Sanitization
+# ☐ SQL Injection Prevention
+# ☐ Rate Limiting implementiert
+
+# Beispiel: Guter ML Code
+class CreditScorer:
+    """
+    Production-ready Credit Scoring Class
+
+    Attributes:
+        model_path: Path to trained model
+        scaler_path: Path to fitted scaler
+
+    Example:
+        >>> scorer = CreditScorer('model.pkl', 'scaler.pkl')
+        >>> score = scorer.predict(customer_data)
+    """
+
+    def __init__(self, model_path: str, scaler_path: str):
+        """Initialize scorer with model and scaler."""
+        try:
+            self.model = joblib.load(model_path)
+            self.scaler = joblib.load(scaler_path)
+            logger.info("Model loaded successfully")
+        except Exception as e:
+            logger.error(f"Failed to load model: {e}")
+            raise
+
+    def validate_input(self, data: pd.DataFrame) -> None:
+        """Validate input data schema and quality."""
+        required_columns = ['age', 'income', 'credit_score']
+
+        # Check columns
+        missing = set(required_columns) - set(data.columns)
+        if missing:
+            raise ValueError(f"Missing columns: {missing}")
+
+        # Check data types
+        if not pd.api.types.is_numeric_dtype(data['age']):
+            raise TypeError("'age' must be numeric")
+
+        # Check ranges
+        if (data['age'] < 18).any() or (data['age'] > 100).any():
+            raise ValueError("'age' must be between 18 and 100")
+
+        logger.info("Input validation passed")
+
+    def predict(self, data: pd.DataFrame) -> np.ndarray:
+        """
+        Predict credit scores for customers.
+
+        Args:
+            data: DataFrame with customer features
+
+        Returns:
+            Array of credit scores (0-1)
+
+        Raises:
+            ValueError: If input validation fails
+        """
+        # Validate
+        self.validate_input(data)
+
+        try:
+            # Preprocess
+            X = self.scaler.transform(data)
+
+            # Predict
+            scores = self.model.predict_proba(X)[:, 1]
+
+            logger.info(f"Predicted scores for {len(data)} customers")
+            return scores
+
+        except Exception as e:
+            logger.error(f"Prediction failed: {e}")
+            raise</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li><strong>Data Leakage:</strong> Häufigster und gefährlichster Fehler - immer prüfen!</li>
+                <li><strong>Metriken:</strong> Business-relevante Metriken > technische Metriken</li>
+                <li><strong>Start Simple:</strong> Einfache Baseline vor komplexen Modellen</li>
+                <li><strong>Data Quality:</strong> Bessere Daten > bessere Modelle</li>
+                <li><strong>Testing:</strong> Shadow Deployment und A/B Tests sind essentiell</li>
+                <li><strong>Monitoring:</strong> Von Tag 1 an, nicht optional!</li>
+                <li><strong>Documentation:</strong> Code, Features, Entscheidungen dokumentieren</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="01-mlops.html" class="nav-button">← Vorherige Session</a>
+            <a href="03-ethik.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag6-02" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

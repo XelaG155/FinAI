@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daten im Finanzwesen - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>📊 Daten im Finanzwesen</h1>
+        <div class="module-meta">
+            <span>📅 Tag 1 - Session 3</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>📊 Data Engineering</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Die verschiedenen Datentypen im Finanzwesen kennen</li>
+            <li>Datenquellen und deren Eigenschaften verstehen</li>
+            <li>Datenqualität bewerten und verbessern können</li>
+            <li>Feature Engineering für Finanzdaten anwenden</li>
+        </ul>
+
+        <h2>1. Datentypen im Finanzwesen</h2>
+
+        <h3>1.1 Strukturierte Daten</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Datentyp</th>
+                    <th>Beispiele</th>
+                    <th>Format</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Transaktionsdaten</td>
+                    <td>Überweisungen, Kartenzahlungen, Wertpapierorders</td>
+                    <td>SQL, CSV</td>
+                </tr>
+                <tr>
+                    <td>Kundenstammdaten</td>
+                    <td>Name, Adresse, Geburtsdatum, IBAN</td>
+                    <td>SQL</td>
+                </tr>
+                <tr>
+                    <td>Marktdaten</td>
+                    <td>Kurse, Volumen, Spreads, Indizes</td>
+                    <td>Time Series DB</td>
+                </tr>
+                <tr>
+                    <td>Kontodaten</td>
+                    <td>Salden, Limits, Produktnutzung</td>
+                    <td>SQL</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>1.2 Unstrukturierte Daten</h3>
+        <ul>
+            <li><strong>Dokumente:</strong> Verträge, Anträge, Ausweiskopien</li>
+            <li><strong>E-Mails:</strong> Kundenanfragen, Beschwerden</li>
+            <li><strong>Sprachdaten:</strong> Call-Center-Aufnahmen</li>
+            <li><strong>Social Media:</strong> Kundenfeedback, Marktsentiment</li>
+            <li><strong>News:</strong> Finanznachrichten, Unternehmensberichte</li>
+        </ul>
+
+        <h3>1.3 Semi-strukturierte Daten</h3>
+        <ul>
+            <li><strong>XML/JSON:</strong> API-Antworten, SWIFT-Nachrichten</li>
+            <li><strong>Logs:</strong> Systemprotokolle, Audit-Trails</li>
+            <li><strong>HTML:</strong> Web-Scraping von Finanzportalen</li>
+        </ul>
+
+        <h2>2. Datenquellen</h2>
+
+        <h3>2.1 Interne Datenquellen</h3>
+        <div class="code-block">
+<code>Interne Datenquellen im Banking
+================================
+
+KERNBANKENSYSTEM
+├── Konten & Salden
+├── Transaktionen
+├── Kreditverträge
+└── Kundenstammdaten
+
+CRM-SYSTEM
+├── Kontakthistorie
+├── Kampagnenreaktion
+├── Beschwerden
+└── Opportunities
+
+TRADING-SYSTEME
+├── Orderhistorie
+├── Positionen
+├── P&L-Daten
+└── Marktdaten
+
+RISIKO-SYSTEME
+├── Scoring-Daten
+├── Limit-Auslastung
+├── Sicherheiten
+└── Rating-Historien
+
+COMPLIANCE-SYSTEME
+├── KYC-Dokumente
+├── AML-Alerts
+├── Sanktionslisten
+└── Audit-Trails</code>
+        </div>
+
+        <h3>2.2 Externe Datenquellen</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Quelle</th>
+                    <th>Daten</th>
+                    <th>Anbieter</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Marktdaten</td>
+                    <td>Kurse, Indizes, FX-Rates</td>
+                    <td>Bloomberg, Reuters, Yahoo Finance</td>
+                </tr>
+                <tr>
+                    <td>Wirtschaftsdaten</td>
+                    <td>BIP, Inflation, Zinsen</td>
+                    <td>Bundesbank, ECB, FRED</td>
+                </tr>
+                <tr>
+                    <td>Kreditdaten</td>
+                    <td>Auskunfteien, Ratings</td>
+                    <td>SCHUFA, Creditreform, Moody's</td>
+                </tr>
+                <tr>
+                    <td>Alternative Daten</td>
+                    <td>Satellitenbilder, App-Nutzung</td>
+                    <td>Orbital Insight, Similarweb</td>
+                </tr>
+                <tr>
+                    <td>News & Sentiment</td>
+                    <td>Finanznachrichten, Social Media</td>
+                    <td>RavenPack, Refinitiv</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>3. Datenqualität</h2>
+
+        <h3>3.1 Dimensionen der Datenqualität</h3>
+        <ul>
+            <li><strong>Vollständigkeit:</strong> Sind alle erforderlichen Felder gefüllt?</li>
+            <li><strong>Genauigkeit:</strong> Stimmen die Werte mit der Realität überein?</li>
+            <li><strong>Konsistenz:</strong> Sind die Daten über Systeme hinweg einheitlich?</li>
+            <li><strong>Aktualität:</strong> Sind die Daten aktuell genug für den Use Case?</li>
+            <li><strong>Eindeutigkeit:</strong> Gibt es Dubletten?</li>
+            <li><strong>Validität:</strong> Entsprechen die Werte dem erwarteten Format?</li>
+        </ul>
+
+        <div class="warning-box">
+            <strong>⚠️ Data Quality Issues im Banking:</strong>
+            <ul>
+                <li>Historische Systemmigrationen führen zu Inkonsistenzen</li>
+                <li>Manuelle Dateneingabe verursacht Fehler</li>
+                <li>Fehlende Standardisierung zwischen Abteilungen</li>
+                <li>Veraltete Stammdaten (Adresse, Telefon)</li>
+            </ul>
+        </div>
+
+        <h3>3.2 Datenqualitäts-Check mit Python</h3>
+        <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+
+def check_data_quality(df, name="Dataset"):
+    """Umfassender Datenqualitäts-Check"""
+
+    print(f"\n{'='*50}")
+    print(f"Datenqualitäts-Report: {name}")
+    print(f"{'='*50}\n")
+
+    # Grundlegende Statistiken
+    print(f"Zeilen: {len(df):,}")
+    print(f"Spalten: {len(df.columns)}")
+    print(f"Speicher: {df.memory_usage(deep=True).sum() / 1024**2:.2f} MB\n")
+
+    # Vollständigkeit
+    print("VOLLSTÄNDIGKEIT")
+    print("-" * 30)
+    missing = df.isnull().sum()
+    missing_pct = (missing / len(df) * 100).round(2)
+    for col in df.columns:
+        if missing[col] > 0:
+            print(f"  {col}: {missing[col]:,} fehlend ({missing_pct[col]}%)")
+    if missing.sum() == 0:
+        print("  ✓ Keine fehlenden Werte")
+
+    # Dubletten
+    print(f"\nDUBLETTEN")
+    print("-" * 30)
+    duplicates = df.duplicated().sum()
+    print(f"  {duplicates:,} Dubletten ({duplicates/len(df)*100:.2f}%)")
+
+    # Datentypen
+    print(f"\nDATENTYPEN")
+    print("-" * 30)
+    for dtype in df.dtypes.unique():
+        cols = df.select_dtypes(include=[dtype]).columns.tolist()
+        print(f"  {dtype}: {len(cols)} Spalten")
+
+    return {
+        'rows': len(df),
+        'columns': len(df.columns),
+        'missing_total': missing.sum(),
+        'duplicates': duplicates
+    }
+
+# Beispiel-Aufruf
+# df = pd.read_csv('transactions.csv')
+# report = check_data_quality(df, "Transaktionsdaten")</code>
+        </div>
+
+        <h2>4. Feature Engineering für Finanzdaten</h2>
+
+        <h3>4.1 Transaktions-Features</h3>
+        <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+
+def create_transaction_features(df):
+    """Feature Engineering für Transaktionsdaten"""
+
+    features = pd.DataFrame(index=df['customer_id'].unique())
+
+    # Aggregierte Features pro Kunde
+    for customer_id, group in df.groupby('customer_id'):
+
+        # Volumen-Features
+        features.loc[customer_id, 'total_amount'] = group['amount'].sum()
+        features.loc[customer_id, 'avg_amount'] = group['amount'].mean()
+        features.loc[customer_id, 'max_amount'] = group['amount'].max()
+        features.loc[customer_id, 'std_amount'] = group['amount'].std()
+
+        # Frequenz-Features
+        features.loc[customer_id, 'transaction_count'] = len(group)
+        features.loc[customer_id, 'unique_merchants'] = group['merchant'].nunique()
+
+        # Zeitliche Features
+        features.loc[customer_id, 'days_active'] = (
+            group['date'].max() - group['date'].min()
+        ).days
+
+        # Verhältnis-Features
+        features.loc[customer_id, 'avg_per_day'] = (
+            group['amount'].sum() / max(features.loc[customer_id, 'days_active'], 1)
+        )
+
+    return features
+
+# Zeitbasierte Features
+def add_time_features(df):
+    """Zeitliche Features aus Datum extrahieren"""
+
+    df['hour'] = df['timestamp'].dt.hour
+    df['day_of_week'] = df['timestamp'].dt.dayofweek
+    df['is_weekend'] = df['day_of_week'].isin([5, 6]).astype(int)
+    df['is_night'] = df['hour'].isin(range(22, 24)).astype(int) | \
+                     df['hour'].isin(range(0, 6)).astype(int)
+    df['month'] = df['timestamp'].dt.month
+    df['quarter'] = df['timestamp'].dt.quarter
+
+    return df</code>
+        </div>
+
+        <h3>4.2 Marktdaten-Features</h3>
+        <div class="code-block">
+<code>def create_market_features(df, windows=[5, 10, 20, 50]):
+    """Feature Engineering für Marktdaten"""
+
+    # Returns
+    df['return_1d'] = df['close'].pct_change()
+
+    # Moving Averages
+    for window in windows:
+        df[f'sma_{window}'] = df['close'].rolling(window).mean()
+        df[f'ema_{window}'] = df['close'].ewm(span=window).mean()
+
+    # Volatilität
+    for window in windows:
+        df[f'volatility_{window}'] = df['return_1d'].rolling(window).std()
+
+    # Momentum
+    for window in windows:
+        df[f'momentum_{window}'] = df['close'] / df['close'].shift(window) - 1
+
+    # RSI (Relative Strength Index)
+    delta = df['close'].diff()
+    gain = (delta.where(delta > 0, 0)).rolling(window=14).mean()
+    loss = (-delta.where(delta < 0, 0)).rolling(window=14).mean()
+    rs = gain / loss
+    df['rsi_14'] = 100 - (100 / (1 + rs))
+
+    # Bollinger Bands
+    df['bb_middle'] = df['close'].rolling(20).mean()
+    df['bb_std'] = df['close'].rolling(20).std()
+    df['bb_upper'] = df['bb_middle'] + 2 * df['bb_std']
+    df['bb_lower'] = df['bb_middle'] - 2 * df['bb_std']
+    df['bb_position'] = (df['close'] - df['bb_lower']) / (df['bb_upper'] - df['bb_lower'])
+
+    return df</code>
+        </div>
+
+        <h2>5. Datenschutz und Compliance</h2>
+
+        <div class="info-box">
+            <strong>🔒 DSGVO-Anforderungen für ML:</strong>
+            <ul>
+                <li><strong>Zweckbindung:</strong> Daten nur für definierten Zweck nutzen</li>
+                <li><strong>Datenminimierung:</strong> Nur notwendige Daten verarbeiten</li>
+                <li><strong>Transparenz:</strong> Betroffene über Verarbeitung informieren</li>
+                <li><strong>Recht auf Erklärung:</strong> Bei automatisierten Entscheidungen</li>
+                <li><strong>Löschpflicht:</strong> Daten nach Zweckerfüllung löschen</li>
+            </ul>
+        </div>
+
+        <h3>5.1 Anonymisierungstechniken</h3>
+        <div class="code-block">
+<code>import hashlib
+from faker import Faker
+
+fake = Faker('de_DE')
+
+def anonymize_customer_data(df):
+    """Anonymisierung von Kundendaten"""
+
+    df_anon = df.copy()
+
+    # Pseudonymisierung: IDs hashen
+    df_anon['customer_id'] = df_anon['customer_id'].apply(
+        lambda x: hashlib.sha256(str(x).encode()).hexdigest()[:16]
+    )
+
+    # Namen ersetzen
+    name_mapping = {name: fake.name() for name in df_anon['name'].unique()}
+    df_anon['name'] = df_anon['name'].map(name_mapping)
+
+    # PLZ generalisieren (nur erste 2 Stellen)
+    df_anon['plz'] = df_anon['plz'].astype(str).str[:2] + 'XXX'
+
+    # Geburtsdatum: Nur Jahr behalten
+    df_anon['birth_year'] = pd.to_datetime(df_anon['birthdate']).dt.year
+    df_anon = df_anon.drop('birthdate', axis=1)
+
+    # Beträge runden
+    df_anon['amount'] = df_anon['amount'].round(-2)  # Auf 100er runden
+
+    return df_anon</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Finanzdaten sind strukturiert, unstrukturiert oder semi-strukturiert</li>
+                <li>Interne und externe Datenquellen kombinieren für bessere Modelle</li>
+                <li>Datenqualität hat 6 Dimensionen: Vollständigkeit, Genauigkeit, Konsistenz, Aktualität, Eindeutigkeit, Validität</li>
+                <li>Feature Engineering ist entscheidend für Modell-Performance</li>
+                <li>DSGVO-Compliance bei allen Datenverarbeitungen beachten</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="02-anwendungen.html" class="nav-button">← Vorherige Session</a>
+            <a href="04-erste-modelle.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag1-03" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

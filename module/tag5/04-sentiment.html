@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment-Analyse - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>📈 Sentiment-Analyse für Trading</h1>
+        <div class="module-meta">
+            <span>📅 Tag 5 - Session 4</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>💹 NLP & Market Sentiment</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Marktstimmung aus News und Social Media extrahieren</li>
+            <li>NLP-Techniken für Finanztext-Analyse anwenden</li>
+            <li>Transformer-Modelle (BERT, FinBERT) für Sentiment nutzen</li>
+            <li>Trading-Signale aus Sentiment ableiten</li>
+            <li>Echtzeit-Sentiment-Monitoring aufbauen</li>
+        </ul>
+
+        <h2>1. Einführung in Financial Sentiment Analysis</h2>
+        <p>
+            <strong>Sentiment-Analyse</strong> extrahiert die emotionale Stimmung aus Text.
+            Im Finance-Bereich wird dies genutzt, um Marktstimmung zu messen und
+            Trading-Entscheidungen zu unterstützen.
+        </p>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Datenquelle</th>
+                    <th>Typ</th>
+                    <th>Frequenz</th>
+                    <th>Anwendung</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Finanznachrichten</td>
+                    <td>Strukturiert</td>
+                    <td>Stündlich</td>
+                    <td>Fundamentalanalyse, Event Trading</td>
+                </tr>
+                <tr>
+                    <td>Twitter/X</td>
+                    <td>Social Media</td>
+                    <td>Echtzeit</td>
+                    <td>Kurzfristige Trends, Momentum</td>
+                </tr>
+                <tr>
+                    <td>Reddit (r/wallstreetbets)</td>
+                    <td>Social Media</td>
+                    <td>Echtzeit</td>
+                    <td>Retail Sentiment, Meme Stocks</td>
+                </tr>
+                <tr>
+                    <td>Earnings Calls</td>
+                    <td>Audio/Transcript</td>
+                    <td>Quartalsweise</td>
+                    <td>Management Sentiment, Guidance</td>
+                </tr>
+                <tr>
+                    <td>Analystenbericht</td>
+                    <td>Strukturiert</td>
+                    <td>Wöchentlich</td>
+                    <td>Professional Sentiment</td>
+                </tr>
+                <tr>
+                    <td>SEC Filings</td>
+                    <td>Regulatory</td>
+                    <td>Event-basiert</td>
+                    <td>Corporate Actions, Risk Assessment</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <strong>💡 Research:</strong> Studien zeigen, dass News-Sentiment Marktbewegungen
+            mit 65-70% Genauigkeit vorhersagen kann. Die Kombination von News, Social Media
+            und Traditional Indicators erreicht bis zu 75% Accuracy.
+        </div>
+
+        <h2>2. Klassische Sentiment-Analyse</h2>
+        <p>
+            Traditionelle Ansätze nutzen Lexikon-basierte Methoden mit vordefinierten
+            Sentiment-Wörterbüchern.
+        </p>
+
+        <h3>2.1 VADER Sentiment für Finanzen</h3>
+        <div class="code-block">
+<code># VADER (Valence Aware Dictionary and sEntiment Reasoner)
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+import pandas as pd
+import numpy as np
+
+# VADER Analyzer
+analyzer = SentimentIntensityAnalyzer()
+
+# Beispiel-Finanznachrichten
+financial_texts = [
+    "Apple reports record quarterly earnings, beating analyst expectations by 15%",
+    "Tesla stock plummets after disappointing delivery numbers",
+    "Federal Reserve signals potential interest rate cuts, boosting market sentiment",
+    "Major cybersecurity breach affects millions of customers",
+    "Company announces massive layoffs amid restructuring",
+    "Merger talks collapse, sending shares down 8% in after-hours trading",
+    "Strong GDP growth fuels optimism about economic recovery",
+    "Inflation concerns weigh on consumer spending outlook"
+]
+
+# Sentiment-Analyse
+results = []
+for text in financial_texts:
+    scores = analyzer.polarity_scores(text)
+    results.append({
+        'text': text[:60] + '...',
+        'compound': scores['compound'],
+        'positive': scores['pos'],
+        'negative': scores['neg'],
+        'neutral': scores['neu']
+    })
+
+sentiment_df = pd.DataFrame(results)
+
+# Klassifikation basierend auf Compound Score
+def classify_sentiment(compound_score):
+    if compound_score >= 0.05:
+        return 'Positive'
+    elif compound_score <= -0.05:
+        return 'Negative'
+    else:
+        return 'Neutral'
+
+sentiment_df['sentiment'] = sentiment_df['compound'].apply(classify_sentiment)
+
+print("Sentiment-Analyse Ergebnisse:")
+print(sentiment_df[['text', 'compound', 'sentiment']])
+
+# Durchschnittliches Market Sentiment
+avg_sentiment = sentiment_df['compound'].mean()
+print(f"\nDurchschnittliches Market Sentiment: {avg_sentiment:.3f}")</code>
+        </div>
+
+        <h3>2.2 Custom Financial Lexicon</h3>
+        <div class="code-block">
+<code># Finanz-spezifisches Sentiment-Lexikon
+class FinancialSentimentAnalyzer:
+    def __init__(self):
+        # Positive Finanzwörter
+        self.positive_words = {
+            'beat': 2, 'exceed': 2, 'surge': 2, 'rally': 2, 'soar': 2,
+            'profit': 1, 'gain': 1, 'growth': 1, 'bullish': 2, 'upgrade': 2,
+            'recovery': 1, 'strong': 1, 'outperform': 2, 'optimistic': 1,
+            'breakthrough': 2, 'innovative': 1, 'expansion': 1
+        }
+
+        # Negative Finanzwörter
+        self.negative_words = {
+            'plummet': -2, 'crash': -2, 'collapse': -2, 'decline': -1,
+            'loss': -1, 'bearish': -2, 'downgrade': -2, 'weak': -1,
+            'recession': -2, 'bankruptcy': -3, 'fraud': -3, 'scandal': -2,
+            'disappointing': -1, 'miss': -1, 'layoff': -2, 'crisis': -2
+        }
+
+        # Modifikatoren
+        self.intensifiers = {'very': 1.5, 'extremely': 2.0, 'slightly': 0.5}
+        self.negations = ['not', 'no', 'never', 'neither', 'nobody', 'nothing']
+
+    def analyze_text(self, text):
+        """Analysiert Sentiment eines Textes"""
+        words = text.lower().split()
+        score = 0
+        word_count = 0
+
+        for i, word in enumerate(words):
+            # Prüfe auf Negation
+            is_negated = False
+            if i > 0 and words[i-1] in self.negations:
+                is_negated = True
+
+            # Prüfe auf Intensifier
+            intensifier = 1.0
+            if i > 0 and words[i-1] in self.intensifiers:
+                intensifier = self.intensifiers[words[i-1]]
+
+            # Sentiment-Score
+            if word in self.positive_words:
+                word_score = self.positive_words[word] * intensifier
+                score += -word_score if is_negated else word_score
+                word_count += 1
+
+            elif word in self.negative_words:
+                word_score = self.negative_words[word] * intensifier
+                score += -word_score if is_negated else word_score
+                word_count += 1
+
+        # Normalisierung
+        if word_count > 0:
+            normalized_score = score / word_count
+        else:
+            normalized_score = 0
+
+        return {
+            'score': normalized_score,
+            'magnitude': abs(score),
+            'word_count': word_count
+        }
+
+# Custom Analyzer
+fin_analyzer = FinancialSentimentAnalyzer()
+
+print("\n=== Custom Financial Sentiment ===")
+for text in financial_texts[:5]:
+    result = fin_analyzer.analyze_text(text)
+    print(f"\nText: {text[:60]}...")
+    print(f"Score: {result['score']:.2f}, Magnitude: {result['magnitude']:.1f}")</code>
+        </div>
+
+        <h2>3. Transformer-basierte Sentiment-Analyse</h2>
+        <p>
+            <strong>Transformer-Modelle</strong> wie BERT und spezialisierte FinBERT
+            verstehen Kontext und Nuancen deutlich besser als klassische Methoden.
+        </p>
+
+        <h3>3.1 FinBERT für Financial Sentiment</h3>
+        <div class="code-block">
+<code># FinBERT - BERT fine-tuned auf Finanztexten
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+import torch
+import torch.nn.functional as F
+
+class FinBERTSentiment:
+    def __init__(self):
+        self.model_name = "ProsusAI/finbert"
+        self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
+        self.model = AutoModelForSequenceClassification.from_pretrained(
+            self.model_name
+        )
+        self.labels = ['positive', 'negative', 'neutral']
+
+    def analyze(self, text):
+        """Analysiert Sentiment mit FinBERT"""
+        # Tokenisierung
+        inputs = self.tokenizer(text, return_tensors="pt",
+                               truncation=True, max_length=512, padding=True)
+
+        # Inference
+        with torch.no_grad():
+            outputs = self.model(**inputs)
+            predictions = F.softmax(outputs.logits, dim=-1)
+
+        # Ergebnisse
+        scores = predictions[0].tolist()
+        sentiment_scores = dict(zip(self.labels, scores))
+
+        # Dominantes Sentiment
+        dominant_sentiment = self.labels[torch.argmax(predictions)]
+        confidence = max(scores)
+
+        return {
+            'sentiment': dominant_sentiment,
+            'confidence': confidence,
+            'scores': sentiment_scores
+        }
+
+    def batch_analyze(self, texts):
+        """Batch-Analyse für Effizienz"""
+        results = []
+        for text in texts:
+            results.append(self.analyze(text))
+        return results
+
+# FinBERT Analyzer
+finbert = FinBERTSentiment()
+
+print("\n=== FinBERT Sentiment Analysis ===")
+for text in financial_texts[:3]:
+    result = finbert.analyze(text)
+    print(f"\nText: {text[:60]}...")
+    print(f"Sentiment: {result['sentiment'].upper()}")
+    print(f"Confidence: {result['confidence']:.1%}")
+    print(f"Scores: Pos={result['scores']['positive']:.2f}, "
+          f"Neg={result['scores']['negative']:.2f}, "
+          f"Neu={result['scores']['neutral']:.2f}")</code>
+        </div>
+
+        <h3>3.2 Multi-Lingual Sentiment (German)</h3>
+        <div class="code-block">
+<code># Deutsches Sentiment-Modell
+class GermanSentimentAnalyzer:
+    def __init__(self):
+        # German BERT model
+        self.model_name = "oliverguhr/german-sentiment-bert"
+        self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
+        self.model = AutoModelForSequenceClassification.from_pretrained(
+            self.model_name
+        )
+
+    def analyze(self, text):
+        """Analysiert deutsches Sentiment"""
+        inputs = self.tokenizer(text, return_tensors="pt",
+                               truncation=True, padding=True)
+
+        with torch.no_grad():
+            outputs = self.model(**inputs)
+            predictions = F.softmax(outputs.logits, dim=-1)
+
+        labels = ['positive', 'negative', 'neutral']
+        scores = predictions[0].tolist()
+
+        return {
+            'sentiment': labels[torch.argmax(predictions)],
+            'confidence': max(scores),
+            'scores': dict(zip(labels, scores))
+        }
+
+# Deutsche Finanznachrichten
+german_texts = [
+    "DAX erreicht neues Allzeithoch nach starken Quartalszahlen",
+    "Massive Gewinnwarnungen belasten deutsche Automobilaktien",
+    "EZB kündigt weitere Zinsschritte an",
+    "Überraschende Fusion zweier Großbanken geplant"
+]
+
+# Deutsches Sentiment
+de_analyzer = GermanSentimentAnalyzer()
+
+print("\n=== German Sentiment Analysis ===")
+for text in german_texts:
+    result = de_analyzer.analyze(text)
+    print(f"\nText: {text}")
+    print(f"Sentiment: {result['sentiment']}, Confidence: {result['confidence']:.1%}")</code>
+        </div>
+
+        <h2>4. News Sentiment Aggregation</h2>
+        <p>
+            Aggregierung von Sentiment über mehrere News-Quellen für robuste Signale.
+        </p>
+
+        <div class="code-block">
+<code># News Sentiment Aggregator
+from datetime import datetime, timedelta
+import yfinance as yf
+
+class NewsSentimentAggregator:
+    def __init__(self, sentiment_analyzer):
+        self.analyzer = sentiment_analyzer
+
+    def fetch_news(self, ticker, days=7):
+        """Simuliert News-Fetching (in Realität: News API)"""
+        # In Produktion: Bloomberg API, Reuters, Alpha Vantage, etc.
+
+        # Simulierte News für Demo
+        news_data = [
+            {
+                'date': datetime.now() - timedelta(hours=2),
+                'headline': f"{ticker} beats earnings expectations",
+                'source': 'Reuters'
+            },
+            {
+                'date': datetime.now() - timedelta(hours=5),
+                'headline': f"Analysts upgrade {ticker} to buy",
+                'source': 'Bloomberg'
+            },
+            {
+                'date': datetime.now() - timedelta(hours=12),
+                'headline': f"{ticker} announces new product line",
+                'source': 'CNBC'
+            },
+            {
+                'date': datetime.now() - timedelta(days=1),
+                'headline': f"Concerns over {ticker} supply chain",
+                'source': 'WSJ'
+            }
+        ]
+
+        return news_data
+
+    def analyze_news_sentiment(self, ticker, days=7):
+        """Analysiert aggregiertes News-Sentiment"""
+        news = self.fetch_news(ticker, days)
+
+        if not news:
+            return None
+
+        sentiments = []
+        for article in news:
+            sentiment_result = self.analyzer.analyze(article['headline'])
+
+            sentiments.append({
+                'date': article['date'],
+                'headline': article['headline'],
+                'source': article['source'],
+                'sentiment': sentiment_result['sentiment'],
+                'score': sentiment_result['confidence'],
+                'positive_score': sentiment_result['scores']['positive'],
+                'negative_score': sentiment_result['scores']['negative']
+            })
+
+        sentiment_df = pd.DataFrame(sentiments)
+
+        # Aggregierte Metriken
+        # Time-weighted: neuere News haben höheres Gewicht
+        now = datetime.now()
+        sentiment_df['hours_old'] = sentiment_df['date'].apply(
+            lambda x: (now - x).total_seconds() / 3600
+        )
+        sentiment_df['time_weight'] = np.exp(-sentiment_df['hours_old'] / 24)
+
+        # Gewichteter Sentiment-Score
+        sentiment_df['weighted_pos'] = (
+            sentiment_df['positive_score'] * sentiment_df['time_weight']
+        )
+        sentiment_df['weighted_neg'] = (
+            sentiment_df['negative_score'] * sentiment_df['time_weight']
+        )
+
+        aggregate_score = (
+            sentiment_df['weighted_pos'].sum() -
+            sentiment_df['weighted_neg'].sum()
+        ) / sentiment_df['time_weight'].sum()
+
+        return {
+            'ticker': ticker,
+            'aggregate_sentiment': aggregate_score,
+            'num_articles': len(sentiments),
+            'recent_sentiment_trend': sentiment_df.head(5)['sentiment'].tolist(),
+            'detailed_sentiments': sentiment_df
+        }
+
+# News Sentiment für Stocks
+aggregator = NewsSentimentAggregator(finbert)
+
+tickers = ['AAPL', 'TSLA', 'MSFT']
+print("\n=== News Sentiment Aggregation ===")
+
+for ticker in tickers:
+    result = aggregator.analyze_news_sentiment(ticker)
+
+    print(f"\n{ticker}:")
+    print(f"  Aggregate Sentiment: {result['aggregate_sentiment']:.3f}")
+    print(f"  Number of Articles: {result['num_articles']}")
+    print(f"  Recent Trend: {result['recent_sentiment_trend']}")</code>
+        </div>
+
+        <h2>5. Social Media Sentiment (Twitter/Reddit)</h2>
+        <p>
+            Social Media bietet Echtzeit-Einblicke in Retail-Investor-Sentiment.
+        </p>
+
+        <div class="code-block">
+<code># Social Media Sentiment Monitor
+import re
+from collections import Counter
+
+class SocialMediaSentiment:
+    def __init__(self, sentiment_analyzer):
+        self.analyzer = sentiment_analyzer
+
+    def clean_tweet(self, text):
+        """Bereinigt Tweet-Text"""
+        # Entferne URLs
+        text = re.sub(r'http\S+|www\S+', '', text)
+        # Entferne Mentions
+        text = re.sub(r'@\w+', '', text)
+        # Entferne Hashtags (aber behalte Text)
+        text = re.sub(r'#', '', text)
+        # Entferne Sonderzeichen
+        text = re.sub(r'[^\w\s]', ' ', text)
+
+        return text.strip()
+
+    def extract_tickers(self, text):
+        """Extrahiert Stock-Ticker aus Text"""
+        # Findet $TICKER mentions
+        tickers = re.findall(r'\$([A-Z]{1,5})', text)
+        return tickers
+
+    def analyze_social_media(self, posts, ticker=None):
+        """Analysiert Social Media Posts"""
+        sentiments = []
+
+        for post in posts:
+            clean_text = self.clean_tweet(post['text'])
+
+            if not clean_text:
+                continue
+
+            # Optional: Filter nach Ticker
+            if ticker:
+                mentioned_tickers = self.extract_tickers(post['text'])
+                if ticker not in mentioned_tickers:
+                    continue
+
+            sentiment_result = self.analyzer.analyze(clean_text)
+
+            sentiments.append({
+                'text': post['text'][:80],
+                'clean_text': clean_text[:80],
+                'sentiment': sentiment_result['sentiment'],
+                'confidence': sentiment_result['confidence'],
+                'timestamp': post['timestamp'],
+                'engagement': post.get('likes', 0) + post.get('retweets', 0)
+            })
+
+        sentiment_df = pd.DataFrame(sentiments)
+
+        if len(sentiment_df) == 0:
+            return None
+
+        # Engagement-weighted Sentiment
+        total_engagement = sentiment_df['engagement'].sum()
+
+        if total_engagement > 0:
+            sentiment_df['weighted_score'] = sentiment_df.apply(
+                lambda row: (
+                    1 if row['sentiment'] == 'positive' else
+                    -1 if row['sentiment'] == 'negative' else 0
+                ) * row['engagement'],
+                axis=1
+            )
+
+            weighted_sentiment = sentiment_df['weighted_score'].sum() / total_engagement
+        else:
+            weighted_sentiment = 0
+
+        # Sentiment-Distribution
+        sentiment_dist = sentiment_df['sentiment'].value_counts(normalize=True)
+
+        return {
+            'num_posts': len(sentiment_df),
+            'weighted_sentiment': weighted_sentiment,
+            'sentiment_distribution': sentiment_dist.to_dict(),
+            'total_engagement': total_engagement,
+            'sample_posts': sentiment_df.head(3).to_dict('records')
+        }
+
+# Simulierte Social Media Posts
+sample_posts = [
+    {'text': "$TSLA to the moon! 🚀 Best earnings ever!", 'timestamp': datetime.now(),
+     'likes': 150, 'retweets': 50},
+    {'text': "Worried about $TSLA production delays...", 'timestamp': datetime.now(),
+     'likes': 30, 'retweets': 10},
+    {'text': "$TSLA bullish breakout incoming!Chart looks great", 'timestamp': datetime.now(),
+     'likes': 80, 'retweets': 25},
+    {'text': "Just bought more $TSLA shares. Long term hold.", 'timestamp': datetime.now(),
+     'likes': 60, 'retweets': 15},
+    {'text': "$TSLA overvalued. Time to take profits.", 'timestamp': datetime.now(),
+     'likes': 45, 'retweets': 20},
+]
+
+social_analyzer = SocialMediaSentiment(finbert)
+result = social_analyzer.analyze_social_media(sample_posts, ticker='TSLA')
+
+print("\n=== Social Media Sentiment (TSLA) ===")
+print(f"Posts analyzed: {result['num_posts']}")
+print(f"Weighted Sentiment: {result['weighted_sentiment']:.3f}")
+print(f"Distribution: {result['sentiment_distribution']}")
+print(f"Total Engagement: {result['total_engagement']}")</code>
+        </div>
+
+        <h2>6. Trading Signals aus Sentiment</h2>
+        <p>
+            Kombination von Sentiment mit technischen Indikatoren für Trading-Signale.
+        </p>
+
+        <div class="code-block">
+<code># Sentiment-basierte Trading-Strategie
+class SentimentTradingStrategy:
+    def __init__(self, sentiment_threshold=0.3, min_confidence=0.7):
+        self.sentiment_threshold = sentiment_threshold
+        self.min_confidence = min_confidence
+
+    def generate_signal(self, news_sentiment, social_sentiment,
+                       price_data, technical_indicators):
+        """Generiert Trading-Signal basierend auf Sentiment + Technicals"""
+
+        signals = {
+            'action': 'HOLD',
+            'strength': 0,
+            'reasons': []
+        }
+
+        # 1. News Sentiment
+        if news_sentiment['aggregate_sentiment'] > self.sentiment_threshold:
+            signals['strength'] += 2
+            signals['reasons'].append('Positive news sentiment')
+        elif news_sentiment['aggregate_sentiment'] < -self.sentiment_threshold:
+            signals['strength'] -= 2
+            signals['reasons'].append('Negative news sentiment')
+
+        # 2. Social Media Sentiment
+        if social_sentiment and social_sentiment['weighted_sentiment'] > 0.2:
+            signals['strength'] += 1
+            signals['reasons'].append('Bullish social media')
+        elif social_sentiment and social_sentiment['weighted_sentiment'] < -0.2:
+            signals['strength'] -= 1
+            signals['reasons'].append('Bearish social media')
+
+        # 3. Technische Indikatoren
+        if technical_indicators.get('rsi', 50) < 30:
+            signals['strength'] += 1
+            signals['reasons'].append('RSI oversold')
+        elif technical_indicators.get('rsi', 50) > 70:
+            signals['strength'] -= 1
+            signals['reasons'].append('RSI overbought')
+
+        if technical_indicators.get('macd_signal', 'neutral') == 'bullish':
+            signals['strength'] += 1
+            signals['reasons'].append('MACD bullish crossover')
+        elif technical_indicators.get('macd_signal', 'neutral') == 'bearish':
+            signals['strength'] -= 1
+            signals['reasons'].append('MACD bearish crossover')
+
+        # 4. Momentum (News Volume)
+        if news_sentiment['num_articles'] > 10:
+            signals['strength'] = int(signals['strength'] * 1.2)
+            signals['reasons'].append('High news volume')
+
+        # Final Signal
+        if signals['strength'] >= 3:
+            signals['action'] = 'BUY'
+        elif signals['strength'] <= -3:
+            signals['action'] = 'SELL'
+        else:
+            signals['action'] = 'HOLD'
+
+        return signals
+
+    def backtest_sentiment_strategy(self, historical_sentiments, price_data):
+        """Backtest der Sentiment-Strategie"""
+        trades = []
+        position = None
+
+        for date, sentiment in historical_sentiments.items():
+            if date not in price_data:
+                continue
+
+            price = price_data[date]
+            signal = self.generate_signal(
+                sentiment['news'],
+                sentiment.get('social'),
+                price,
+                sentiment.get('technical', {})
+            )
+
+            # Trade-Logik
+            if signal['action'] == 'BUY' and position is None:
+                position = {'entry_price': price, 'entry_date': date}
+
+            elif signal['action'] == 'SELL' and position is not None:
+                profit = price - position['entry_price']
+                profit_pct = (profit / position['entry_price']) * 100
+
+                trades.append({
+                    'entry_date': position['entry_date'],
+                    'exit_date': date,
+                    'entry_price': position['entry_price'],
+                    'exit_price': price,
+                    'profit': profit,
+                    'profit_pct': profit_pct
+                })
+
+                position = None
+
+        return trades
+
+# Trading Strategy
+strategy = SentimentTradingStrategy(sentiment_threshold=0.3)
+
+# Beispiel: Signal generieren
+news_sent = {'aggregate_sentiment': 0.45, 'num_articles': 12}
+social_sent = {'weighted_sentiment': 0.3}
+technical = {'rsi': 35, 'macd_signal': 'bullish'}
+
+signal = strategy.generate_signal(news_sent, social_sent, None, technical)
+
+print("\n=== Trading Signal ===")
+print(f"Action: {signal['action']}")
+print(f"Strength: {signal['strength']}")
+print(f"Reasons:")
+for reason in signal['reasons']:
+    print(f"  - {reason}")</code>
+        </div>
+
+        <h2>7. Real-Time Sentiment Dashboard</h2>
+        <div class="code-block">
+<code># Echtzeit Sentiment Monitoring System
+class SentimentDashboard:
+    def __init__(self):
+        self.news_aggregator = NewsSentimentAggregator(finbert)
+        self.social_analyzer = SocialMediaSentiment(finbert)
+        self.trading_strategy = SentimentTradingStrategy()
+
+    def get_comprehensive_sentiment(self, ticker):
+        """Umfassende Sentiment-Analyse für einen Stock"""
+
+        # 1. News Sentiment
+        news_sentiment = self.news_aggregator.analyze_news_sentiment(ticker)
+
+        # 2. Social Media (simuliert)
+        # In Produktion: Twitter API, Reddit API
+        social_posts = []  # Würde Live-Daten fetchen
+        social_sentiment = None
+        if social_posts:
+            social_sentiment = self.social_analyzer.analyze_social_media(
+                social_posts, ticker
+            )
+
+        # 3. Technische Indikatoren (vereinfacht)
+        # In Produktion: Würde von Trading-System kommen
+        technical = {
+            'rsi': np.random.uniform(30, 70),
+            'macd_signal': np.random.choice(['bullish', 'bearish', 'neutral'])
+        }
+
+        # 4. Trading Signal
+        signal = self.trading_strategy.generate_signal(
+            news_sentiment, social_sentiment, None, technical
+        )
+
+        return {
+            'ticker': ticker,
+            'timestamp': datetime.now(),
+            'news_sentiment': news_sentiment['aggregate_sentiment'],
+            'social_sentiment': social_sentiment['weighted_sentiment'] if social_sentiment else None,
+            'trading_signal': signal['action'],
+            'signal_strength': signal['strength'],
+            'reasons': signal['reasons']
+        }
+
+    def monitor_portfolio(self, tickers):
+        """Monitort Sentiment für Portfolio"""
+        results = {}
+
+        for ticker in tickers:
+            try:
+                results[ticker] = self.get_comprehensive_sentiment(ticker)
+            except Exception as e:
+                print(f"Error analyzing {ticker}: {e}")
+
+        return results
+
+# Dashboard
+dashboard = SentimentDashboard()
+
+portfolio_tickers = ['AAPL', 'TSLA', 'MSFT']
+print("\n=== Sentiment Dashboard ===")
+
+sentiment_overview = dashboard.monitor_portfolio(portfolio_tickers)
+
+for ticker, data in sentiment_overview.items():
+    print(f"\n{ticker}:")
+    print(f"  News Sentiment: {data['news_sentiment']:.3f}")
+    print(f"  Trading Signal: {data['trading_signal']} (Strength: {data['signal_strength']})")
+    print(f"  Reasons: {', '.join(data['reasons'][:3])}")</code>
+        </div>
+
+        <h2>8. Advanced: Aspect-Based Sentiment</h2>
+        <p>
+            <strong>Aspect-Based Sentiment</strong> analysiert Sentiment für spezifische
+            Aspekte (z.B. Management, Produkt, Finanzen).
+        </p>
+
+        <div class="code-block">
+<code># Aspect-Based Sentiment Analysis
+class AspectBasedSentiment:
+    def __init__(self):
+        self.aspects = {
+            'management': ['ceo', 'management', 'leadership', 'executive'],
+            'product': ['product', 'innovation', 'technology', 'development'],
+            'financial': ['revenue', 'profit', 'earnings', 'margin', 'cash'],
+            'market': ['market', 'competition', 'share', 'growth'],
+            'risk': ['risk', 'regulation', 'lawsuit', 'investigation']
+        }
+        self.analyzer = finbert
+
+    def extract_aspects(self, text):
+        """Identifiziert erwähnte Aspekte im Text"""
+        text_lower = text.lower()
+        found_aspects = []
+
+        for aspect, keywords in self.aspects.items():
+            if any(keyword in text_lower for keyword in keywords):
+                found_aspects.append(aspect)
+
+        return found_aspects if found_aspects else ['general']
+
+    def analyze_by_aspect(self, text):
+        """Analysiert Sentiment pro Aspekt"""
+        # Gesamtsentiment
+        overall_sentiment = self.analyzer.analyze(text)
+
+        # Identifiziere Aspekte
+        aspects = self.extract_aspects(text)
+
+        # In komplexerer Version: Extrahiere Sätze pro Aspekt
+        # und analysiere separat
+
+        result = {
+            'text': text,
+            'overall_sentiment': overall_sentiment['sentiment'],
+            'aspects': aspects,
+            'aspect_sentiments': {}
+        }
+
+        # Vereinfacht: Weise Gesamtsentiment allen Aspekten zu
+        for aspect in aspects:
+            result['aspect_sentiments'][aspect] = overall_sentiment['sentiment']
+
+        return result
+
+# Aspect-Based Analysis
+aspect_analyzer = AspectBasedSentiment()
+
+complex_text = """
+Apple's new iPhone exceeded expectations with innovative features,
+but concerns remain about management's handling of supply chain issues.
+Revenue growth is strong, though profit margins face pressure.
+"""
+
+aspect_result = aspect_analyzer.analyze_by_aspect(complex_text)
+
+print("\n=== Aspect-Based Sentiment ===")
+print(f"Text: {complex_text[:80]}...")
+print(f"Overall: {aspect_result['overall_sentiment']}")
+print(f"Aspects: {aspect_result['aspects']}")
+print(f"Aspect Sentiments: {aspect_result['aspect_sentiments']}")</code>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Wichtige Hinweise:</strong>
+            <ul>
+                <li><strong>Bias:</strong> Sentiment-Modelle können politische/kulturelle Biases haben</li>
+                <li><strong>Manipulation:</strong> Social Media Sentiment kann durch Bots verfälscht sein</li>
+                <li><strong>Lag:</strong> Sentiment reagiert oft auf Preisbewegungen (nicht umgekehrt)</li>
+                <li><strong>Noise:</strong> Viel Rauschen in Social Media - Filtering essentiell</li>
+                <li><strong>Compliance:</strong> Automatisiertes Trading unterliegt Regulierung</li>
+                <li><strong>Risk:</strong> Sentiment allein ist kein ausreichendes Trading-Signal</li>
+            </ul>
+        </div>
+
+        <h2>9. Performance-Metriken</h2>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Metrik</th>
+                    <th>Berechnung</th>
+                    <th>Zielwert</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Sentiment Accuracy</td>
+                    <td>Korrekte Sentiment-Klassifikation</td>
+                    <td>&gt; 80%</td>
+                </tr>
+                <tr>
+                    <td>Signal Win Rate</td>
+                    <td>Profitable Trades / Total Trades</td>
+                    <td>&gt; 55%</td>
+                </tr>
+                <tr>
+                    <td>Sharpe Ratio</td>
+                    <td>(Return - RiskFree) / Volatility</td>
+                    <td>&gt; 1.5</td>
+                </tr>
+                <tr>
+                    <td>Maximum Drawdown</td>
+                    <td>Größter Verlust vom Peak</td>
+                    <td>&lt; 15%</td>
+                </tr>
+                <tr>
+                    <td>Response Time</td>
+                    <td>Zeit von Event bis Signal</td>
+                    <td>&lt; 5 Sekunden</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Sentiment-Analyse extrahiert Marktstimmung aus News und Social Media</li>
+                <li>Transformer-Modelle (FinBERT) übertreffen klassische Lexikon-Ansätze deutlich</li>
+                <li>News-Aggregation mit Time-Weighting für robuste Signale</li>
+                <li>Social Media bietet Echtzeit-Einblicke, aber mit viel Noise</li>
+                <li>Kombination von Sentiment + Technical Indicators für Trading-Signale</li>
+                <li>Aspect-Based Sentiment für granulare Analyse</li>
+                <li>Vorsicht bei Bias, Manipulation und regulatorischen Anforderungen</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="03-empfehlungen.html" class="nav-button">← Vorherige Session</a>
+            <a href="../../index.html#tag5" class="nav-button">Zurück zur Übersicht</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag5-04" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

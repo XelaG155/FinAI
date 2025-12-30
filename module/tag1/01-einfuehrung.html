@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Einführung in AI und Machine Learning - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🎓 Einführung in AI und Machine Learning</h1>
+        <div class="module-meta">
+            <span>📅 Tag 1 - Session 1</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>📊 Grundlagen</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Verstehen, was Künstliche Intelligenz und Machine Learning bedeuten</li>
+            <li>Die Unterschiede zwischen AI, ML und Deep Learning kennen</li>
+            <li>Die Geschichte und aktuelle Entwicklungen im Finanzsektor verstehen</li>
+            <li>Grundlegende ML-Konzepte anwenden können</li>
+        </ul>
+
+        <h2>1. Was ist Künstliche Intelligenz?</h2>
+        <p>
+            <strong>Künstliche Intelligenz (KI/AI)</strong> bezeichnet die Fähigkeit von Maschinen,
+            Aufgaben auszuführen, die normalerweise menschliche Intelligenz erfordern. Dazu gehören:
+        </p>
+        <ul>
+            <li>Lernen aus Erfahrung</li>
+            <li>Verstehen von Sprache</li>
+            <li>Erkennen von Mustern</li>
+            <li>Treffen von Entscheidungen</li>
+            <li>Lösen komplexer Probleme</li>
+        </ul>
+
+        <div class="info-box">
+            <strong>💡 Wichtig:</strong> AI ist der Überbegriff. Machine Learning ist ein Teilbereich von AI,
+            und Deep Learning ist ein Teilbereich von Machine Learning.
+        </div>
+
+        <h2>2. Machine Learning im Detail</h2>
+        <p>
+            <strong>Machine Learning (ML)</strong> ist die Fähigkeit von Computern, aus Daten zu lernen,
+            ohne explizit programmiert zu werden. Statt Regeln vorzugeben, lernt das System Muster aus
+            historischen Daten.
+        </p>
+
+        <h3>2.1 Arten des Machine Learning</h3>
+
+        <h4>Überwachtes Lernen (Supervised Learning)</h4>
+        <p>Das Modell lernt aus gelabelten Daten - Eingabe-Ausgabe-Paare sind bekannt.</p>
+        <ul>
+            <li><strong>Klassifikation:</strong> Kreditantrag → Genehmigt/Abgelehnt</li>
+            <li><strong>Regression:</strong> Kundendaten → Erwarteter Umsatz</li>
+        </ul>
+
+        <h4>Unüberwachtes Lernen (Unsupervised Learning)</h4>
+        <p>Das Modell findet selbständig Muster in ungelabelten Daten.</p>
+        <ul>
+            <li><strong>Clustering:</strong> Kunden in Segmente gruppieren</li>
+            <li><strong>Anomalieerkennung:</strong> Ungewöhnliche Transaktionen finden</li>
+        </ul>
+
+        <h4>Bestärkendes Lernen (Reinforcement Learning)</h4>
+        <p>Das Modell lernt durch Belohnungen und Bestrafungen.</p>
+        <ul>
+            <li><strong>Trading:</strong> Optimale Kauf-/Verkaufszeitpunkte finden</li>
+            <li><strong>Portfolio:</strong> Dynamische Asset-Allokation</li>
+        </ul>
+
+        <h2>3. Deep Learning</h2>
+        <p>
+            <strong>Deep Learning</strong> nutzt künstliche neuronale Netze mit vielen Schichten
+            (daher "deep"). Besonders effektiv bei:
+        </p>
+        <ul>
+            <li>Bilderkennung (z.B. Dokumentenverarbeitung)</li>
+            <li>Sprachverarbeitung (z.B. Chatbots)</li>
+            <li>Zeitreihenanalyse (z.B. Kursprognosen)</li>
+        </ul>
+
+        <div class="code-block">
+<code># Einfaches Neuronales Netz mit PyTorch
+import torch
+import torch.nn as nn
+
+class FinanceNN(nn.Module):
+    def __init__(self, input_size, hidden_size, output_size):
+        super().__init__()
+        self.layer1 = nn.Linear(input_size, hidden_size)
+        self.relu = nn.ReLU()
+        self.layer2 = nn.Linear(hidden_size, output_size)
+        self.sigmoid = nn.Sigmoid()
+
+    def forward(self, x):
+        x = self.layer1(x)
+        x = self.relu(x)
+        x = self.layer2(x)
+        return self.sigmoid(x)
+
+# Beispiel: Kreditrisiko-Klassifikation
+model = FinanceNN(input_size=10, hidden_size=64, output_size=1)</code>
+        </div>
+
+        <h2>4. Geschichte der AI im Finanzwesen</h2>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Zeitraum</th>
+                    <th>Entwicklung</th>
+                    <th>Anwendung</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1980er</td>
+                    <td>Expertensysteme</td>
+                    <td>Regelbasierte Kreditprüfung</td>
+                </tr>
+                <tr>
+                    <td>1990er</td>
+                    <td>Statistische Modelle</td>
+                    <td>Scoring-Modelle, VaR</td>
+                </tr>
+                <tr>
+                    <td>2000er</td>
+                    <td>Machine Learning</td>
+                    <td>Fraud Detection, Trading</td>
+                </tr>
+                <tr>
+                    <td>2010er</td>
+                    <td>Deep Learning</td>
+                    <td>NLP, Bildverarbeitung</td>
+                </tr>
+                <tr>
+                    <td>2020er</td>
+                    <td>LLMs & GenAI</td>
+                    <td>Chatbots, Analyse, Automatisierung</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>5. Aktuelle Trends 2025</h2>
+
+        <div class="info-box">
+            <strong>📊 Marktdaten 2025:</strong>
+            <ul>
+                <li>AI in Finance Markt: $38,36 Mrd. (2024) → $190 Mrd. bis 2030</li>
+                <li>98% der nordamerikanischen Banken nutzen AI</li>
+                <li>GenAI Adoption: 78% taktisch (2024: nur 8%)</li>
+                <li>Geschätzte Einsparungen: $200-340 Mrd. jährlich im Bankensektor</li>
+            </ul>
+        </div>
+
+        <h3>Top-Trends</h3>
+        <ul>
+            <li><strong>Generative AI & LLMs:</strong> 78% der Banken setzen GenAI taktisch ein. Wells Fargo's "Fargo" (Google PaLM 2) erreicht 100 Mio. Interaktionen/Jahr. Morgan Stanley testet GPT-4 für Financial Advisors.</li>
+            <li><strong>Agentic AI:</strong> Autonome AI-Agenten für komplexe Finanzaufgaben (Markt: $6,54 Mrd. bis 2035)</li>
+            <li><strong>Multimodal AI:</strong> Verarbeitung von Text, Bild, Audio gleichzeitig für KYC und Dokumentenanalyse</li>
+            <li><strong>Explainable AI (XAI):</strong> SHAP/LIME für Compliance-konforme Modell-Transparenz</li>
+            <li><strong>Federated Learning:</strong> Privacy-Preserving Collaboration zwischen Finanzinstitutionen</li>
+            <li><strong>Hybrid Robo-Advisors:</strong> Kombination AI + Human wächst um 40%</li>
+        </ul>
+
+        <div class="warning-box">
+            <strong>⚠️ Herausforderungen 2025:</strong>
+            <ul>
+                <li><strong>EU AI Act:</strong> Seit 2. Februar 2025 in Kraft - AI-Literacy Pflicht, Hochrisiko-Regeln ab 2027</li>
+                <li><strong>Halluzinationen:</strong> LLMs generieren plausible aber falsche Informationen</li>
+                <li><strong>Deepfake-Angriffe:</strong> Alle 5 Minuten ein Vorfall (2024), +244% Dokumentenfälschungen</li>
+                <li><strong>Model Drift:</strong> 56% der Finanzinstitute erleben signifikanten Drift (McKinsey)</li>
+                <li><strong>Bias & Fairness:</strong> Steigende regulatorische Anforderungen an ethische AI</li>
+            </ul>
+        </div>
+
+        <p><em>Detaillierte Informationen: <a href="../../trends-2025.html">AI in Finance Trends 2025 →</a></em></p>
+
+        <h2>6. Der ML-Workflow</h2>
+        <p>Ein typischer Machine-Learning-Workflow im Finanzbereich:</p>
+        <ol>
+            <li><strong>Problem definieren:</strong> Was soll das Modell vorhersagen?</li>
+            <li><strong>Daten sammeln:</strong> Historische Transaktionen, Kundendaten, Marktdaten</li>
+            <li><strong>Daten vorbereiten:</strong> Bereinigen, Transformieren, Feature Engineering</li>
+            <li><strong>Modell trainieren:</strong> Algorithmus auswählen und optimieren</li>
+            <li><strong>Modell evaluieren:</strong> Performance auf Testdaten messen</li>
+            <li><strong>Deployment:</strong> Modell in Produktion bringen</li>
+            <li><strong>Monitoring:</strong> Performance überwachen, Model Drift erkennen</li>
+        </ol>
+
+        <div class="code-block">
+<code># Typischer ML-Workflow in Python
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report
+
+# 1. Daten laden
+df = pd.read_csv('credit_data.csv')
+
+# 2. Features und Target definieren
+X = df.drop('default', axis=1)
+y = df['default']
+
+# 3. Train-Test-Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 4. Modell trainieren
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+
+# 5. Evaluation
+predictions = model.predict(X_test)
+print(classification_report(y_test, predictions))</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>AI ist der Oberbegriff, ML und DL sind Teilbereiche</li>
+                <li>Überwachtes Lernen für Klassifikation und Regression</li>
+                <li>Unüberwachtes Lernen für Clustering und Anomalieerkennung</li>
+                <li>Deep Learning für komplexe Muster (Bilder, Text, Zeitreihen)</li>
+                <li>Der ML-Workflow umfasst 7 Schritte von der Problemdefinition bis zum Monitoring</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="../../index.html#tag1" class="nav-button">← Zurück zur Übersicht</a>
+            <a href="02-anwendungen.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag1-01" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

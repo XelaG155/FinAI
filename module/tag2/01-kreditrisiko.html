@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kreditrisiko-Modellierung - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🛡️ Kreditrisiko-Modellierung</h1>
+        <div class="module-meta">
+            <span>📅 Tag 2 - Session 1</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>📊 Risk Management</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Kreditrisiko-Arten und deren Modellierung verstehen</li>
+            <li>Probability of Default (PD) Modelle entwickeln</li>
+            <li>Loss Given Default (LGD) und Exposure at Default (EAD) kennen</li>
+            <li>Regulatorische Anforderungen (Basel III/IV) verstehen</li>
+        </ul>
+
+        <h2>1. Grundlagen des Kreditrisikos</h2>
+
+        <h3>1.1 Definition und Bedeutung</h3>
+        <p>
+            <strong>Kreditrisiko</strong> ist das Risiko eines finanziellen Verlusts durch
+            Ausfall oder Bonitätsverschlechterung eines Kreditnehmers. Es ist das größte
+            Risiko für die meisten Banken.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Die drei Komponenten des Kreditrisikos:</strong>
+            <ul>
+                <li><strong>PD (Probability of Default):</strong> Wahrscheinlichkeit eines Ausfalls</li>
+                <li><strong>LGD (Loss Given Default):</strong> Verlustquote bei Ausfall</li>
+                <li><strong>EAD (Exposure at Default):</strong> Ausstehender Betrag bei Ausfall</li>
+            </ul>
+            <p><strong>Erwarteter Verlust = PD × LGD × EAD</strong></p>
+        </div>
+
+        <h3>1.2 Regulatorischer Rahmen</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Framework</th>
+                    <th>Anforderung</th>
+                    <th>AI-Relevanz</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Basel III/IV</td>
+                    <td>Mindestkapitalanforderungen</td>
+                    <td>PD-Modelle für IRB-Ansatz</td>
+                </tr>
+                <tr>
+                    <td>IFRS 9</td>
+                    <td>Expected Credit Loss Accounting</td>
+                    <td>Lifetime PD Modelle</td>
+                </tr>
+                <tr>
+                    <td>EBA Guidelines</td>
+                    <td>Model Risk Management</td>
+                    <td>Validierung, Monitoring</td>
+                </tr>
+                <tr>
+                    <td>SR 11-7 (Fed)</td>
+                    <td>Model Governance</td>
+                    <td>Dokumentation, Audit</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Probability of Default (PD) Modellierung</h2>
+
+        <h3>2.1 Scorecard-Entwicklung</h3>
+        <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import KBinsDiscretizer
+import scorecardpy as sc  # Scorecard-Bibliothek
+
+def build_credit_scorecard(df, target='default'):
+    """
+    Entwickelt eine regulatorisch konforme Kredit-Scorecard
+    """
+
+    # 1. Variable Selection
+    # Weight of Evidence (WoE) Binning
+    bins = sc.woebin(df, y=target)
+
+    # Variablen mit hohem IV (Information Value) auswählen
+    iv_values = sc.iv(df, y=target)
+    selected_vars = iv_values[iv_values['info_value'] > 0.02]['variable'].tolist()
+
+    print(f"Ausgewählte Variablen (IV > 0.02):")
+    print(iv_values[iv_values['info_value'] > 0.02])
+
+    # 2. WoE Transformation
+    df_woe = sc.woebin_ply(df, bins)
+
+    # 3. Logistische Regression
+    X = df_woe[[f'{v}_woe' for v in selected_vars if f'{v}_woe' in df_woe.columns]]
+    y = df_woe[target]
+
+    model = LogisticRegression(random_state=42)
+    model.fit(X, y)
+
+    # 4. Scorecard Points berechnen
+    # Standard: Score = Offset + Factor * log(odds)
+    # PDO (Points to Double Odds) = 20, Base Score = 600 bei 50:1 Odds
+
+    pdo = 20
+    base_score = 600
+    base_odds = 50
+
+    factor = pdo / np.log(2)
+    offset = base_score - factor * np.log(base_odds)
+
+    # Koeffizienten in Punkte umrechnen
+    scorecard = sc.scorecard(bins, model, X.columns.tolist(), points0=base_score, pdo=pdo)
+
+    return scorecard, model, bins
+
+
+# Beispiel für manuelle Scorecard-Punkte-Berechnung
+def calculate_scorecard_points(coefficient, woe_value, factor, n_features):
+    """Berechnet Scorecard-Punkte für ein Feature"""
+    return -(coefficient * woe_value + (1/n_features)) * factor</code>
+        </div>
+
+        <h3>2.2 Machine Learning PD-Modelle</h3>
+        <div class="code-block">
+<code>from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.metrics import brier_score_loss, log_loss
+
+def build_ml_pd_model(X_train, y_train, X_test, y_test):
+    """
+    ML-basiertes PD-Modell mit Kalibrierung
+    """
+
+    # Basis-Modell
+    base_model = GradientBoostingClassifier(
+        n_estimators=200,
+        max_depth=4,
+        learning_rate=0.05,
+        min_samples_leaf=50,  # Regulierung
+        random_state=42
+    )
+
+    # Kalibrierung für akkurate Wahrscheinlichkeiten
+    # (Wichtig für regulatorische Anforderungen!)
+    calibrated_model = CalibratedClassifierCV(
+        base_model,
+        method='isotonic',  # oder 'sigmoid'
+        cv=5
+    )
+
+    calibrated_model.fit(X_train, y_train)
+
+    # Vorhersagen
+    y_prob = calibrated_model.predict_proba(X_test)[:, 1]
+
+    # Kalibrierungsmetriken
+    print("KALIBRIERUNGSMETRIKEN")
+    print("=" * 50)
+    print(f"Brier Score: {brier_score_loss(y_test, y_prob):.4f}")
+    print(f"Log Loss:    {log_loss(y_test, y_prob):.4f}")
+
+    # Kalibrierungskurve prüfen
+    from sklearn.calibration import calibration_curve
+    fraction_of_positives, mean_predicted_value = calibration_curve(
+        y_test, y_prob, n_bins=10
+    )
+
+    print("\nKalibrierungskurve:")
+    for pred, actual in zip(mean_predicted_value, fraction_of_positives):
+        print(f"  Vorhergesagt: {pred:.2%} | Tatsächlich: {actual:.2%}")
+
+    return calibrated_model, y_prob
+
+
+def pd_model_validation(y_true, y_prob, rating_grades=10):
+    """
+    Regulatorische Validierungsmetriken für PD-Modelle
+    """
+
+    # Gini-Koeffizient / AR (Accuracy Ratio)
+    from sklearn.metrics import roc_auc_score
+    auc = roc_auc_score(y_true, y_prob)
+    gini = 2 * auc - 1
+
+    # Kolmogorov-Smirnov Statistik
+    from scipy import stats
+    defaults = y_prob[y_true == 1]
+    non_defaults = y_prob[y_true == 0]
+    ks_stat, ks_pvalue = stats.ks_2samp(defaults, non_defaults)
+
+    # Population Stability Index (PSI)
+    # (Vergleich von Entwicklungs- und aktueller Population)
+
+    # Binomial Test pro Rating-Klasse
+    df_results = pd.DataFrame({
+        'predicted_pd': y_prob,
+        'actual_default': y_true
+    })
+
+    # Rating-Klassen erstellen
+    df_results['rating'] = pd.qcut(y_prob, q=rating_grades, labels=False, duplicates='drop')
+
+    print("\nVALIDIERUNGSMETRIKEN")
+    print("=" * 50)
+    print(f"Gini-Koeffizient:  {gini:.4f}")
+    print(f"AUC:               {auc:.4f}")
+    print(f"KS-Statistik:      {ks_stat:.4f}")
+
+    # Pro Rating-Klasse
+    print("\nPD pro Rating-Klasse:")
+    rating_stats = df_results.groupby('rating').agg({
+        'predicted_pd': 'mean',
+        'actual_default': ['mean', 'count']
+    }).round(4)
+    print(rating_stats)
+
+    return {'gini': gini, 'auc': auc, 'ks': ks_stat}</code>
+        </div>
+
+        <h2>3. Loss Given Default (LGD) Modellierung</h2>
+
+        <div class="code-block">
+<code>from sklearn.ensemble import RandomForestRegressor
+from sklearn.preprocessing import MinMaxScaler
+
+def build_lgd_model(df):
+    """
+    LGD-Modell: Regression mit Werten zwischen 0 und 1
+    """
+
+    # Features für LGD
+    lgd_features = [
+        'collateral_value',      # Sicherheitenwert
+        'loan_to_value',         # LTV-Ratio
+        'seniority',             # Rang der Forderung
+        'collateral_type',       # Art der Sicherheit
+        'time_to_resolution',    # Erwartete Abwicklungsdauer
+        'recovery_rate_history'  # Historische Recovery-Rate
+    ]
+
+    # Nur ausgefallene Kredite für LGD-Training
+    df_defaults = df[df['default'] == 1].copy()
+
+    # Target: Tatsächlicher Verlust / Forderung bei Ausfall
+    # LGD = 1 - Recovery Rate
+    y = df_defaults['actual_loss'] / df_defaults['exposure_at_default']
+    y = y.clip(0, 1)  # Begrenzen auf [0, 1]
+
+    X = df_defaults[lgd_features]
+
+    # Modell trainieren
+    lgd_model = RandomForestRegressor(
+        n_estimators=100,
+        max_depth=6,
+        min_samples_leaf=20,
+        random_state=42
+    )
+
+    lgd_model.fit(X, y)
+
+    # Downturn LGD für regulatorische Zwecke
+    # (Konservative Schätzung für Stressszenarien)
+    downturn_factor = 1.2
+    lgd_downturn = np.minimum(y.mean() * downturn_factor, 1.0)
+
+    print(f"LGD Statistics:")
+    print(f"  Mean LGD:     {y.mean():.2%}")
+    print(f"  Median LGD:   {y.median():.2%}")
+    print(f"  Downturn LGD: {lgd_downturn:.2%}")
+
+    return lgd_model</code>
+        </div>
+
+        <h2>4. Expected Credit Loss (ECL) nach IFRS 9</h2>
+
+        <div class="code-block">
+<code>def calculate_ecl_ifrs9(portfolio_df, pd_model, lgd_model, macro_scenarios):
+    """
+    IFRS 9 Expected Credit Loss Berechnung
+    mit Forward-Looking Informationen
+    """
+
+    results = []
+
+    for _, loan in portfolio_df.iterrows():
+
+        # Stage Classification (IFRS 9)
+        if loan['days_past_due'] > 90 or loan['credit_impaired']:
+            stage = 3  # Credit-impaired
+        elif loan['significant_increase_credit_risk']:
+            stage = 2  # Significant increase in credit risk
+        else:
+            stage = 1  # Performing
+
+        # PD-Berechnung
+        if stage == 1:
+            # 12-Monats-PD
+            pd_12m = pd_model.predict_proba([loan[pd_features]])[0, 1]
+            lifetime_pd = pd_12m
+        else:
+            # Lifetime PD für Stage 2 & 3
+            lifetime_pd = calculate_lifetime_pd(
+                loan['remaining_term'],
+                pd_model,
+                loan[pd_features]
+            )
+
+        # LGD
+        lgd = lgd_model.predict([loan[lgd_features]])[0]
+
+        # EAD (inklusive ungenutzte Linien)
+        ead = loan['outstanding'] + loan['undrawn_commitment'] * loan['ccf']
+
+        # Makroökonomische Szenarien (Forward-Looking)
+        scenario_ecls = []
+        for scenario in macro_scenarios:
+            adjusted_pd = lifetime_pd * scenario['pd_adjustment']
+            adjusted_lgd = lgd * scenario['lgd_adjustment']
+            scenario_ecl = adjusted_pd * adjusted_lgd * ead
+            scenario_ecls.append(scenario_ecl * scenario['probability'])
+
+        # Gewichteter ECL
+        ecl = sum(scenario_ecls)
+
+        results.append({
+            'loan_id': loan['loan_id'],
+            'stage': stage,
+            'pd': lifetime_pd,
+            'lgd': lgd,
+            'ead': ead,
+            'ecl': ecl
+        })
+
+    return pd.DataFrame(results)
+
+
+# Makroökonomische Szenarien
+macro_scenarios = [
+    {'name': 'base', 'probability': 0.50, 'pd_adjustment': 1.0, 'lgd_adjustment': 1.0},
+    {'name': 'upside', 'probability': 0.25, 'pd_adjustment': 0.8, 'lgd_adjustment': 0.9},
+    {'name': 'downside', 'probability': 0.25, 'pd_adjustment': 1.5, 'lgd_adjustment': 1.2}
+]</code>
+        </div>
+
+        <h2>5. Model Risk Management</h2>
+
+        <div class="warning-box">
+            <strong>⚠️ Regulatorische Anforderungen an Kreditrisikomodelle:</strong>
+            <ul>
+                <li><strong>Dokumentation:</strong> Vollständige Modellbeschreibung und Annahmen</li>
+                <li><strong>Validierung:</strong> Unabhängige Prüfung durch Model Validation Team</li>
+                <li><strong>Backtesting:</strong> Regelmäßiger Vergleich von Prognose vs. Realität</li>
+                <li><strong>Monitoring:</strong> Laufende Überwachung der Modellperformance</li>
+                <li><strong>Governance:</strong> Klare Verantwortlichkeiten und Genehmigungsprozesse</li>
+            </ul>
+        </div>
+
+        <div class="code-block">
+<code>def model_monitoring_report(y_true, y_pred, reference_metrics):
+    """
+    Monatlicher Model Monitoring Report
+    """
+
+    current_metrics = {
+        'gini': 2 * roc_auc_score(y_true, y_pred) - 1,
+        'default_rate': y_true.mean(),
+        'avg_pd': y_pred.mean()
+    }
+
+    print("MODEL MONITORING REPORT")
+    print("=" * 60)
+    print(f"Berichtszeitraum: {pd.Timestamp.now().strftime('%Y-%m')}")
+    print()
+
+    # Performance-Vergleich
+    print("PERFORMANCE-METRIKEN")
+    print("-" * 60)
+    print(f"{'Metrik':<20} {'Aktuell':>15} {'Referenz':>15} {'Delta':>15}")
+    print("-" * 60)
+
+    alerts = []
+    for metric, value in current_metrics.items():
+        ref_value = reference_metrics.get(metric, 0)
+        delta = (value - ref_value) / ref_value * 100 if ref_value != 0 else 0
+        status = "⚠️" if abs(delta) > 10 else "✓"
+
+        print(f"{metric:<20} {value:>15.4f} {ref_value:>15.4f} {delta:>14.1f}% {status}")
+
+        if abs(delta) > 10:
+            alerts.append(f"{metric}: {delta:.1f}% Abweichung")
+
+    if alerts:
+        print("\n⚠️ ALERTS:")
+        for alert in alerts:
+            print(f"  - {alert}")
+
+    return current_metrics, alerts</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Kreditrisiko = PD × LGD × EAD</li>
+                <li>Scorecards für Interpretierbarkeit, ML für Performance</li>
+                <li>Kalibrierung ist entscheidend für regulatorische Konformität</li>
+                <li>IFRS 9 erfordert Forward-Looking ECL-Berechnung</li>
+                <li>Kontinuierliches Monitoring und Validierung sind Pflicht</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="../tag1/04-erste-modelle.html" class="nav-button">← Tag 1</a>
+            <a href="02-fraud-basics.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag2-01" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLOps für Finance - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🚀 MLOps für Finance</h1>
+        <div class="module-meta">
+            <span>📅 Tag 6 - Session 1</span>
+            <span>⏱️ 120 Minuten</span>
+            <span>🔧 MLOps</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>MLOps-Konzepte und deren Bedeutung im Finanzsektor verstehen</li>
+            <li>Model Deployment-Strategien kennen und anwenden</li>
+            <li>CI/CD-Pipelines für ML-Projekte aufsetzen</li>
+            <li>Model Registry und Feature Stores nutzen</li>
+            <li>Monitoring und Retraining-Strategien implementieren</li>
+        </ul>
+
+        <h2>1. Was ist MLOps?</h2>
+        <p>
+            <strong>MLOps (Machine Learning Operations)</strong> ist die Praxis, Machine Learning-Modelle
+            zuverlässig und effizient in Produktion zu bringen und zu betreiben. Es kombiniert:
+        </p>
+        <ul>
+            <li><strong>ML:</strong> Model Development & Training</li>
+            <li><strong>DevOps:</strong> Continuous Integration & Deployment</li>
+            <li><strong>Data Engineering:</strong> Daten-Pipelines & Feature Management</li>
+        </ul>
+
+        <div class="info-box">
+            <strong>💡 Warum MLOps im Finanzsektor?</strong>
+            <ul>
+                <li><strong>Regulierung:</strong> Nachvollziehbarkeit und Compliance (MiFID II, Basel III)</li>
+                <li><strong>Risiko:</strong> Model Risk Management und Governance</li>
+                <li><strong>Performance:</strong> Kontinuierliche Überwachung und schnelle Updates</li>
+                <li><strong>Skalierung:</strong> Hunderte von Modellen gleichzeitig betreiben</li>
+            </ul>
+        </div>
+
+        <h2>2. Der MLOps-Lifecycle</h2>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Phase</th>
+                    <th>Aktivitäten</th>
+                    <th>Tools</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Development</td>
+                    <td>Experiment Tracking, Feature Engineering, Model Training</td>
+                    <td>MLflow, Weights & Biases, DVC</td>
+                </tr>
+                <tr>
+                    <td>Validation</td>
+                    <td>Model Testing, A/B Testing, Shadow Deployment</td>
+                    <td>Great Expectations, Evidently AI</td>
+                </tr>
+                <tr>
+                    <td>Deployment</td>
+                    <td>Model Packaging, API Development, Container Orchestration</td>
+                    <td>Docker, Kubernetes, FastAPI</td>
+                </tr>
+                <tr>
+                    <td>Monitoring</td>
+                    <td>Performance Tracking, Drift Detection, Alerting</td>
+                    <td>Prometheus, Grafana, Evidently</td>
+                </tr>
+                <tr>
+                    <td>Governance</td>
+                    <td>Model Registry, Version Control, Compliance</td>
+                    <td>MLflow Model Registry, DVC</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>3. Model Deployment</h2>
+
+        <h3>3.1 Deployment-Strategien</h3>
+
+        <h4>Batch Prediction</h4>
+        <p>Periodische Vorhersagen für große Datenmengen (z.B. nächtlich).</p>
+        <div class="code-block">
+<code>import pandas as pd
+import joblib
+from datetime import datetime
+import logging
+
+# Logging Setup
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+class BatchPredictor:
+    """Batch Prediction für Kreditrisiko"""
+
+    def __init__(self, model_path, scaler_path):
+        self.model = joblib.load(model_path)
+        self.scaler = joblib.load(scaler_path)
+        logger.info("Modell und Scaler geladen")
+
+    def predict_batch(self, data_path, output_path):
+        """
+        Führt Batch Prediction durch
+
+        Args:
+            data_path: Pfad zu Input-Daten (CSV)
+            output_path: Pfad für Predictions (CSV)
+        """
+        start_time = datetime.now()
+        logger.info(f"Starte Batch Prediction: {start_time}")
+
+        # Daten laden
+        df = pd.read_csv(data_path)
+        logger.info(f"Geladen: {len(df):,} Zeilen")
+
+        # Features vorbereiten
+        X = df.drop(['customer_id'], axis=1)
+        X_scaled = self.scaler.transform(X)
+
+        # Predictions
+        predictions = self.model.predict(X_scaled)
+        probabilities = self.model.predict_proba(X_scaled)[:, 1]
+
+        # Ergebnisse zusammenstellen
+        results = pd.DataFrame({
+            'customer_id': df['customer_id'],
+            'prediction': predictions,
+            'probability': probabilities,
+            'risk_category': pd.cut(
+                probabilities,
+                bins=[0, 0.3, 0.7, 1.0],
+                labels=['Low', 'Medium', 'High']
+            ),
+            'prediction_date': datetime.now()
+        })
+
+        # Speichern
+        results.to_csv(output_path, index=False)
+
+        duration = (datetime.now() - start_time).total_seconds()
+        logger.info(f"Batch Prediction abgeschlossen in {duration:.2f}s")
+        logger.info(f"Durchsatz: {len(df)/duration:.0f} Predictions/Sekunde")
+
+        return results
+
+# Verwendung
+predictor = BatchPredictor(
+    model_path='models/credit_model_v1.pkl',
+    scaler_path='models/scaler_v1.pkl'
+)
+
+results = predictor.predict_batch(
+    data_path='data/daily_applications.csv',
+    output_path='predictions/predictions_2025_01_15.csv'
+)</code>
+        </div>
+
+        <h4>Real-time API</h4>
+        <p>Sofortige Vorhersagen für einzelne Anfragen (z.B. Online-Kreditantrag).</p>
+        <div class="code-block">
+<code>from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+import joblib
+import numpy as np
+from typing import List
+
+# FastAPI App
+app = FastAPI(title="Credit Risk API", version="1.0")
+
+# Modelle laden
+model = joblib.load('models/credit_model_v1.pkl')
+scaler = joblib.load('models/scaler_v1.pkl')
+
+# Request Schema
+class CreditApplication(BaseModel):
+    age: int = Field(..., ge=18, le=100)
+    income: float = Field(..., gt=0)
+    employment_years: float = Field(..., ge=0)
+    credit_score: int = Field(..., ge=300, le=850)
+    existing_loans: int = Field(..., ge=0)
+    loan_amount: float = Field(..., gt=0)
+    loan_term: int = Field(..., ge=12, le=360)
+    debt_to_income: float = Field(..., ge=0)
+
+# Response Schema
+class CreditPrediction(BaseModel):
+    customer_id: str
+    prediction: int
+    probability: float
+    risk_category: str
+    decision: str
+    model_version: str
+
+@app.get("/")
+def root():
+    return {"message": "Credit Risk Prediction API", "version": "1.0"}
+
+@app.get("/health")
+def health_check():
+    """Gesundheitscheck für Monitoring"""
+    return {
+        "status": "healthy",
+        "model_loaded": model is not None,
+        "scaler_loaded": scaler is not None
+    }
+
+@app.post("/predict", response_model=CreditPrediction)
+def predict_credit_risk(application: CreditApplication, customer_id: str):
+    """
+    Vorhersage für einzelne Kreditanfrage
+    """
+    try:
+        # Features vorbereiten
+        features = np.array([[
+            application.age,
+            application.income,
+            application.employment_years,
+            application.credit_score,
+            application.existing_loans,
+            application.loan_amount,
+            application.loan_term,
+            application.debt_to_income
+        ]])
+
+        # Scaling
+        features_scaled = scaler.transform(features)
+
+        # Prediction
+        prediction = model.predict(features_scaled)[0]
+        probability = model.predict_proba(features_scaled)[0][1]
+
+        # Risk Category
+        if probability < 0.3:
+            risk_category = "Low"
+            decision = "Approved"
+        elif probability < 0.7:
+            risk_category = "Medium"
+            decision = "Manual Review"
+        else:
+            risk_category = "High"
+            decision = "Rejected"
+
+        return CreditPrediction(
+            customer_id=customer_id,
+            prediction=int(prediction),
+            probability=float(probability),
+            risk_category=risk_category,
+            decision=decision,
+            model_version="v1.0"
+        )
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/predict/batch", response_model=List[CreditPrediction])
+def predict_batch(applications: List[CreditApplication], customer_ids: List[str]):
+    """Batch-Vorhersagen über API"""
+    results = []
+    for app, cid in zip(applications, customer_ids):
+        result = predict_credit_risk(app, cid)
+        results.append(result)
+    return results
+
+# Starten mit: uvicorn api:app --reload</code>
+        </div>
+
+        <h3>3.2 Model Packaging mit Docker</h3>
+        <div class="code-block">
+<code># Dockerfile für ML-API
+FROM python:3.9-slim
+
+WORKDIR /app
+
+# Dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# App Code
+COPY api.py .
+COPY models/ models/
+
+# Health Check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:8000/health || exit 1
+
+# Expose Port
+EXPOSE 8000
+
+# Start API
+CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]</code>
+        </div>
+
+        <div class="code-block">
+<code># requirements.txt
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+scikit-learn==1.3.2
+pandas==2.1.3
+numpy==1.26.2
+joblib==1.3.2
+
+# Build und Run
+# docker build -t credit-risk-api:v1 .
+# docker run -p 8000:8000 credit-risk-api:v1</code>
+        </div>
+
+        <h2>4. CI/CD für Machine Learning</h2>
+
+        <h3>4.1 GitHub Actions Workflow</h3>
+        <div class="code-block">
+<code># .github/workflows/ml-pipeline.yml
+name: ML Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pytest pytest-cov
+
+      - name: Run tests
+        run: |
+          pytest tests/ --cov=src --cov-report=xml
+
+      - name: Data validation
+        run: |
+          python scripts/validate_data.py
+
+      - name: Model validation
+        run: |
+          python scripts/validate_model.py
+
+  train:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Train model
+        run: python src/train.py
+
+      - name: Evaluate model
+        run: python src/evaluate.py
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: model-artifacts
+          path: |
+            models/*.pkl
+            reports/*.json
+
+  deploy:
+    needs: train
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v3
+        with:
+          name: model-artifacts
+
+      - name: Build Docker image
+        run: |
+          docker build -t credit-risk-api:${{ github.sha }} .
+
+      - name: Push to registry
+        run: |
+          echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+          docker push credit-risk-api:${{ github.sha }}</code>
+        </div>
+
+        <h2>5. Model Registry</h2>
+
+        <h3>5.1 MLflow Model Registry</h3>
+        <div class="code-block">
+<code>import mlflow
+import mlflow.sklearn
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, roc_auc_score
+
+# MLflow Setup
+mlflow.set_tracking_uri("http://mlflow-server:5000")
+mlflow.set_experiment("credit-risk-models")
+
+def train_and_register_model(X_train, y_train, X_test, y_test):
+    """
+    Trainiert Modell und registriert es in MLflow
+    """
+    with mlflow.start_run(run_name="RandomForest_v1"):
+
+        # Hyperparameter
+        params = {
+            'n_estimators': 100,
+            'max_depth': 10,
+            'min_samples_split': 10,
+            'random_state': 42
+        }
+        mlflow.log_params(params)
+
+        # Training
+        model = RandomForestClassifier(**params)
+        model.fit(X_train, y_train)
+
+        # Evaluation
+        y_pred = model.predict(X_test)
+        y_prob = model.predict_proba(X_test)[:, 1]
+
+        accuracy = accuracy_score(y_test, y_pred)
+        auc = roc_auc_score(y_test, y_prob)
+
+        # Metriken loggen
+        mlflow.log_metric("accuracy", accuracy)
+        mlflow.log_metric("auc", auc)
+
+        # Modell loggen
+        mlflow.sklearn.log_model(
+            model,
+            artifact_path="model",
+            registered_model_name="credit_risk_classifier"
+        )
+
+        print(f"Modell registriert - Accuracy: {accuracy:.4f}, AUC: {auc:.4f}")
+
+        return model
+
+# Model Registry Management
+from mlflow.tracking import MlflowClient
+
+client = MlflowClient()
+
+def promote_model_to_production(model_name, version):
+    """
+    Befördert Modell-Version zu Production
+    """
+    client.transition_model_version_stage(
+        name=model_name,
+        version=version,
+        stage="Production",
+        archive_existing_versions=True
+    )
+    print(f"Modell {model_name} v{version} → Production")
+
+def get_production_model(model_name):
+    """
+    Lädt aktuelles Production-Modell
+    """
+    model_uri = f"models:/{model_name}/Production"
+    model = mlflow.sklearn.load_model(model_uri)
+    return model
+
+# Verwendung
+model = get_production_model("credit_risk_classifier")</code>
+        </div>
+
+        <h2>6. Feature Store</h2>
+
+        <h3>6.1 Feature Store Konzept</h3>
+        <p>
+            Ein Feature Store ist eine zentrale Plattform zum Speichern, Verwalten und Bereitstellen
+            von Features für ML-Modelle.
+        </p>
+
+        <div class="code-block">
+<code>import pandas as pd
+from datetime import datetime, timedelta
+
+class SimpleFeatureStore:
+    """
+    Einfacher Feature Store für Finanz-Features
+    """
+
+    def __init__(self):
+        self.features = {}
+        self.metadata = {}
+
+    def register_feature_group(self, name, feature_fn, metadata=None):
+        """
+        Registriert eine Feature-Gruppe
+
+        Args:
+            name: Name der Feature-Gruppe
+            feature_fn: Funktion zur Feature-Berechnung
+            metadata: Metadaten (Beschreibung, Owner, etc.)
+        """
+        self.features[name] = feature_fn
+        self.metadata[name] = metadata or {}
+        print(f"Feature-Gruppe '{name}' registriert")
+
+    def get_features(self, feature_groups, entity_id):
+        """
+        Holt Features für eine Entity
+
+        Args:
+            feature_groups: Liste von Feature-Gruppen
+            entity_id: ID der Entity (z.B. Customer ID)
+        """
+        result = {'entity_id': entity_id}
+
+        for group in feature_groups:
+            if group in self.features:
+                features = self.features[group](entity_id)
+                result.update(features)
+
+        return result
+
+    def materialize_features(self, feature_groups, entity_ids):
+        """
+        Materialisiert Features für mehrere Entities
+        """
+        results = []
+        for entity_id in entity_ids:
+            features = self.get_features(feature_groups, entity_id)
+            results.append(features)
+
+        return pd.DataFrame(results)
+
+# Feature Store Instanz
+feature_store = SimpleFeatureStore()
+
+# Feature-Gruppen definieren
+def customer_demographics(customer_id):
+    """Demografische Features"""
+    # In Produktion: aus Datenbank laden
+    return {
+        'age': 45,
+        'income': 75000,
+        'employment_years': 10
+    }
+
+def credit_history(customer_id):
+    """Kredithistorie Features"""
+    return {
+        'credit_score': 720,
+        'existing_loans': 2,
+        'total_debt': 50000,
+        'payment_history_score': 0.95
+    }
+
+def behavioral_features(customer_id):
+    """Verhaltens-Features"""
+    return {
+        'avg_monthly_transactions': 45,
+        'avg_transaction_amount': 250,
+        'account_tenure_months': 36
+    }
+
+# Registrieren
+feature_store.register_feature_group(
+    'customer_demographics',
+    customer_demographics,
+    metadata={'owner': 'risk-team', 'update_frequency': 'daily'}
+)
+
+feature_store.register_feature_group(
+    'credit_history',
+    credit_history,
+    metadata={'owner': 'credit-team', 'update_frequency': 'daily'}
+)
+
+feature_store.register_feature_group(
+    'behavioral_features',
+    behavioral_features,
+    metadata={'owner': 'analytics-team', 'update_frequency': 'hourly'}
+)
+
+# Features abrufen
+features = feature_store.get_features(
+    feature_groups=['customer_demographics', 'credit_history'],
+    entity_id='CUST_12345'
+)
+
+print(features)</code>
+        </div>
+
+        <h2>7. Monitoring & Alerting</h2>
+
+        <h3>7.1 Model Monitoring</h3>
+        <div class="code-block">
+<code>import numpy as np
+import pandas as pd
+from scipy import stats
+from datetime import datetime
+
+class ModelMonitor:
+    """
+    Überwacht ML-Modell-Performance und Daten-Drift
+    """
+
+    def __init__(self, reference_data):
+        """
+        Args:
+            reference_data: Training-Daten als Referenz
+        """
+        self.reference_data = reference_data
+        self.reference_stats = self._compute_stats(reference_data)
+        self.alerts = []
+
+    def _compute_stats(self, data):
+        """Berechnet Statistiken für alle Features"""
+        stats_dict = {}
+        for col in data.columns:
+            stats_dict[col] = {
+                'mean': data[col].mean(),
+                'std': data[col].std(),
+                'min': data[col].min(),
+                'max': data[col].max(),
+                'quantiles': data[col].quantile([0.25, 0.5, 0.75]).to_dict()
+            }
+        return stats_dict
+
+    def check_data_drift(self, new_data, threshold=0.05):
+        """
+        Prüft auf Daten-Drift mit Kolmogorov-Smirnov Test
+
+        Args:
+            new_data: Neue Daten zum Vergleichen
+            threshold: Signifikanz-Level (default: 0.05)
+        """
+        drift_detected = {}
+
+        for col in new_data.columns:
+            if col in self.reference_data.columns:
+                # KS-Test
+                statistic, pvalue = stats.ks_2samp(
+                    self.reference_data[col],
+                    new_data[col]
+                )
+
+                drift_detected[col] = {
+                    'statistic': statistic,
+                    'pvalue': pvalue,
+                    'drift': pvalue < threshold
+                }
+
+                if pvalue < threshold:
+                    self._create_alert(
+                        f"Data Drift detected in {col}",
+                        severity="warning",
+                        details=drift_detected[col]
+                    )
+
+        return drift_detected
+
+    def check_prediction_drift(self, predictions, expected_mean=None, threshold=0.1):
+        """
+        Prüft auf Drift in Predictions
+
+        Args:
+            predictions: Array von Predictions
+            expected_mean: Erwarteter Mittelwert
+            threshold: Maximale Abweichung
+        """
+        current_mean = np.mean(predictions)
+
+        if expected_mean is None:
+            expected_mean = 0.5  # Default für Binary Classification
+
+        drift = abs(current_mean - expected_mean) / expected_mean
+
+        if drift > threshold:
+            self._create_alert(
+                "Prediction Drift detected",
+                severity="critical",
+                details={
+                    'current_mean': current_mean,
+                    'expected_mean': expected_mean,
+                    'drift_percentage': drift * 100
+                }
+            )
+
+        return drift
+
+    def check_performance_degradation(self, y_true, y_pred, min_auc=0.75):
+        """
+        Prüft auf Performance-Degradierung
+        """
+        from sklearn.metrics import roc_auc_score
+
+        current_auc = roc_auc_score(y_true, y_pred)
+
+        if current_auc < min_auc:
+            self._create_alert(
+                "Performance degradation detected",
+                severity="critical",
+                details={
+                    'current_auc': current_auc,
+                    'minimum_auc': min_auc
+                }
+            )
+
+        return current_auc
+
+    def _create_alert(self, message, severity, details):
+        """Erstellt Alert"""
+        alert = {
+            'timestamp': datetime.now(),
+            'message': message,
+            'severity': severity,
+            'details': details
+        }
+        self.alerts.append(alert)
+        print(f"[{severity.upper()}] {message}")
+
+    def get_monitoring_report(self):
+        """Erstellt Monitoring-Report"""
+        return {
+            'total_alerts': len(self.alerts),
+            'critical_alerts': sum(1 for a in self.alerts if a['severity'] == 'critical'),
+            'warning_alerts': sum(1 for a in self.alerts if a['severity'] == 'warning'),
+            'recent_alerts': self.alerts[-5:]  # Letzte 5 Alerts
+        }
+
+# Verwendung
+monitor = ModelMonitor(reference_data=X_train)
+
+# Drift Check
+drift_results = monitor.check_data_drift(X_new)
+
+# Prediction Drift
+pred_drift = monitor.check_prediction_drift(predictions)
+
+# Performance Check
+auc = monitor.check_performance_degradation(y_true, y_pred)
+
+# Report
+report = monitor.get_monitoring_report()
+print(report)</code>
+        </div>
+
+        <h3>7.2 Prometheus Metriken</h3>
+        <div class="code-block">
+<code>from prometheus_client import Counter, Histogram, Gauge, start_http_server
+import time
+
+# Metriken definieren
+prediction_counter = Counter(
+    'credit_predictions_total',
+    'Total number of credit predictions',
+    ['decision']
+)
+
+prediction_latency = Histogram(
+    'credit_prediction_latency_seconds',
+    'Latency of credit predictions'
+)
+
+model_accuracy = Gauge(
+    'credit_model_accuracy',
+    'Current model accuracy'
+)
+
+data_drift_score = Gauge(
+    'credit_data_drift_score',
+    'Data drift score',
+    ['feature']
+)
+
+# In API integrieren
+@prediction_latency.time()
+def predict_with_monitoring(features):
+    """Prediction mit Monitoring"""
+
+    # Prediction durchführen
+    prediction = model.predict(features)[0]
+    probability = model.predict_proba(features)[0][1]
+
+    # Decision
+    if probability < 0.3:
+        decision = "approved"
+    elif probability < 0.7:
+        decision = "review"
+    else:
+        decision = "rejected"
+
+    # Counter erhöhen
+    prediction_counter.labels(decision=decision).inc()
+
+    return prediction, probability, decision
+
+# Metrics Server starten (separater Port)
+start_http_server(9090)
+
+# Metriken regelmäßig updaten
+def update_metrics():
+    """Aktualisiert Metriken periodisch"""
+    while True:
+        # Accuracy berechnen
+        current_accuracy = calculate_current_accuracy()
+        model_accuracy.set(current_accuracy)
+
+        # Drift Scores
+        drift_scores = calculate_drift_scores()
+        for feature, score in drift_scores.items():
+            data_drift_score.labels(feature=feature).set(score)
+
+        time.sleep(300)  # Alle 5 Minuten</code>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Wichtige Monitoring-Metriken:</strong>
+            <ul>
+                <li><strong>Prediction Volume:</strong> Anzahl Predictions pro Zeiteinheit</li>
+                <li><strong>Latency:</strong> Response-Zeit der API</li>
+                <li><strong>Error Rate:</strong> Anteil fehlgeschlagener Requests</li>
+                <li><strong>Data Drift:</strong> Veränderung der Input-Verteilungen</li>
+                <li><strong>Prediction Drift:</strong> Veränderung der Output-Verteilungen</li>
+                <li><strong>Model Performance:</strong> Aktuelle Accuracy, AUC, etc.</li>
+            </ul>
+        </div>
+
+        <h2>8. Retraining-Strategie</h2>
+
+        <h3>8.1 Automated Retraining</h3>
+        <div class="code-block">
+<code>from datetime import datetime, timedelta
+import schedule
+
+class AutoRetrainingPipeline:
+    """
+    Automatisiertes Model Retraining
+    """
+
+    def __init__(self, model_name, drift_threshold=0.05, performance_threshold=0.75):
+        self.model_name = model_name
+        self.drift_threshold = drift_threshold
+        self.performance_threshold = performance_threshold
+        self.monitor = None
+
+    def should_retrain(self):
+        """
+        Entscheidet ob Retraining nötig ist
+        """
+        reasons = []
+
+        # 1. Performance Check
+        current_performance = self._get_current_performance()
+        if current_performance < self.performance_threshold:
+            reasons.append(f"Performance degraded to {current_performance:.3f}")
+
+        # 2. Drift Check
+        drift_detected = self._check_drift()
+        if drift_detected:
+            reasons.append("Data drift detected")
+
+        # 3. Time-based (z.B. mindestens alle 30 Tage)
+        last_training = self._get_last_training_date()
+        days_since_training = (datetime.now() - last_training).days
+        if days_since_training > 30:
+            reasons.append(f"Last training was {days_since_training} days ago")
+
+        return len(reasons) > 0, reasons
+
+    def retrain_model(self):
+        """
+        Führt vollständiges Retraining durch
+        """
+        print(f"[{datetime.now()}] Starting model retraining...")
+
+        # 1. Neue Daten sammeln
+        print("  1. Fetching new training data...")
+        X_new, y_new = self._fetch_new_data()
+
+        # 2. Daten validieren
+        print("  2. Validating data quality...")
+        self._validate_data(X_new, y_new)
+
+        # 3. Modell trainieren
+        print("  3. Training new model...")
+        new_model = self._train_model(X_new, y_new)
+
+        # 4. Modell evaluieren
+        print("  4. Evaluating new model...")
+        metrics = self._evaluate_model(new_model)
+
+        # 5. A/B Test (optional)
+        print("  5. Running A/B test...")
+        ab_results = self._run_ab_test(new_model)
+
+        # 6. Deployment entscheiden
+        if self._should_deploy(metrics, ab_results):
+            print("  6. Deploying new model...")
+            self._deploy_model(new_model)
+            print("✓ Retraining completed successfully")
+        else:
+            print("✗ New model did not meet deployment criteria")
+
+    def _fetch_new_data(self):
+        """Lädt neue Training-Daten"""
+        # In Produktion: aus Data Warehouse
+        query = """
+        SELECT * FROM credit_applications
+        WHERE application_date > (CURRENT_DATE - INTERVAL '90 days')
+        AND label IS NOT NULL
+        """
+        # df = pd.read_sql(query, connection)
+        # return X, y
+        pass
+
+    def _validate_data(self, X, y):
+        """Validiert Datenqualität"""
+        assert len(X) > 1000, "Not enough training data"
+        assert X.isnull().sum().sum() == 0, "Missing values detected"
+        assert y.mean() > 0.05, "Too few positive examples"
+        # Weitere Validierungen...
+
+    def _train_model(self, X, y):
+        """Trainiert neues Modell"""
+        from sklearn.ensemble import RandomForestClassifier
+
+        model = RandomForestClassifier(
+            n_estimators=100,
+            max_depth=10,
+            random_state=42
+        )
+        model.fit(X, y)
+        return model
+
+    def _evaluate_model(self, model):
+        """Evaluiert Modell"""
+        # Auf Hold-out Test Set
+        from sklearn.metrics import roc_auc_score, accuracy_score
+
+        X_test, y_test = self._get_test_data()
+        y_pred = model.predict(X_test)
+        y_prob = model.predict_proba(X_test)[:, 1]
+
+        return {
+            'accuracy': accuracy_score(y_test, y_pred),
+            'auc': roc_auc_score(y_test, y_prob)
+        }
+
+    def _should_deploy(self, metrics, ab_results):
+        """Entscheidet über Deployment"""
+        # Neue Modell muss mindestens gleich gut sein
+        current_auc = 0.78  # Von Production Model
+        return metrics['auc'] >= current_auc
+
+    def _deploy_model(self, model):
+        """Deployed Modell"""
+        # Modell speichern
+        import joblib
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        model_path = f"models/{self.model_name}_{timestamp}.pkl"
+        joblib.dump(model, model_path)
+
+        # In MLflow registrieren
+        # mlflow.sklearn.log_model(...)
+
+        # Production Tag setzen
+        # promote_to_production(...)
+
+# Scheduled Retraining
+pipeline = AutoRetrainingPipeline("credit_risk_classifier")
+
+def scheduled_retraining_check():
+    """Prüft periodisch ob Retraining nötig ist"""
+    should_retrain, reasons = pipeline.should_retrain()
+
+    if should_retrain:
+        print(f"Retraining triggered. Reasons: {', '.join(reasons)}")
+        pipeline.retrain_model()
+    else:
+        print("No retraining needed")
+
+# Jeden Tag um 2 Uhr nachts prüfen
+schedule.every().day.at("02:00").do(scheduled_retraining_check)
+
+# Oder bei jedem Drift-Alert
+# if drift_detected:
+#     pipeline.retrain_model()</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li><strong>MLOps</strong> ist essentiell für produktive ML-Systeme im Finanzsektor</li>
+                <li><strong>Deployment:</strong> Batch vs. Real-time, Docker, Kubernetes</li>
+                <li><strong>CI/CD:</strong> Automatisierte Pipelines mit GitHub Actions</li>
+                <li><strong>Model Registry:</strong> Zentrales Management mit MLflow</li>
+                <li><strong>Feature Store:</strong> Konsistente Feature-Bereitstellung</li>
+                <li><strong>Monitoring:</strong> Data Drift, Prediction Drift, Performance</li>
+                <li><strong>Retraining:</strong> Automatisierte Strategien basierend auf Metriken</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="../../index.html#tag6" class="nav-button">← Zurück zur Übersicht</a>
+            <a href="02-best-practices.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag6-01" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

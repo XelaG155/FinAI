@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokumentenverarbeitung mit NLP - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>📄 Intelligente Dokumentenverarbeitung mit NLP</h1>
+        <div class="module-meta">
+            <span>📅 Tag 4 - Session 3</span>
+            <span>⏱️ 120 Minuten</span>
+            <span>📊 RegTech & Compliance</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>OCR (Optical Character Recognition) für Finanz-Dokumente anwenden</li>
+            <li>Named Entity Recognition (NER) für Vertragsanalyse implementieren</li>
+            <li>NLP-basierte Vertragsklausel-Extraktion durchführen</li>
+            <li>Automatisierte Compliance-Prüfung von Dokumenten entwickeln</li>
+            <li>Document Classification und Information Extraction umsetzen</li>
+        </ul>
+
+        <h2>1. OCR - Optical Character Recognition</h2>
+        <p>
+            OCR ist die Grundlage für die Digitalisierung und Verarbeitung physischer oder gescannter Dokumente.
+            Im Finanzwesen werden täglich tausende Dokumente verarbeitet: Verträge, Rechnungen, Ausweise, Kontoauszüge.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Herausforderungen:</strong> Finanz-Dokumente enthalten oft komplexe Layouts, Tabellen,
+            Handschriften und verschiedene Sprachen - moderne AI-basierte OCR-Systeme meistern diese Herausforderungen.
+        </div>
+
+        <h3>1.1 Moderne OCR mit Deep Learning</h3>
+        <div class="code-block">
+<code># Advanced OCR für Finanz-Dokumente
+import pytesseract
+from PIL import Image, ImageEnhance, ImageFilter
+import cv2
+import numpy as np
+import re
+from pdf2image import convert_from_path
+
+class AdvancedFinancialOCR:
+    """
+    Fortgeschrittene OCR-Pipeline für Finanz-Dokumente
+    """
+
+    def __init__(self):
+        self.supported_languages = ['deu', 'eng', 'fra']  # Deutsch, Englisch, Französisch
+
+    def preprocess_image(self, image_path):
+        """
+        Bildvorverarbeitung für optimale OCR-Qualität
+        """
+        # Bild laden
+        image = cv2.imread(image_path)
+
+        # 1. Grayscale Konvertierung
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+        # 2. Noise Reduction
+        denoised = cv2.fastNlMeansDenoising(gray)
+
+        # 3. Binarisierung (Adaptive Thresholding)
+        binary = cv2.adaptiveThreshold(
+            denoised,
+            255,
+            cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+            cv2.THRESH_BINARY,
+            11,
+            2
+        )
+
+        # 4. Deskewing (Schiefe korrigieren)
+        coords = np.column_stack(np.where(binary > 0))
+        angle = cv2.minAreaRect(coords)[-1]
+
+        if angle < -45:
+            angle = -(90 + angle)
+        else:
+            angle = -angle
+
+        (h, w) = binary.shape[:2]
+        center = (w // 2, h // 2)
+        M = cv2.getRotationMatrix2D(center, angle, 1.0)
+        rotated = cv2.warpAffine(
+            binary,
+            M,
+            (w, h),
+            flags=cv2.INTER_CUBIC,
+            borderMode=cv2.BORDER_REPLICATE
+        )
+
+        # 5. Morphologische Operationen zur Textverbesserung
+        kernel = np.ones((1, 1), np.uint8)
+        processed = cv2.morphologyEx(rotated, cv2.MORPH_CLOSE, kernel)
+
+        return processed
+
+    def extract_text_with_layout(self, image_path):
+        """
+        OCR mit Layout-Preservation
+        Wichtig für Tabellen und strukturierte Dokumente
+        """
+        # Vorverarbeitung
+        processed_image = self.preprocess_image(image_path)
+
+        # OCR mit Layout-Information
+        custom_config = r'--oem 3 --psm 6'  # PSM 6: Uniform block of text
+        data = pytesseract.image_to_data(
+            processed_image,
+            lang='deu+eng',
+            config=custom_config,
+            output_type=pytesseract.Output.DICT
+        )
+
+        # Strukturierte Extraktion
+        text_blocks = []
+        for i in range(len(data['text'])):
+            if int(data['conf'][i]) > 60:  # Confidence threshold
+                text_blocks.append({
+                    'text': data['text'][i],
+                    'confidence': data['conf'][i],
+                    'left': data['left'][i],
+                    'top': data['top'][i],
+                    'width': data['width'][i],
+                    'height': data['height'][i]
+                })
+
+        return text_blocks
+
+    def extract_tables(self, image_path):
+        """
+        Spezielle Tabellen-Extraktion
+        Wichtig für Finanzberichte und Kontoauszüge
+        """
+        image = cv2.imread(image_path)
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+        # Horizontale und vertikale Linien erkennen
+        binary = cv2.threshold(gray, 200, 255, cv2.THRESH_BINARY_INV)[1]
+
+        # Horizontale Linien
+        horizontal_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (40, 1))
+        horizontal_lines = cv2.morphologyEx(binary, cv2.MORPH_OPEN, horizontal_kernel)
+
+        # Vertikale Linien
+        vertical_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 40))
+        vertical_lines = cv2.morphologyEx(binary, cv2.MORPH_OPEN, vertical_kernel)
+
+        # Tabellen-Grid
+        table_grid = cv2.add(horizontal_lines, vertical_lines)
+
+        # Zellen finden
+        contours, _ = cv2.findContours(
+            table_grid,
+            cv2.RETR_TREE,
+            cv2.CHAIN_APPROX_SIMPLE
+        )
+
+        # Zellen-Koordinaten und Texte
+        cells = []
+        for contour in contours:
+            x, y, w, h = cv2.boundingRect(contour)
+            if w > 20 and h > 20:  # Mindestgröße für Zellen
+                cell_image = gray[y:y+h, x:x+w]
+                cell_text = pytesseract.image_to_string(cell_image, lang='deu+eng')
+                cells.append({
+                    'x': x,
+                    'y': y,
+                    'text': cell_text.strip(),
+                    'row': y // h,
+                    'col': x // w
+                })
+
+        return cells
+
+    def process_multi_page_pdf(self, pdf_path):
+        """
+        Mehrseitige PDF-Verarbeitung
+        """
+        # PDF zu Bildern konvertieren
+        pages = convert_from_path(pdf_path, dpi=300)
+
+        all_text = []
+        for page_num, page in enumerate(pages, 1):
+            # Temporäres Bild speichern
+            temp_path = f'temp_page_{page_num}.jpg'
+            page.save(temp_path, 'JPEG')
+
+            # OCR durchführen
+            text_blocks = self.extract_text_with_layout(temp_path)
+            full_text = ' '.join([block['text'] for block in text_blocks])
+
+            all_text.append({
+                'page': page_num,
+                'text': full_text,
+                'blocks': text_blocks
+            })
+
+        return all_text
+
+    def extract_key_value_pairs(self, text_blocks):
+        """
+        Key-Value Paare extrahieren (z.B. aus Formularen)
+        """
+        kv_pairs = {}
+
+        # Pattern für häufige Felder in Finanz-Dokumenten
+        patterns = {
+            'IBAN': r'[A-Z]{2}\d{2}[A-Z0-9]{1,30}',
+            'BIC': r'[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?',
+            'Betrag': r'€?\s*\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})',
+            'Datum': r'\d{2}[./]\d{2}[./]\d{4}',
+            'Steuernummer': r'\d{2}/\d{3}/\d{5}',
+            'Kontonummer': r'(?:Konto|Account)\s*(?:Nr\.?|Number)?\s*:?\s*(\d{8,20})'
+        }
+
+        text = ' '.join([block['text'] for block in text_blocks])
+
+        for key, pattern in patterns.items():
+            matches = re.findall(pattern, text, re.IGNORECASE)
+            if matches:
+                kv_pairs[key] = matches[0] if len(matches) == 1 else matches
+
+        return kv_pairs
+
+# Beispiel-Verwendung
+ocr_system = AdvancedFinancialOCR()
+
+# Simuliert: In Realität würden echte Dokumente verarbeitet
+print("✅ Advanced OCR System initialized")
+print("Supported: Multi-page PDFs, Tables, Key-Value extraction")</code>
+        </div>
+
+        <h2>2. Named Entity Recognition (NER) für Finanzdokumente</h2>
+        <p>
+            NER identifiziert und klassifiziert wichtige Entitäten in Texten - essenziell für
+            automatisierte Vertragsanalyse und Compliance-Prüfung.
+        </p>
+
+        <h3>2.1 Finanz-spezifische Entity Types</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Entity Type</th>
+                    <th>Beispiele</th>
+                    <th>Verwendung</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>PERSON</td>
+                    <td>Max Mustermann, CEO</td>
+                    <td>Vertragsparteien, Signaturen</td>
+                </tr>
+                <tr>
+                    <td>ORGANIZATION</td>
+                    <td>Deutsche Bank AG</td>
+                    <td>Beteiligte Institutionen</td>
+                </tr>
+                <tr>
+                    <td>MONEY</td>
+                    <td>€1.5 Millionen, $10,000</td>
+                    <td>Vertragsvolumen, Beträge</td>
+                </tr>
+                <tr>
+                    <td>DATE</td>
+                    <td>31.12.2025</td>
+                    <td>Laufzeiten, Fristen</td>
+                </tr>
+                <tr>
+                    <td>ACCOUNT</td>
+                    <td>DE89 3704 0044 0532 0130 00</td>
+                    <td>Bankverbindungen</td>
+                </tr>
+                <tr>
+                    <td>LEGAL_CLAUSE</td>
+                    <td>§ 311 BGB</td>
+                    <td>Rechtliche Bezüge</td>
+                </tr>
+                <tr>
+                    <td>OBLIGATION</td>
+                    <td>Zahlungsverpflichtung</td>
+                    <td>Vertragliche Pflichten</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="code-block">
+<code># NER für Finanz-Dokumente mit spaCy und Transformers
+import spacy
+from spacy.tokens import DocBin
+from spacy.training import Example
+import re
+from transformers import pipeline
+
+class FinancialNER:
+    """
+    Named Entity Recognition für Finanz-Dokumente
+    """
+
+    def __init__(self):
+        # Lade deutsches Modell
+        try:
+            self.nlp = spacy.load("de_core_news_lg")
+        except:
+            # Fallback auf kleines Modell
+            self.nlp = spacy.load("de_core_news_sm")
+
+        # Transformer-basiertes NER für höhere Genauigkeit
+        self.transformer_ner = pipeline(
+            "ner",
+            model="dbmdz/bert-large-cased-finetuned-conll03-english",
+            aggregation_strategy="simple"
+        )
+
+        # Custom Entity Patterns
+        self.patterns = self._define_patterns()
+
+    def _define_patterns(self):
+        """
+        Pattern-basierte Entity Recognition
+        für finanzspezifische Entitäten
+        """
+        return {
+            'IBAN': re.compile(r'\b[A-Z]{2}\d{2}[A-Z0-9]{1,30}\b'),
+            'BIC': re.compile(r'\b[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?\b'),
+            'MONEY': re.compile(
+                r'(?:EUR|USD|GBP|€|\$|£)\s*\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?|'
+                r'\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?\s*(?:EUR|Euro|Dollar|USD|€|\$)'
+            ),
+            'PERCENTAGE': re.compile(r'\d{1,3}(?:[.,]\d{1,4})?\s*%'),
+            'LEGAL_REF': re.compile(r'§\s*\d+[a-z]?\s+(?:BGB|HGB|AktG|GmbHG|StGB)'),
+            'DATE_DE': re.compile(r'\d{1,2}\.\s*\d{1,2}\.\s*\d{4}'),
+        }
+
+    def extract_entities(self, text):
+        """
+        Kombinierte Entity Extraction
+        Pattern-based + ML-based
+        """
+        entities = {
+            'PERSON': [],
+            'ORGANIZATION': [],
+            'MONEY': [],
+            'DATE': [],
+            'IBAN': [],
+            'BIC': [],
+            'LEGAL_REF': [],
+            'PERCENTAGE': []
+        }
+
+        # 1. spaCy NER
+        doc = self.nlp(text)
+        for ent in doc.ents:
+            if ent.label_ in ['PER', 'PERSON']:
+                entities['PERSON'].append({
+                    'text': ent.text,
+                    'start': ent.start_char,
+                    'end': ent.end_char,
+                    'method': 'spacy'
+                })
+            elif ent.label_ in ['ORG', 'ORGANIZATION']:
+                entities['ORGANIZATION'].append({
+                    'text': ent.text,
+                    'start': ent.start_char,
+                    'end': ent.end_char,
+                    'method': 'spacy'
+                })
+
+        # 2. Pattern-based Extraction
+        for entity_type, pattern in self.patterns.items():
+            for match in pattern.finditer(text):
+                entities[entity_type].append({
+                    'text': match.group(),
+                    'start': match.start(),
+                    'end': match.end(),
+                    'method': 'pattern'
+                })
+
+        return entities
+
+    def extract_contract_clauses(self, text):
+        """
+        Vertragsklausel-Extraktion
+        """
+        doc = self.nlp(text)
+
+        clauses = {
+            'payment_terms': [],
+            'termination': [],
+            'liability': [],
+            'confidentiality': [],
+            'duration': []
+        }
+
+        # Keyword-basierte Klausel-Identifikation
+        clause_keywords = {
+            'payment_terms': [
+                'zahlung', 'fällig', 'vergütung', 'honorar',
+                'rechnung', 'bezahlung', 'entgelt'
+            ],
+            'termination': [
+                'kündigung', 'beendigung', 'auflösung',
+                'kündigungsfrist', 'vertragsende'
+            ],
+            'liability': [
+                'haftung', 'schadensersatz', 'gewährleistung',
+                'garantie', 'haftungsbeschränkung'
+            ],
+            'confidentiality': [
+                'vertraulichkeit', 'geheimhaltung', 'datenschutz',
+                'verschwiegenheit', 'vertraulich'
+            ],
+            'duration': [
+                'laufzeit', 'dauer', 'gültig', 'geltungsdauer',
+                'vertragslaufzeit'
+            ]
+        }
+
+        # Satzweise Analyse
+        for sent in doc.sents:
+            sent_text = sent.text.lower()
+
+            for clause_type, keywords in clause_keywords.items():
+                if any(keyword in sent_text for keyword in keywords):
+                    clauses[clause_type].append({
+                        'text': sent.text,
+                        'start': sent.start_char,
+                        'end': sent.end_char
+                    })
+
+        return clauses
+
+    def extract_obligations(self, text):
+        """
+        Vertragliche Pflichten extrahieren
+        Wichtig für Compliance-Monitoring
+        """
+        doc = self.nlp(text)
+        obligations = []
+
+        # Modal-Verben die auf Pflichten hinweisen
+        obligation_markers = ['muss', 'müssen', 'verpflichtet', 'hat zu', 'ist zu']
+
+        for sent in doc.sents:
+            sent_text = sent.text.lower()
+
+            if any(marker in sent_text for marker in obligation_markers):
+                # Subjekt der Verpflichtung identifizieren
+                subject = None
+                for token in sent:
+                    if token.dep_ == 'sb':  # Subjekt
+                        subject = token.text
+                        break
+
+                obligations.append({
+                    'text': sent.text,
+                    'subject': subject,
+                    'start': sent.start_char,
+                    'end': sent.end_char
+                })
+
+        return obligations
+
+    def analyze_contract_risks(self, text):
+        """
+        Automatisierte Risikoanalyse von Verträgen
+        """
+        risks = []
+
+        # Risiko-Keywords
+        high_risk_terms = [
+            'unbegrenzt', 'unbeschränkt', 'ausschließlich',
+            'keine haftung', 'vollständig', 'unwiderruflich'
+        ]
+
+        doc = self.nlp(text)
+
+        for sent in doc.sents:
+            sent_text = sent.text.lower()
+
+            for risk_term in high_risk_terms:
+                if risk_term in sent_text:
+                    risks.append({
+                        'risk_level': 'HIGH',
+                        'risk_term': risk_term,
+                        'context': sent.text,
+                        'recommendation': f'Review clause containing "{risk_term}"'
+                    })
+
+        return risks
+
+# Beispiel-Verwendung
+ner_system = FinancialNER()
+
+# Beispiel-Vertrag
+sample_contract = """
+DARLEHENSVERTRAG
+
+zwischen der Deutsche Bank AG, Frankfurt am Main (nachfolgend "Bank")
+und Herrn Max Mustermann, geboren am 15.03.1980 (nachfolgend "Darlehensnehmer").
+
+§1 Darlehensbetrag
+Die Bank gewährt dem Darlehensnehmer ein Darlehen in Höhe von EUR 250.000,00
+(in Worten: zweihundertfünfzigtausend Euro).
+
+§2 Zinsen
+Der Darlehensnehmer verpflichtet sich, Zinsen in Höhe von 3,5% p.a. zu zahlen.
+Die Zinsen sind quartalsweise auf das Konto IBAN: DE89370400440532013000 zu überweisen.
+
+§3 Laufzeit
+Die Laufzeit beträgt 10 Jahre ab dem 01.01.2025. Eine vorzeitige Kündigung
+ist mit einer Frist von 3 Monaten möglich.
+
+§4 Haftung
+Die Haftung der Bank ist gemäß § 276 BGB beschränkt.
+"""
+
+# Entity Extraction
+entities = ner_system.extract_entities(sample_contract)
+print("📊 Extracted Entities:")
+for entity_type, values in entities.items():
+    if values:
+        print(f"  {entity_type}: {[v['text'] for v in values]}")
+
+# Klausel-Extraktion
+clauses = ner_system.extract_contract_clauses(sample_contract)
+print("\n📋 Contract Clauses:")
+for clause_type, items in clauses.items():
+    if items:
+        print(f"  {clause_type}: {len(items)} clauses found")
+
+# Verpflichtungen
+obligations = ner_system.extract_obligations(sample_contract)
+print(f"\n⚖️ Obligations found: {len(obligations)}")
+
+# Risikoanalyse
+risks = ner_system.analyze_contract_risks(sample_contract)
+print(f"\n⚠️ Risks identified: {len(risks)}")</code>
+        </div>
+
+        <h2>3. Automatisierte Compliance-Prüfung</h2>
+        <p>
+            AI kann Dokumente automatisch auf Compliance mit regulatorischen Anforderungen prüfen
+            und Abweichungen identifizieren.
+        </p>
+
+        <div class="code-block">
+<code># Automatisierte Compliance-Prüfung von Dokumenten
+from typing import List, Dict
+import json
+
+class ComplianceChecker:
+    """
+    Automatisierte Compliance-Prüfung für Finanz-Dokumente
+    """
+
+    def __init__(self):
+        self.compliance_rules = self._load_compliance_rules()
+        self.violations = []
+
+    def _load_compliance_rules(self):
+        """
+        Compliance-Regelwerk laden
+        """
+        return {
+            'DSGVO': {
+                'required_clauses': [
+                    'datenschutz',
+                    'verarbeitung personenbezogener daten',
+                    'recht auf löschung',
+                    'widerruf'
+                ],
+                'forbidden_terms': [
+                    'unbegrenzte speicherung',
+                    'weitergabe an dritte ohne einwilligung'
+                ]
+            },
+            'MiFID_II': {
+                'required_disclosures': [
+                    'risiko',
+                    'kosten',
+                    'interessenkonflikt'
+                ],
+                'client_categorization': [
+                    'privatkunde',
+                    'professioneller kunde',
+                    'geeignete gegenpartei'
+                ]
+            },
+            'AGB_Kontrolle': {
+                'forbidden_clauses': [
+                    'ausschluss gewährleistung',
+                    'haftungsausschluss für grobe fahrlässigkeit',
+                    'einseitige änderung'
+                ],
+                'required_clarity': True
+            }
+        }
+
+    def check_required_clauses(self, text: str, regulation: str) -> List[Dict]:
+        """
+        Prüfung auf erforderliche Klauseln
+        """
+        findings = []
+        text_lower = text.lower()
+
+        if regulation in self.compliance_rules:
+            required = self.compliance_rules[regulation].get('required_clauses', [])
+
+            for clause in required:
+                if clause not in text_lower:
+                    findings.append({
+                        'type': 'MISSING_CLAUSE',
+                        'regulation': regulation,
+                        'clause': clause,
+                        'severity': 'HIGH',
+                        'recommendation': f'Add required clause: {clause}'
+                    })
+                else:
+                    findings.append({
+                        'type': 'CLAUSE_FOUND',
+                        'regulation': regulation,
+                        'clause': clause,
+                        'severity': 'INFO',
+                        'status': 'COMPLIANT'
+                    })
+
+        return findings
+
+    def check_forbidden_terms(self, text: str, regulation: str) -> List[Dict]:
+        """
+        Prüfung auf verbotene Klauseln
+        """
+        violations = []
+        text_lower = text.lower()
+
+        if regulation in self.compliance_rules:
+            forbidden = self.compliance_rules[regulation].get('forbidden_terms', [])
+
+            for term in forbidden:
+                if term in text_lower:
+                    violations.append({
+                        'type': 'FORBIDDEN_TERM',
+                        'regulation': regulation,
+                        'term': term,
+                        'severity': 'CRITICAL',
+                        'action_required': 'Remove or modify this clause'
+                    })
+
+        return violations
+
+    def check_readability(self, text: str) -> Dict:
+        """
+        Lesbarkeits-Check (wichtig für AGB-Kontrolle)
+        """
+        sentences = text.split('.')
+        words = text.split()
+
+        avg_sentence_length = len(words) / max(len(sentences), 1)
+        long_words = sum(1 for word in words if len(word) > 10)
+
+        # Flesch Reading Ease (vereinfacht für Deutsch)
+        readability_score = 206.835 - (1.015 * avg_sentence_length) - (84.6 * long_words / len(words))
+
+        if readability_score < 30:
+            difficulty = 'VERY_DIFFICULT'
+            compliant = False
+        elif readability_score < 50:
+            difficulty = 'DIFFICULT'
+            compliant = False
+        else:
+            difficulty = 'ACCEPTABLE'
+            compliant = True
+
+        return {
+            'readability_score': readability_score,
+            'difficulty': difficulty,
+            'avg_sentence_length': avg_sentence_length,
+            'compliant': compliant,
+            'recommendation': 'Simplify language' if not compliant else 'OK'
+        }
+
+    def check_mandatory_disclosures(self, text: str, document_type: str) -> List[Dict]:
+        """
+        Prüfung auf Pflichtangaben
+        """
+        disclosures = []
+
+        # Dokument-spezifische Pflichtangaben
+        mandatory_by_type = {
+            'investment_advisory': [
+                'anlageberatung',
+                'risiko',
+                'kosten',
+                'provisionen',
+                'interessenkonflikt'
+            ],
+            'insurance': [
+                'versicherungsbedingungen',
+                'widerrufsrecht',
+                'beschwerderecht',
+                'ombudsmann'
+            ],
+            'loan_agreement': [
+                'effektiver jahreszins',
+                'gesamtbetrag',
+                'laufzeit',
+                'widerrufsrecht'
+            ]
+        }
+
+        if document_type in mandatory_by_type:
+            text_lower = text.lower()
+
+            for disclosure in mandatory_by_type[document_type]:
+                found = disclosure in text_lower
+
+                disclosures.append({
+                    'disclosure': disclosure,
+                    'found': found,
+                    'required': True,
+                    'severity': 'HIGH' if not found else 'INFO'
+                })
+
+        return disclosures
+
+    def comprehensive_compliance_check(self, text: str,
+                                      document_type: str,
+                                      regulations: List[str]) -> Dict:
+        """
+        Umfassende Compliance-Prüfung
+        """
+        report = {
+            'timestamp': '2025-01-15T10:30:00',
+            'document_type': document_type,
+            'regulations_checked': regulations,
+            'findings': [],
+            'overall_compliance': True
+        }
+
+        # 1. Regulierungs-spezifische Checks
+        for regulation in regulations:
+            # Required clauses
+            clause_findings = self.check_required_clauses(text, regulation)
+            report['findings'].extend(clause_findings)
+
+            # Forbidden terms
+            violations = self.check_forbidden_terms(text, regulation)
+            report['findings'].extend(violations)
+
+            if violations:
+                report['overall_compliance'] = False
+
+        # 2. Pflichtangaben
+        disclosures = self.check_mandatory_disclosures(text, document_type)
+        report['findings'].extend([
+            {
+                'type': 'MANDATORY_DISCLOSURE',
+                'disclosure': d['disclosure'],
+                'found': d['found'],
+                'severity': d['severity']
+            }
+            for d in disclosures
+        ])
+
+        missing_disclosures = [d for d in disclosures if not d['found']]
+        if missing_disclosures:
+            report['overall_compliance'] = False
+
+        # 3. Lesbarkeit
+        readability = self.check_readability(text)
+        report['readability'] = readability
+
+        if not readability['compliant']:
+            report['overall_compliance'] = False
+
+        # 4. Summary
+        report['summary'] = {
+            'total_findings': len(report['findings']),
+            'critical_issues': len([f for f in report['findings']
+                                   if f.get('severity') == 'CRITICAL']),
+            'high_issues': len([f for f in report['findings']
+                               if f.get('severity') == 'HIGH']),
+            'compliance_status': 'COMPLIANT' if report['overall_compliance'] else 'NON_COMPLIANT'
+        }
+
+        return report
+
+# Beispiel-Verwendung
+compliance_checker = ComplianceChecker()
+
+# Beispiel: Investment Advisory Document
+investment_doc = """
+ANLAGEBERATUNG UND VERMITTLUNG
+
+Die XYZ Bank bietet Ihnen umfassende Anlageberatung.
+
+RISIKO: Kapitalanlagen unterliegen Wertschwankungen. Ein Totalverlust ist möglich.
+
+KOSTEN: Für unsere Beratung fallen folgende Kosten an:
+- Beratungsgebühr: 1,5% p.a.
+- Transaktionskosten: 0,25% pro Trade
+
+DATENSCHUTZ: Ihre personenbezogenen Daten werden gemäß DSGVO verarbeitet.
+Sie haben das Recht auf Löschung und Widerruf Ihrer Einwilligung.
+
+INTERESSENKONFLIKTE: Wir erhalten Provisionen von Produktanbietern.
+"""
+
+# Compliance-Check durchführen
+compliance_report = compliance_checker.comprehensive_compliance_check(
+    text=investment_doc,
+    document_type='investment_advisory',
+    regulations=['DSGVO', 'MiFID_II']
+)
+
+print("📋 COMPLIANCE REPORT")
+print(f"Status: {compliance_report['summary']['compliance_status']}")
+print(f"Total findings: {compliance_report['summary']['total_findings']}")
+print(f"Critical issues: {compliance_report['summary']['critical_issues']}")
+print(f"High priority issues: {compliance_report['summary']['high_issues']}")
+
+# Export report
+with open('compliance_report.json', 'w', encoding='utf-8') as f:
+    json.dump(compliance_report, f, indent=2, ensure_ascii=False)
+
+print("\n✅ Compliance report exported")</code>
+        </div>
+
+        <h2>4. Document Classification</h2>
+        <p>
+            Automatische Klassifizierung eingehender Dokumente ist essentiell für
+            effizientes Dokumentenmanagement und Routing.
+        </p>
+
+        <div class="code-block">
+<code># ML-basierte Dokumenten-Klassifikation
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import train_test_split
+import numpy as np
+
+class DocumentClassifier:
+    """
+    ML-basierte Klassifikation von Finanz-Dokumenten
+    """
+
+    DOCUMENT_TYPES = [
+        'CONTRACT',           # Verträge
+        'INVOICE',           # Rechnungen
+        'BANK_STATEMENT',    # Kontoauszüge
+        'COMPLIANCE_REPORT', # Compliance-Berichte
+        'ANNUAL_REPORT',     # Jahresberichte
+        'KYC_DOCUMENT',      # KYC-Dokumente
+        'INSURANCE_POLICY',  # Versicherungspolicen
+        'LOAN_APPLICATION'   # Kreditanträge
+    ]
+
+    def __init__(self):
+        self.classifier = Pipeline([
+            ('tfidf', TfidfVectorizer(max_features=5000, ngram_range=(1, 2))),
+            ('clf', MultinomialNB())
+        ])
+        self.is_trained = False
+
+    def train(self, documents, labels):
+        """
+        Training des Klassifikators
+        """
+        X_train, X_test, y_train, y_test = train_test_split(
+            documents, labels, test_size=0.2, random_state=42
+        )
+
+        self.classifier.fit(X_train, y_train)
+
+        # Evaluation
+        train_score = self.classifier.score(X_train, y_train)
+        test_score = self.classifier.score(X_test, y_test)
+
+        print(f"✅ Classifier trained")
+        print(f"   Training accuracy: {train_score:.2%}")
+        print(f"   Test accuracy: {test_score:.2%}")
+
+        self.is_trained = True
+
+        return {'train_acc': train_score, 'test_acc': test_score}
+
+    def classify_document(self, document_text):
+        """
+        Klassifikation eines einzelnen Dokuments
+        """
+        if not self.is_trained:
+            raise Exception("Classifier must be trained first")
+
+        prediction = self.classifier.predict([document_text])[0]
+        probabilities = self.classifier.predict_proba([document_text])[0]
+
+        # Top 3 wahrscheinlichste Klassen
+        top_3_indices = np.argsort(probabilities)[-3:][::-1]
+
+        return {
+            'document_type': prediction,
+            'confidence': probabilities[list(self.classifier.classes_).index(prediction)],
+            'top_3_predictions': [
+                {
+                    'type': self.classifier.classes_[i],
+                    'probability': probabilities[i]
+                }
+                for i in top_3_indices
+            ]
+        }
+
+    def extract_routing_info(self, document_text, document_type):
+        """
+        Routing-Informationen basierend auf Dokumententyp
+        """
+        routing = {
+            'CONTRACT': {
+                'department': 'Legal',
+                'priority': 'HIGH',
+                'sla_hours': 24
+            },
+            'INVOICE': {
+                'department': 'Accounting',
+                'priority': 'MEDIUM',
+                'sla_hours': 48
+            },
+            'KYC_DOCUMENT': {
+                'department': 'Compliance',
+                'priority': 'HIGH',
+                'sla_hours': 12
+            },
+            'COMPLIANCE_REPORT': {
+                'department': 'Risk Management',
+                'priority': 'CRITICAL',
+                'sla_hours': 6
+            }
+        }
+
+        return routing.get(document_type, {
+            'department': 'General',
+            'priority': 'LOW',
+            'sla_hours': 72
+        })
+
+# Beispiel: Trainingsdaten
+training_docs = [
+    "DARLEHENSVERTRAG zwischen Bank und Kunde Zinsen Laufzeit",
+    "RECHNUNG Rechnungsnummer Betrag MwSt Zahlungsziel",
+    "KONTOAUSZUG Saldo Buchungen Überweisungen",
+    "COMPLIANCE BERICHT AML KYC Risikoanalyse",
+    "JAHRESBERICHT Bilanz Gewinn- und Verlustrechnung",
+    # ... more training examples
+]
+
+training_labels = [
+    'CONTRACT', 'INVOICE', 'BANK_STATEMENT', 'COMPLIANCE_REPORT', 'ANNUAL_REPORT'
+]
+
+# Classifier trainieren
+# classifier = DocumentClassifier()
+# classifier.train(training_docs, training_labels)
+
+print("✅ Document Classification System ready")</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li><strong>OCR:</strong> Moderne Deep Learning OCR für komplexe Finanz-Dokumente</li>
+                <li><strong>NER:</strong> Named Entity Recognition für automatische Datenextraktion</li>
+                <li><strong>Vertragsanalyse:</strong> Automatische Extraktion von Klauseln, Pflichten und Risiken</li>
+                <li><strong>Compliance-Checks:</strong> Regelbasierte und ML-basierte Compliance-Prüfung</li>
+                <li><strong>Document Classification:</strong> Automatisches Routing und Kategorisierung</li>
+                <li><strong>Tabellen-Extraktion:</strong> Strukturierte Daten aus Tabellen extrahieren</li>
+            </ul>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Best Practices:</strong>
+            <ul>
+                <li>Hochqualitative Bildvorverarbeitung für bessere OCR-Ergebnisse</li>
+                <li>Kombination von Pattern-based und ML-based Ansätzen für NER</li>
+                <li>Regelmäßige Updates der Compliance-Regelwerke</li>
+                <li>Human-in-the-loop für kritische Compliance-Entscheidungen</li>
+                <li>Versionierung von Dokumenten und Prüfergebnissen</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="02-kyc-aml.html" class="nav-button">← Vorherige Session</a>
+            <a href="04-explainability.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag4-03" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

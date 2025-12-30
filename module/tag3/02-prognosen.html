@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML für Kursprognosen - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🔮 Machine Learning für Kursprognosen</h1>
+        <div class="module-meta">
+            <span>📅 Tag 3 - Session 2</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>📊 Time Series & Forecasting</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Time Series Forecasting mit ML-Methoden verstehen</li>
+            <li>LSTM und andere Deep Learning Modelle für Finanzmärkte anwenden</li>
+            <li>Feature Engineering für Marktdaten durchführen</li>
+            <li>Technische Indikatoren berechnen und nutzen</li>
+        </ul>
+
+        <h2>1. Grundlagen Time Series Forecasting</h2>
+
+        <h3>1.1 Besonderheiten von Finanzzeitreihen</h3>
+        <p>
+            Finanzzeitreihen unterscheiden sich fundamental von anderen Zeitreihen:
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Herausforderungen bei Finanzmarkt-Prognosen:</strong>
+            <ul>
+                <li><strong>Non-Stationarität:</strong> Mittelwert und Varianz ändern sich über Zeit</li>
+                <li><strong>Hohe Volatilität:</strong> Starke, plötzliche Schwankungen</li>
+                <li><strong>Fat Tails:</strong> Extreme Ereignisse häufiger als Normalverteilung suggeriert</li>
+                <li><strong>Regime Changes:</strong> Marktbedingungen ändern sich (Bull/Bear Markets)</li>
+                <li><strong>Efficient Market Hypothesis:</strong> Alle öffentlichen Infos sind eingepreist</li>
+            </ul>
+        </div>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Methode</th>
+                    <th>Vorteile</th>
+                    <th>Nachteile</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>ARIMA</strong></td>
+                    <td>Mathematisch fundiert, interpretierbar</td>
+                    <td>Linear, nur univariate Zeitreihen</td>
+                </tr>
+                <tr>
+                    <td><strong>GARCH</strong></td>
+                    <td>Modelliert Volatilität</td>
+                    <td>Komplex, nur für Volatilität</td>
+                </tr>
+                <tr>
+                    <td><strong>Random Forest</strong></td>
+                    <td>Robust, Feature Importance</td>
+                    <td>Keine sequenzielle Information</td>
+                </tr>
+                <tr>
+                    <td><strong>LSTM/GRU</strong></td>
+                    <td>Sequenzen, non-linear</td>
+                    <td>Black Box, viele Daten nötig</td>
+                </tr>
+                <tr>
+                    <td><strong>Transformer</strong></td>
+                    <td>Attention, lange Abhängigkeiten</td>
+                    <td>Sehr datenhungrig, rechenintensiv</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Feature Engineering für Marktdaten</h2>
+
+        <h3>2.1 Technische Indikatoren</h3>
+        <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+
+class TechnicalIndicators:
+    """
+    Berechnung technischer Indikatoren für Trading
+    """
+
+    @staticmethod
+    def simple_moving_average(prices: pd.Series, window: int) -> pd.Series:
+        """Simple Moving Average (SMA)"""
+        return prices.rolling(window=window).mean()
+
+    @staticmethod
+    def exponential_moving_average(prices: pd.Series, span: int) -> pd.Series:
+        """Exponential Moving Average (EMA)"""
+        return prices.ewm(span=span, adjust=False).mean()
+
+    @staticmethod
+    def bollinger_bands(prices: pd.Series, window: int = 20,
+                       num_std: float = 2.0) -> pd.DataFrame:
+        """
+        Bollinger Bands: Volatilitätsbasierte Bänder
+        """
+        sma = prices.rolling(window=window).mean()
+        std = prices.rolling(window=window).std()
+
+        upper_band = sma + (std * num_std)
+        lower_band = sma - (std * num_std)
+
+        return pd.DataFrame({
+            'upper': upper_band,
+            'middle': sma,
+            'lower': lower_band,
+            'bandwidth': (upper_band - lower_band) / sma  # Normalisierte Bandbreite
+        })
+
+    @staticmethod
+    def rsi(prices: pd.Series, periods: int = 14) -> pd.Series:
+        """
+        Relative Strength Index (RSI)
+        Werte: 0-100, >70 = überkauft, <30 = überverkauft
+        """
+        delta = prices.diff()
+
+        gain = delta.where(delta > 0, 0.0)
+        loss = -delta.where(delta < 0, 0.0)
+
+        avg_gain = gain.rolling(window=periods).mean()
+        avg_loss = loss.rolling(window=periods).mean()
+
+        rs = avg_gain / avg_loss
+        rsi = 100 - (100 / (1 + rs))
+
+        return rsi
+
+    @staticmethod
+    def macd(prices: pd.Series, fast: int = 12, slow: int = 26,
+            signal: int = 9) -> pd.DataFrame:
+        """
+        Moving Average Convergence Divergence (MACD)
+        """
+        ema_fast = prices.ewm(span=fast, adjust=False).mean()
+        ema_slow = prices.ewm(span=slow, adjust=False).mean()
+
+        macd_line = ema_fast - ema_slow
+        signal_line = macd_line.ewm(span=signal, adjust=False).mean()
+        histogram = macd_line - signal_line
+
+        return pd.DataFrame({
+            'macd': macd_line,
+            'signal': signal_line,
+            'histogram': histogram
+        })
+
+    @staticmethod
+    def atr(high: pd.Series, low: pd.Series, close: pd.Series,
+           periods: int = 14) -> pd.Series:
+        """
+        Average True Range (ATR): Volatilitätsmaß
+        """
+        # True Range = max(high-low, abs(high-prev_close), abs(low-prev_close))
+        tr1 = high - low
+        tr2 = abs(high - close.shift())
+        tr3 = abs(low - close.shift())
+
+        true_range = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
+        atr = true_range.rolling(window=periods).mean()
+
+        return atr
+
+    @staticmethod
+    def obv(close: pd.Series, volume: pd.Series) -> pd.Series:
+        """
+        On-Balance Volume (OBV): Volumen-basierter Indikator
+        """
+        obv = (np.sign(close.diff()) * volume).fillna(0).cumsum()
+        return obv
+
+
+# Beispiel: Technische Indikatoren berechnen
+# Annahme: df ist DataFrame mit OHLCV-Daten
+def add_technical_features(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Fügt technische Indikatoren zu Marktdaten hinzu
+    """
+    ti = TechnicalIndicators()
+
+    # Moving Averages
+    df['sma_20'] = ti.simple_moving_average(df['close'], 20)
+    df['sma_50'] = ti.simple_moving_average(df['close'], 50)
+    df['ema_12'] = ti.exponential_moving_average(df['close'], 12)
+
+    # Bollinger Bands
+    bb = ti.bollinger_bands(df['close'])
+    df['bb_upper'] = bb['upper']
+    df['bb_middle'] = bb['middle']
+    df['bb_lower'] = bb['lower']
+    df['bb_bandwidth'] = bb['bandwidth']
+
+    # Position innerhalb Bollinger Bands (0 = unteres Band, 1 = oberes Band)
+    df['bb_position'] = (df['close'] - df['bb_lower']) / (df['bb_upper'] - df['bb_lower'])
+
+    # RSI
+    df['rsi'] = ti.rsi(df['close'])
+
+    # MACD
+    macd = ti.macd(df['close'])
+    df['macd'] = macd['macd']
+    df['macd_signal'] = macd['signal']
+    df['macd_histogram'] = macd['histogram']
+
+    # ATR (Volatilität)
+    df['atr'] = ti.atr(df['high'], df['low'], df['close'])
+
+    # OBV
+    df['obv'] = ti.obv(df['close'], df['volume'])
+
+    return df</code>
+        </div>
+
+        <h3>2.2 Feature Engineering für ML-Modelle</h3>
+        <div class="code-block">
+<code>class FinancialFeatureEngineering:
+    """
+    Erweiterte Feature-Engineering für ML-Modelle
+    """
+
+    @staticmethod
+    def price_features(df: pd.DataFrame) -> pd.DataFrame:
+        """Preis-basierte Features"""
+
+        # Returns (verschiedene Horizonte)
+        df['returns_1d'] = df['close'].pct_change(1)
+        df['returns_5d'] = df['close'].pct_change(5)
+        df['returns_20d'] = df['close'].pct_change(20)
+
+        # Log Returns (besser für statistische Eigenschaften)
+        df['log_returns'] = np.log(df['close'] / df['close'].shift(1))
+
+        # Volatilität (rollierend)
+        df['volatility_20d'] = df['log_returns'].rolling(20).std() * np.sqrt(252)
+        df['volatility_60d'] = df['log_returns'].rolling(60).std() * np.sqrt(252)
+
+        # High-Low Range
+        df['hl_ratio'] = (df['high'] - df['low']) / df['close']
+
+        # Intraday Return
+        df['intraday_return'] = (df['close'] - df['open']) / df['open']
+
+        # Gap (Open vs Previous Close)
+        df['gap'] = (df['open'] - df['close'].shift(1)) / df['close'].shift(1)
+
+        return df
+
+    @staticmethod
+    def volume_features(df: pd.DataFrame) -> pd.DataFrame:
+        """Volumen-basierte Features"""
+
+        # Volume Ratio (aktuell vs Durchschnitt)
+        df['volume_ratio_20d'] = df['volume'] / df['volume'].rolling(20).mean()
+
+        # Volume Trend
+        df['volume_trend'] = df['volume'].rolling(20).mean() / df['volume'].rolling(60).mean()
+
+        # VWAP (Volume Weighted Average Price)
+        df['vwap'] = (df['close'] * df['volume']).cumsum() / df['volume'].cumsum()
+        df['price_to_vwap'] = df['close'] / df['vwap']
+
+        return df
+
+    @staticmethod
+    def momentum_features(df: pd.DataFrame) -> pd.DataFrame:
+        """Momentum-Features"""
+
+        # Rate of Change (ROC)
+        for period in [5, 10, 20]:
+            df[f'roc_{period}'] = (df['close'] - df['close'].shift(period)) / df['close'].shift(period)
+
+        # Momentum (Preis-Differenz)
+        df['momentum_10'] = df['close'] - df['close'].shift(10)
+
+        # Stochastic Oscillator
+        low_min = df['low'].rolling(window=14).min()
+        high_max = df['high'].rolling(window=14).max()
+        df['stochastic'] = 100 * (df['close'] - low_min) / (high_max - low_min)
+
+        return df
+
+    @staticmethod
+    def lagged_features(df: pd.DataFrame, lags: list = [1, 2, 3, 5, 10]) -> pd.DataFrame:
+        """
+        Lag-Features: Historische Werte als Features
+        """
+        for lag in lags:
+            df[f'close_lag_{lag}'] = df['close'].shift(lag)
+            df[f'volume_lag_{lag}'] = df['volume'].shift(lag)
+            df[f'returns_lag_{lag}'] = df['returns_1d'].shift(lag)
+
+        return df
+
+    @staticmethod
+    def rolling_statistics(df: pd.DataFrame, windows: list = [5, 10, 20]) -> pd.DataFrame:
+        """Rollierende Statistiken"""
+
+        for window in windows:
+            # Mean, Std, Min, Max
+            df[f'close_mean_{window}'] = df['close'].rolling(window).mean()
+            df[f'close_std_{window}'] = df['close'].rolling(window).std()
+            df[f'close_min_{window}'] = df['close'].rolling(window).min()
+            df[f'close_max_{window}'] = df['close'].rolling(window).max()
+
+            # Skewness und Kurtosis
+            df[f'returns_skew_{window}'] = df['returns_1d'].rolling(window).skew()
+            df[f'returns_kurt_{window}'] = df['returns_1d'].rolling(window).kurt()
+
+        return df
+
+
+# Vollständige Feature-Pipeline
+def create_ml_features(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Erstellt alle Features für ML-Modell
+    """
+    fe = FinancialFeatureEngineering()
+
+    # Technische Indikatoren
+    df = add_technical_features(df)
+
+    # Preis-Features
+    df = fe.price_features(df)
+
+    # Volumen-Features
+    df = fe.volume_features(df)
+
+    # Momentum-Features
+    df = fe.momentum_features(df)
+
+    # Lag-Features
+    df = fe.lagged_features(df, lags=[1, 2, 3, 5, 10])
+
+    # Rolling Statistics
+    df = fe.rolling_statistics(df, windows=[5, 10, 20, 60])
+
+    # Target Variable (z.B. 1-day forward return)
+    df['target'] = df['close'].shift(-1) / df['close'] - 1
+
+    # Binary Classification Target (Up/Down)
+    df['target_binary'] = (df['target'] > 0).astype(int)
+
+    # NaN entfernen
+    df = df.dropna()
+
+    return df</code>
+        </div>
+
+        <h2>3. LSTM für Kursprognosen</h2>
+
+        <h3>3.1 LSTM Architektur</h3>
+        <p>
+            Long Short-Term Memory (LSTM) Netzwerke sind speziell für Sequenzen entwickelt
+            und können langfristige Abhängigkeiten lernen.
+        </p>
+
+        <div class="code-block">
+<code>import torch
+import torch.nn as nn
+import numpy as np
+from sklearn.preprocessing import MinMaxScaler
+
+class PriceLSTM(nn.Module):
+    """
+    LSTM für Kursprognosen
+    """
+    def __init__(self, input_size, hidden_size=64, num_layers=2,
+                 dropout=0.2, output_size=1):
+        super(PriceLSTM, self).__init__()
+
+        self.hidden_size = hidden_size
+        self.num_layers = num_layers
+
+        # LSTM Layers
+        self.lstm = nn.LSTM(
+            input_size=input_size,
+            hidden_size=hidden_size,
+            num_layers=num_layers,
+            dropout=dropout,
+            batch_first=True
+        )
+
+        # Fully Connected Layers
+        self.fc1 = nn.Linear(hidden_size, 32)
+        self.relu = nn.ReLU()
+        self.dropout = nn.Dropout(dropout)
+        self.fc2 = nn.Linear(32, output_size)
+
+    def forward(self, x):
+        # x shape: (batch_size, sequence_length, input_size)
+
+        # LSTM forward pass
+        lstm_out, (hidden, cell) = self.lstm(x)
+
+        # Nur letzter Output der Sequenz
+        last_output = lstm_out[:, -1, :]
+
+        # Fully connected layers
+        out = self.fc1(last_output)
+        out = self.relu(out)
+        out = self.dropout(out)
+        out = self.fc2(out)
+
+        return out
+
+
+class TimeSeriesDataset:
+    """
+    Erstellt Sequenzen für LSTM Training
+    """
+    def __init__(self, data, sequence_length=60, target_col='close'):
+        self.data = data
+        self.sequence_length = sequence_length
+        self.target_col = target_col
+
+        # Normalisierung
+        self.scaler_X = MinMaxScaler()
+        self.scaler_y = MinMaxScaler()
+
+        # Features und Target trennen
+        feature_cols = [col for col in data.columns if col not in [target_col, 'target', 'target_binary']]
+        self.features = data[feature_cols].values
+        self.target = data[target_col].values.reshape(-1, 1)
+
+        # Normalisieren
+        self.features_scaled = self.scaler_X.fit_transform(self.features)
+        self.target_scaled = self.scaler_y.fit_transform(self.target)
+
+    def create_sequences(self):
+        """
+        Erstellt Sequenzen für LSTM
+        """
+        X, y = [], []
+
+        for i in range(self.sequence_length, len(self.features_scaled)):
+            # Sequenz der letzten N Zeitschritte
+            X.append(self.features_scaled[i-self.sequence_length:i])
+
+            # Target: nächster Wert
+            y.append(self.target_scaled[i])
+
+        return np.array(X), np.array(y)
+
+
+def train_lstm_model(df: pd.DataFrame, epochs=50, sequence_length=60):
+    """
+    Trainiert LSTM-Modell für Kursprognosen
+    """
+
+    # Dataset erstellen
+    dataset = TimeSeriesDataset(df, sequence_length=sequence_length)
+    X, y = dataset.create_sequences()
+
+    # Train-Test Split (80/20)
+    split_idx = int(len(X) * 0.8)
+    X_train, X_test = X[:split_idx], X[split_idx:]
+    y_train, y_test = y[:split_idx], y[split_idx:]
+
+    # Zu PyTorch Tensoren konvertieren
+    X_train = torch.FloatTensor(X_train)
+    y_train = torch.FloatTensor(y_train)
+    X_test = torch.FloatTensor(X_test)
+    y_test = torch.FloatTensor(y_test)
+
+    # Modell initialisieren
+    input_size = X_train.shape[2]
+    model = PriceLSTM(input_size=input_size, hidden_size=64, num_layers=2)
+
+    # Loss und Optimizer
+    criterion = nn.MSELoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+
+    # Training Loop
+    model.train()
+    train_losses = []
+
+    for epoch in range(epochs):
+        # Forward pass
+        outputs = model(X_train)
+        loss = criterion(outputs, y_train)
+
+        # Backward pass
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+        train_losses.append(loss.item())
+
+        if (epoch + 1) % 10 == 0:
+            print(f'Epoch [{epoch+1}/{epochs}], Loss: {loss.item():.6f}')
+
+    # Evaluation
+    model.eval()
+    with torch.no_grad():
+        predictions = model(X_test)
+        test_loss = criterion(predictions, y_test)
+
+        # Zurück zur Original-Skala
+        predictions_original = dataset.scaler_y.inverse_transform(predictions.numpy())
+        y_test_original = dataset.scaler_y.inverse_transform(y_test.numpy())
+
+        # Metriken berechnen
+        mae = np.mean(np.abs(predictions_original - y_test_original))
+        rmse = np.sqrt(np.mean((predictions_original - y_test_original)**2))
+
+        print(f"\nTest Metriken:")
+        print(f"Test Loss: {test_loss.item():.6f}")
+        print(f"MAE: ${mae:.2f}")
+        print(f"RMSE: ${rmse:.2f}")
+
+    return model, dataset, {
+        'predictions': predictions_original,
+        'actuals': y_test_original,
+        'mae': mae,
+        'rmse': rmse
+    }</code>
+        </div>
+
+        <h3>3.2 Attention-basierte Modelle</h3>
+        <div class="code-block">
+<code>class LSTMWithAttention(nn.Module):
+    """
+    LSTM mit Attention Mechanism
+    Erlaubt dem Modell, sich auf wichtige Zeitpunkte zu fokussieren
+    """
+    def __init__(self, input_size, hidden_size=64, num_layers=2, dropout=0.2):
+        super(LSTMWithAttention, self).__init__()
+
+        self.hidden_size = hidden_size
+        self.num_layers = num_layers
+
+        # LSTM
+        self.lstm = nn.LSTM(
+            input_size=input_size,
+            hidden_size=hidden_size,
+            num_layers=num_layers,
+            dropout=dropout,
+            batch_first=True
+        )
+
+        # Attention Layer
+        self.attention = nn.Linear(hidden_size, 1)
+
+        # Output Layer
+        self.fc = nn.Linear(hidden_size, 1)
+
+    def forward(self, x):
+        # LSTM output: (batch_size, seq_len, hidden_size)
+        lstm_out, _ = self.lstm(x)
+
+        # Attention weights
+        # Shape: (batch_size, seq_len, 1)
+        attention_weights = torch.softmax(self.attention(lstm_out), dim=1)
+
+        # Weighted sum über Sequenz
+        # Shape: (batch_size, hidden_size)
+        context = torch.sum(attention_weights * lstm_out, dim=1)
+
+        # Output
+        out = self.fc(context)
+
+        return out, attention_weights
+
+
+class Transformer1D(nn.Module):
+    """
+    Transformer für Zeitreihen-Prognosen
+    """
+    def __init__(self, input_size, d_model=64, nhead=4, num_layers=2, dropout=0.1):
+        super(Transformer1D, self).__init__()
+
+        # Input Embedding
+        self.input_embedding = nn.Linear(input_size, d_model)
+
+        # Positional Encoding
+        self.pos_encoder = PositionalEncoding(d_model, dropout)
+
+        # Transformer Encoder
+        encoder_layers = nn.TransformerEncoderLayer(
+            d_model=d_model,
+            nhead=nhead,
+            dim_feedforward=d_model * 4,
+            dropout=dropout,
+            batch_first=True
+        )
+        self.transformer_encoder = nn.TransformerEncoder(encoder_layers, num_layers)
+
+        # Output Layer
+        self.fc = nn.Linear(d_model, 1)
+
+    def forward(self, x):
+        # Input embedding
+        x = self.input_embedding(x)
+
+        # Positional encoding
+        x = self.pos_encoder(x)
+
+        # Transformer
+        x = self.transformer_encoder(x)
+
+        # Global average pooling über Sequenz
+        x = x.mean(dim=1)
+
+        # Output
+        out = self.fc(x)
+
+        return out
+
+
+class PositionalEncoding(nn.Module):
+    """Positional Encoding für Transformer"""
+    def __init__(self, d_model, dropout=0.1, max_len=5000):
+        super(PositionalEncoding, self).__init__()
+        self.dropout = nn.Dropout(p=dropout)
+
+        position = torch.arange(max_len).unsqueeze(1)
+        div_term = torch.exp(torch.arange(0, d_model, 2) * (-np.log(10000.0) / d_model))
+
+        pe = torch.zeros(max_len, 1, d_model)
+        pe[:, 0, 0::2] = torch.sin(position * div_term)
+        pe[:, 0, 1::2] = torch.cos(position * div_term)
+
+        self.register_buffer('pe', pe)
+
+    def forward(self, x):
+        x = x + self.pe[:x.size(0)]
+        return self.dropout(x)</code>
+        </div>
+
+        <h2>4. Ensemble-Methoden und Model Stacking</h2>
+
+        <div class="code-block">
+<code>from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
+from sklearn.linear_model import Ridge
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+class ForecastEnsemble:
+    """
+    Ensemble verschiedener Modelle für robustere Prognosen
+    """
+    def __init__(self):
+        self.models = {}
+        self.weights = {}
+
+    def add_model(self, name: str, model, weight: float = 1.0):
+        """Füge Modell zum Ensemble hinzu"""
+        self.models[name] = model
+        self.weights[name] = weight
+
+    def fit(self, X_train, y_train):
+        """Trainiere alle Modelle"""
+        for name, model in self.models.items():
+            print(f"Training {name}...")
+            model.fit(X_train, y_train)
+
+    def predict(self, X):
+        """Gewichtete Durchschnittsprognose"""
+        predictions = {}
+        weights_sum = sum(self.weights.values())
+
+        for name, model in self.models.items():
+            predictions[name] = model.predict(X)
+
+        # Gewichteter Durchschnitt
+        ensemble_pred = sum(
+            predictions[name] * self.weights[name] / weights_sum
+            for name in self.models.keys()
+        )
+
+        return ensemble_pred, predictions
+
+    def evaluate(self, X_test, y_test):
+        """Evaluiere Ensemble und einzelne Modelle"""
+        ensemble_pred, individual_preds = self.predict(X_test)
+
+        print("\nENSEMBLE EVALUATION")
+        print("=" * 60)
+
+        # Ensemble Metriken
+        print(f"\n{'Ensemble':<20} MAE: {mean_absolute_error(y_test, ensemble_pred):.4f}  "
+              f"RMSE: {np.sqrt(mean_squared_error(y_test, ensemble_pred)):.4f}  "
+              f"R²: {r2_score(y_test, ensemble_pred):.4f}")
+
+        # Einzelne Modelle
+        for name, pred in individual_preds.items():
+            mae = mean_absolute_error(y_test, pred)
+            rmse = np.sqrt(mean_squared_error(y_test, pred))
+            r2 = r2_score(y_test, pred)
+            print(f"{name:<20} MAE: {mae:.4f}  RMSE: {rmse:.4f}  R²: {r2:.4f}")
+
+
+# Beispiel: Multi-Model Ensemble
+def build_forecast_ensemble(X_train, y_train, X_test, y_test):
+    """
+    Erstellt Ensemble aus verschiedenen Modelltypen
+    """
+    ensemble = ForecastEnsemble()
+
+    # Random Forest
+    rf_model = RandomForestRegressor(
+        n_estimators=100,
+        max_depth=10,
+        min_samples_split=20,
+        random_state=42
+    )
+    ensemble.add_model('Random Forest', rf_model, weight=1.0)
+
+    # Gradient Boosting
+    gb_model = GradientBoostingRegressor(
+        n_estimators=100,
+        learning_rate=0.1,
+        max_depth=5,
+        random_state=42
+    )
+    ensemble.add_model('Gradient Boosting', gb_model, weight=1.2)
+
+    # Ridge Regression
+    ridge_model = Ridge(alpha=1.0)
+    ensemble.add_model('Ridge', ridge_model, weight=0.8)
+
+    # Training
+    ensemble.fit(X_train, y_train)
+
+    # Evaluation
+    ensemble.evaluate(X_test, y_test)
+
+    return ensemble</code>
+        </div>
+
+        <h2>5. Backtesting mit ML-Prognosen</h2>
+
+        <div class="code-block">
+<code>class MLTradingStrategy:
+    """
+    Trading-Strategie basierend auf ML-Prognosen
+    """
+    def __init__(self, model, threshold: float = 0.01):
+        """
+        model: Trainiertes ML-Modell
+        threshold: Minimale vorhergesagte Return für Trade
+        """
+        self.model = model
+        self.threshold = threshold
+
+    def generate_signals(self, X: np.ndarray) -> np.ndarray:
+        """
+        Generiert Trading-Signale aus Prognosen
+
+        Returns:
+            1: Long (Kaufen)
+            0: Neutral (Halten/Flat)
+           -1: Short (Verkaufen)
+        """
+        predictions = self.model.predict(X)
+
+        signals = np.zeros(len(predictions))
+        signals[predictions > self.threshold] = 1
+        signals[predictions < -self.threshold] = -1
+
+        return signals
+
+    def backtest(self, df: pd.DataFrame, X: np.ndarray,
+                initial_capital: float = 100000) -> dict:
+        """
+        Backtesting der ML-basierten Strategie
+        """
+        signals = self.generate_signals(X)
+
+        portfolio_value = initial_capital
+        position = 0
+        trades = []
+        equity_curve = []
+
+        for i in range(len(signals)):
+            current_price = df.iloc[i]['close']
+            signal = signals[i]
+
+            # Trading Logic
+            if signal == 1 and position == 0:  # Long Entry
+                shares = int(portfolio_value / current_price)
+                position = shares
+                cost = shares * current_price
+                portfolio_value -= cost
+
+                trades.append({
+                    'type': 'BUY',
+                    'price': current_price,
+                    'shares': shares,
+                    'date': df.index[i]
+                })
+
+            elif signal == -1 and position > 0:  # Close Position
+                revenue = position * current_price
+                portfolio_value += revenue
+
+                trades.append({
+                    'type': 'SELL',
+                    'price': current_price,
+                    'shares': position,
+                    'date': df.index[i]
+                })
+
+                position = 0
+
+            # Portfolio Value
+            total_value = portfolio_value + (position * current_price if position > 0 else 0)
+            equity_curve.append(total_value)
+
+        # Metriken berechnen
+        final_value = equity_curve[-1]
+        total_return = (final_value - initial_capital) / initial_capital
+
+        equity_series = pd.Series(equity_curve)
+        returns = equity_series.pct_change().dropna()
+
+        sharpe_ratio = np.sqrt(252) * returns.mean() / returns.std() if returns.std() > 0 else 0
+
+        cummax = equity_series.cummax()
+        drawdown = (equity_series - cummax) / cummax
+        max_drawdown = drawdown.min()
+
+        return {
+            'initial_capital': initial_capital,
+            'final_value': final_value,
+            'total_return': total_return,
+            'sharpe_ratio': sharpe_ratio,
+            'max_drawdown': max_drawdown,
+            'num_trades': len(trades),
+            'equity_curve': equity_curve,
+            'trades': trades
+        }</code>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Wichtige Hinweise für ML-basiertes Trading:</strong>
+            <ul>
+                <li><strong>Overfitting:</strong> Nutze Walk-Forward Validation, nicht nur Train-Test Split</li>
+                <li><strong>Data Leakage:</strong> Keine zukünftigen Daten in Features verwenden</li>
+                <li><strong>Regime Changes:</strong> Modelle regelmäßig neu trainieren</li>
+                <li><strong>Transaction Costs:</strong> Realistische Kosten einbeziehen</li>
+                <li><strong>Risk Management:</strong> Stop-Loss und Position Sizing implementieren</li>
+                <li><strong>Model Monitoring:</strong> Performance kontinuierlich überwachen</li>
+            </ul>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Finanzzeitreihen sind non-stationär und volatil - spezielle Methoden nötig</li>
+                <li>Feature Engineering mit technischen Indikatoren ist essentiell</li>
+                <li>LSTM und Transformer können sequenzielle Muster lernen</li>
+                <li>Ensemble-Methoden reduzieren Modell-Risiko</li>
+                <li>Walk-Forward Validation ist Pflicht für realistisches Backtesting</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="01-algo-intro.html" class="nav-button">← Vorherige Session</a>
+            <a href="03-portfolio.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag3-02" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

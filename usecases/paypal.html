@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Study: PayPal Fraud Detection - FinAI Academy</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../index.html">Übersicht</a></li>
+            <li><a href="../index.html#usecases">Use Cases</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>💳 Case Study: PayPal Fraud Detection</h1>
+        <div class="module-meta">
+            <span>🛡️ Security</span>
+            <span>⚡ Real-time</span>
+            <span>🎯 99.9% Genauigkeit</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Überblick</h2>
+        <p>
+            PayPal verarbeitet täglich über 40 Millionen Transaktionen und nutzt
+            fortschrittliche ML-Systeme zur Betrugserkennung in Echtzeit.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Key Facts:</strong>
+            <ul>
+                <li><strong>Transaktionen:</strong> 40+ Millionen pro Tag</li>
+                <li><strong>Latenz:</strong> &lt;100ms Entscheidungszeit</li>
+                <li><strong>Detection Rate:</strong> 99.9% Betrug erkannt</li>
+                <li><strong>False Positive Rate:</strong> &lt;0.1%</li>
+            </ul>
+        </div>
+
+        <h2>Herausforderung</h2>
+        <ul>
+            <li>Enormes Transaktionsvolumen erfordert Echtzeit-Entscheidungen</li>
+            <li>Betrüger entwickeln ständig neue Taktiken</li>
+            <li>Balance zwischen Security und Customer Experience</li>
+            <li>Globale Operationen mit unterschiedlichen Betrugsmustern</li>
+            <li>Regulatorische Anforderungen in verschiedenen Jurisdiktionen</li>
+        </ul>
+
+        <h2>Lösung: Multi-Layer Fraud Detection</h2>
+
+        <h3>Architektur</h3>
+        <div class="code-block">
+<code>PAYPAL FRAUD DETECTION PIPELINE
+
+LAYER 1: RULE ENGINE
+├── Velocity Checks (Transaktionen pro Zeiteinheit)
+├── Blacklist Matching
+├── Amount Thresholds
+└── Geographic Rules
+
+LAYER 2: MACHINE LEARNING
+├── Real-time Model (XGBoost)
+│   ├── 1000+ Features
+│   ├── Sub-millisecond Inference
+│   └── Continuous Learning
+├── Deep Learning (Neural Networks)
+│   └── Sequence-based Fraud Patterns
+└── Anomaly Detection
+    └── Unsupervised Pattern Recognition
+
+LAYER 3: NETWORK ANALYSIS
+├── Graph-based Fraud Rings
+├── Account Clustering
+└── Device Fingerprinting
+
+LAYER 4: HUMAN REVIEW
+└── Expert Review für Edge Cases</code>
+        </div>
+
+        <h3>Technische Details</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Komponente</th>
+                    <th>Technologie</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Feature Store</td>
+                    <td>Redis Cluster</td>
+                    <td>&lt;1ms Latenz</td>
+                </tr>
+                <tr>
+                    <td>ML Inference</td>
+                    <td>ONNX Runtime</td>
+                    <td>&lt;5ms</td>
+                </tr>
+                <tr>
+                    <td>Stream Processing</td>
+                    <td>Apache Flink</td>
+                    <td>Millionen Events/s</td>
+                </tr>
+                <tr>
+                    <td>Model Training</td>
+                    <td>PyTorch, XGBoost</td>
+                    <td>Täglich Updates</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>Feature Engineering</h2>
+        <p>PayPal nutzt über 1000 Features, darunter:</p>
+        <ul>
+            <li><strong>Transaktions-Features:</strong> Betrag, Kategorie, Zeit, Standort</li>
+            <li><strong>Velocity-Features:</strong> Transaktionen in 1h, 24h, 7d</li>
+            <li><strong>Verhaltens-Features:</strong> Abweichung vom normalen Muster</li>
+            <li><strong>Device-Features:</strong> Gerät, Browser, IP, Fingerprint</li>
+            <li><strong>Netzwerk-Features:</strong> Verbindungen zu bekannten Betrügern</li>
+        </ul>
+
+        <h2>Ergebnisse</h2>
+        <div class="success-box">
+            <strong>✅ Messbare Verbesserungen:</strong>
+            <ul>
+                <li><strong>Betrugsrate:</strong> 0.32% auf 0.17% reduziert</li>
+                <li><strong>False Positives:</strong> -50% weniger legitime Ablehnungen</li>
+                <li><strong>Verluste:</strong> $200M+ jährliche Einsparungen</li>
+                <li><strong>Kundenerfahrung:</strong> Weniger Friction für gute Kunden</li>
+            </ul>
+        </div>
+
+        <h2>Continuous Learning</h2>
+        <div class="info-box">
+            <strong>🔄 Adaptive System:</strong>
+            <ul>
+                <li>Modelle werden täglich auf neuen Daten nachtrainiert</li>
+                <li>A/B-Testing für neue Modellversionen</li>
+                <li>Automatische Feature-Discovery</li>
+                <li>Human Feedback Loop für Edge Cases</li>
+            </ul>
+        </div>
+
+        <h2>Lessons Learned</h2>
+        <div class="warning-box">
+            <strong>⚠️ Wichtige Erkenntnisse:</strong>
+            <ul>
+                <li>Multi-Layer-Ansatz ist robuster als einzelnes Modell</li>
+                <li>Feature Engineering macht 80% des Erfolgs aus</li>
+                <li>Latenz und Genauigkeit müssen balanciert werden</li>
+                <li>Continuous Learning ist essentiell gegen adaptive Betrüger</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="deutsche-bank.html" class="nav-button">← Deutsche Bank</a>
+            <a href="blackrock.html" class="nav-button">BlackRock →</a>
+        </div>
+    </main>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

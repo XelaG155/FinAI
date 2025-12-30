@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erste ML-Modelle für Finanzdaten - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🔬 Erste ML-Modelle für Finanzdaten</h1>
+        <div class="module-meta">
+            <span>📅 Tag 1 - Session 4</span>
+            <span>⏱️ 105 Minuten</span>
+            <span>💻 Hands-on</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Ein vollständiges ML-Projekt von Anfang bis Ende durchführen</li>
+            <li>Die wichtigsten Algorithmen für Finanzanwendungen kennen</li>
+            <li>Modelle trainieren, evaluieren und interpretieren</li>
+            <li>Best Practices für ML im Finanzbereich anwenden</li>
+        </ul>
+
+        <h2>1. Projekt: Kreditausfall-Vorhersage</h2>
+        <p>
+            Wir entwickeln ein Modell zur Vorhersage von Kreditausfällen.
+            Dies ist einer der häufigsten ML-Anwendungsfälle im Banking.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Geschäftlicher Kontext:</strong>
+            <ul>
+                <li>Kredite machen ~60% der Bankeinnahmen aus</li>
+                <li>Kreditausfälle kosten Banken jährlich Milliarden</li>
+                <li>Bessere Prognosen = weniger Verluste + mehr profitable Kredite</li>
+            </ul>
+        </div>
+
+        <h3>1.1 Setup und Daten laden</h3>
+        <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.metrics import (
+    accuracy_score, precision_score, recall_score, f1_score,
+    confusion_matrix, classification_report, roc_auc_score, roc_curve
+)
+
+# Modelle
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.tree import DecisionTreeClassifier
+
+# Warnung unterdrücken
+import warnings
+warnings.filterwarnings('ignore')
+
+# Reproduzierbarkeit
+np.random.seed(42)
+
+print("Setup abgeschlossen ✓")</code>
+        </div>
+
+        <h3>1.2 Synthetische Daten generieren</h3>
+        <div class="code-block">
+<code>def generate_credit_data(n_samples=10000):
+    """Generiert synthetische Kreditdaten"""
+
+    np.random.seed(42)
+
+    # Kundeneigenschaften
+    age = np.random.normal(45, 15, n_samples).clip(18, 80).astype(int)
+    income = np.random.lognormal(10.5, 0.5, n_samples).astype(int)
+    employment_years = np.random.exponential(8, n_samples).clip(0, 40).astype(int)
+
+    # Kredithistorie
+    credit_score = np.random.normal(650, 100, n_samples).clip(300, 850).astype(int)
+    existing_loans = np.random.poisson(1.5, n_samples)
+
+    # Kreditdetails
+    loan_amount = np.random.lognormal(9.5, 0.7, n_samples).astype(int)
+    loan_term = np.random.choice([12, 24, 36, 48, 60], n_samples)
+    interest_rate = np.random.normal(8, 2, n_samples).clip(3, 15)
+
+    # Verhältnisse berechnen
+    debt_to_income = (loan_amount / 12) / (income / 12) * 100
+
+    # Zielgröße: Ausfall (mit realistischer Verteilung ~10%)
+    default_prob = (
+        0.02 +
+        0.15 * (credit_score < 600).astype(int) +
+        0.10 * (debt_to_income > 40).astype(int) +
+        0.08 * (employment_years < 2).astype(int) +
+        0.05 * (existing_loans > 3).astype(int) +
+        0.03 * (age < 25).astype(int)
+    )
+    default = (np.random.random(n_samples) < default_prob).astype(int)
+
+    df = pd.DataFrame({
+        'age': age,
+        'income': income,
+        'employment_years': employment_years,
+        'credit_score': credit_score,
+        'existing_loans': existing_loans,
+        'loan_amount': loan_amount,
+        'loan_term': loan_term,
+        'interest_rate': interest_rate,
+        'debt_to_income': debt_to_income,
+        'default': default
+    })
+
+    return df
+
+# Daten generieren
+df = generate_credit_data(10000)
+print(f"Dataset: {len(df):,} Zeilen")
+print(f"Ausfallrate: {df['default'].mean()*100:.1f}%")
+print(df.head())</code>
+        </div>
+
+        <h3>1.3 Explorative Datenanalyse (EDA)</h3>
+        <div class="code-block">
+<code># Statistische Übersicht
+print("STATISTISCHE ÜBERSICHT")
+print("=" * 50)
+print(df.describe().round(2))
+
+# Korrelationen mit dem Target
+print("\nKORRELATION MIT AUSFALL")
+print("=" * 50)
+correlations = df.corr()['default'].drop('default').sort_values()
+print(correlations)
+
+# Visualisierung (konzeptionell)
+"""
+# Ausführen mit matplotlib:
+
+fig, axes = plt.subplots(2, 3, figsize=(15, 10))
+
+# Credit Score vs Default
+ax1 = axes[0, 0]
+df.groupby('default')['credit_score'].hist(alpha=0.5, ax=ax1)
+ax1.set_title('Credit Score nach Default-Status')
+
+# Income vs Default
+ax2 = axes[0, 1]
+df.groupby('default')['income'].hist(alpha=0.5, ax=ax2)
+ax2.set_title('Einkommen nach Default-Status')
+
+# Debt-to-Income vs Default
+ax3 = axes[0, 2]
+df.groupby('default')['debt_to_income'].hist(alpha=0.5, ax=ax3)
+ax3.set_title('DTI nach Default-Status')
+
+# Korrelationsmatrix
+ax4 = axes[1, 0]
+sns.heatmap(df.corr(), annot=True, fmt='.2f', ax=ax4)
+
+plt.tight_layout()
+plt.savefig('eda_results.png')
+"""</code>
+        </div>
+
+        <h2>2. Feature Engineering & Preprocessing</h2>
+        <div class="code-block">
+<code># Features und Target trennen
+X = df.drop('default', axis=1)
+y = df['default']
+
+# Train-Test Split (WICHTIG: Vor Scaling!)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y  # Gleiche Verteilung in Train/Test
+)
+
+print(f"Training Set: {len(X_train):,} Samples")
+print(f"Test Set: {len(X_test):,} Samples")
+print(f"Ausfallrate Train: {y_train.mean()*100:.1f}%")
+print(f"Ausfallrate Test: {y_test.mean()*100:.1f}%")
+
+# Feature Scaling
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)  # Nur transform, nicht fit!
+
+print("\n✓ Preprocessing abgeschlossen")</code>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Häufige Fehler beim Preprocessing:</strong>
+            <ul>
+                <li>Scaler auf gesamten Daten fitten → Data Leakage!</li>
+                <li>Scaling vor dem Split → Data Leakage!</li>
+                <li>Stratified Split vergessen bei unbalancierten Daten</li>
+            </ul>
+        </div>
+
+        <h2>3. Modell-Training</h2>
+
+        <h3>3.1 Logistische Regression (Baseline)</h3>
+        <div class="code-block">
+<code># Logistische Regression als Baseline
+lr_model = LogisticRegression(random_state=42, max_iter=1000)
+lr_model.fit(X_train_scaled, y_train)
+
+# Predictions
+y_pred_lr = lr_model.predict(X_test_scaled)
+y_prob_lr = lr_model.predict_proba(X_test_scaled)[:, 1]
+
+# Evaluation
+print("LOGISTISCHE REGRESSION")
+print("=" * 50)
+print(f"Accuracy:  {accuracy_score(y_test, y_pred_lr):.4f}")
+print(f"Precision: {precision_score(y_test, y_pred_lr):.4f}")
+print(f"Recall:    {recall_score(y_test, y_pred_lr):.4f}")
+print(f"F1-Score:  {f1_score(y_test, y_pred_lr):.4f}")
+print(f"ROC-AUC:   {roc_auc_score(y_test, y_prob_lr):.4f}")</code>
+        </div>
+
+        <h3>3.2 Random Forest</h3>
+        <div class="code-block">
+<code># Random Forest
+rf_model = RandomForestClassifier(
+    n_estimators=100,
+    max_depth=10,
+    min_samples_split=10,
+    random_state=42,
+    n_jobs=-1
+)
+rf_model.fit(X_train, y_train)  # RF braucht kein Scaling!
+
+y_pred_rf = rf_model.predict(X_test)
+y_prob_rf = rf_model.predict_proba(X_test)[:, 1]
+
+print("\nRANDOM FOREST")
+print("=" * 50)
+print(f"Accuracy:  {accuracy_score(y_test, y_pred_rf):.4f}")
+print(f"Precision: {precision_score(y_test, y_pred_rf):.4f}")
+print(f"Recall:    {recall_score(y_test, y_pred_rf):.4f}")
+print(f"F1-Score:  {f1_score(y_test, y_pred_rf):.4f}")
+print(f"ROC-AUC:   {roc_auc_score(y_test, y_prob_rf):.4f}")
+
+# Feature Importance
+importance = pd.DataFrame({
+    'feature': X.columns,
+    'importance': rf_model.feature_importances_
+}).sort_values('importance', ascending=False)
+
+print("\nFeature Importance:")
+print(importance)</code>
+        </div>
+
+        <h3>3.3 Gradient Boosting</h3>
+        <div class="code-block">
+<code># Gradient Boosting
+gb_model = GradientBoostingClassifier(
+    n_estimators=100,
+    learning_rate=0.1,
+    max_depth=5,
+    random_state=42
+)
+gb_model.fit(X_train, y_train)
+
+y_pred_gb = gb_model.predict(X_test)
+y_prob_gb = gb_model.predict_proba(X_test)[:, 1]
+
+print("\nGRADIENT BOOSTING")
+print("=" * 50)
+print(f"Accuracy:  {accuracy_score(y_test, y_pred_gb):.4f}")
+print(f"Precision: {precision_score(y_test, y_pred_gb):.4f}")
+print(f"Recall:    {recall_score(y_test, y_pred_gb):.4f}")
+print(f"F1-Score:  {f1_score(y_test, y_pred_gb):.4f}")
+print(f"ROC-AUC:   {roc_auc_score(y_test, y_prob_gb):.4f}")</code>
+        </div>
+
+        <h2>4. Modell-Vergleich</h2>
+        <div class="code-block">
+<code># Alle Modelle vergleichen
+results = pd.DataFrame({
+    'Modell': ['Logistic Regression', 'Random Forest', 'Gradient Boosting'],
+    'Accuracy': [
+        accuracy_score(y_test, y_pred_lr),
+        accuracy_score(y_test, y_pred_rf),
+        accuracy_score(y_test, y_pred_gb)
+    ],
+    'Precision': [
+        precision_score(y_test, y_pred_lr),
+        precision_score(y_test, y_pred_rf),
+        precision_score(y_test, y_pred_gb)
+    ],
+    'Recall': [
+        recall_score(y_test, y_pred_lr),
+        recall_score(y_test, y_pred_rf),
+        recall_score(y_test, y_pred_gb)
+    ],
+    'F1': [
+        f1_score(y_test, y_pred_lr),
+        f1_score(y_test, y_pred_rf),
+        f1_score(y_test, y_pred_gb)
+    ],
+    'ROC-AUC': [
+        roc_auc_score(y_test, y_prob_lr),
+        roc_auc_score(y_test, y_prob_rf),
+        roc_auc_score(y_test, y_prob_gb)
+    ]
+})
+
+print("\nMODELL-VERGLEICH")
+print("=" * 70)
+print(results.round(4).to_string(index=False))</code>
+        </div>
+
+        <h2>5. Metriken im Finanzkontext</h2>
+
+        <div class="info-box">
+            <strong>💡 Welche Metrik ist wichtig?</strong>
+            <p>Im Kreditrisiko ist oft der <strong>Recall</strong> (Sensitivität) wichtiger als Precision:</p>
+            <ul>
+                <li><strong>Hoher Recall:</strong> Weniger Ausfälle werden übersehen → weniger Verluste</li>
+                <li><strong>Hohe Precision:</strong> Weniger gute Kunden werden abgelehnt → mehr Geschäft</li>
+                <li><strong>Trade-off:</strong> Business-Entscheidung basierend auf Kosten</li>
+            </ul>
+        </div>
+
+        <div class="code-block">
+<code># Kosten-Nutzen-Analyse
+def calculate_business_impact(y_true, y_pred, loan_amount=10000):
+    """Berechnet den finanziellen Impact des Modells"""
+
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
+
+    # Annahmen (vereinfacht)
+    cost_per_default = loan_amount * 0.7  # 70% Verlust bei Ausfall
+    profit_per_good_loan = loan_amount * 0.08  # 8% Zinsmarge
+    opportunity_cost = loan_amount * 0.05  # Entgangener Gewinn bei Ablehnung
+
+    # Berechnung
+    avoided_losses = tp * cost_per_default  # Richtig erkannte Ausfälle
+    good_business = tn * profit_per_good_loan  # Richtig genehmigt
+    missed_losses = fn * cost_per_default  # Übersehene Ausfälle
+    lost_opportunity = fp * opportunity_cost  # Fälschlich abgelehnt
+
+    net_benefit = avoided_losses + good_business - missed_losses - lost_opportunity
+
+    print(f"\nBUSINESS IMPACT ANALYSE")
+    print("=" * 50)
+    print(f"Vermiedene Verluste:      €{avoided_losses:>12,.0f}")
+    print(f"Profitables Geschäft:     €{good_business:>12,.0f}")
+    print(f"Übersehene Ausfälle:     -€{missed_losses:>12,.0f}")
+    print(f"Verpasste Opportunities: -€{lost_opportunity:>12,.0f}")
+    print("-" * 50)
+    print(f"NETTO-BENEFIT:            €{net_benefit:>12,.0f}")
+
+    return net_benefit
+
+# Für bestes Modell
+calculate_business_impact(y_test, y_pred_gb)</code>
+        </div>
+
+        <h2>6. Schwellenwert-Optimierung</h2>
+        <div class="code-block">
+<code>def optimize_threshold(y_true, y_prob, target_metric='f1'):
+    """Optimiert den Klassifikations-Schwellenwert"""
+
+    thresholds = np.arange(0.1, 0.9, 0.05)
+    results = []
+
+    for thresh in thresholds:
+        y_pred = (y_prob >= thresh).astype(int)
+        results.append({
+            'threshold': thresh,
+            'precision': precision_score(y_true, y_pred),
+            'recall': recall_score(y_true, y_pred),
+            'f1': f1_score(y_true, y_pred)
+        })
+
+    results_df = pd.DataFrame(results)
+
+    # Besten Threshold finden
+    best_idx = results_df[target_metric].idxmax()
+    best_threshold = results_df.loc[best_idx, 'threshold']
+
+    print(f"\nSCHWELLENWERT-OPTIMIERUNG")
+    print("=" * 50)
+    print(results_df.round(4).to_string(index=False))
+    print(f"\nOptimaler Threshold für {target_metric}: {best_threshold:.2f}")
+
+    return best_threshold
+
+# Threshold für Gradient Boosting optimieren
+optimal_threshold = optimize_threshold(y_test, y_prob_gb, 'recall')</code>
+        </div>
+
+        <h2>7. Cross-Validation</h2>
+        <div class="code-block">
+<code>from sklearn.model_selection import cross_val_score, StratifiedKFold
+
+# Stratified K-Fold für unbalancierte Daten
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+# Cross-Validation für alle Modelle
+models = {
+    'Logistic Regression': LogisticRegression(random_state=42, max_iter=1000),
+    'Random Forest': RandomForestClassifier(n_estimators=100, random_state=42),
+    'Gradient Boosting': GradientBoostingClassifier(n_estimators=100, random_state=42)
+}
+
+print("\nCROSS-VALIDATION ERGEBNISSE (ROC-AUC)")
+print("=" * 50)
+
+for name, model in models.items():
+    if name == 'Logistic Regression':
+        scores = cross_val_score(model, X_train_scaled, y_train, cv=cv, scoring='roc_auc')
+    else:
+        scores = cross_val_score(model, X_train, y_train, cv=cv, scoring='roc_auc')
+
+    print(f"{name:25s}: {scores.mean():.4f} (+/- {scores.std()*2:.4f})")</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Was wir gelernt haben:</strong>
+            <ul>
+                <li>Vollständiger ML-Workflow: Daten → EDA → Preprocessing → Training → Evaluation</li>
+                <li>Drei wichtige Algorithmen: Logistic Regression, Random Forest, Gradient Boosting</li>
+                <li>Metriken im Finanzkontext: Recall vs. Precision Trade-off</li>
+                <li>Business Impact berechnen für ML-Modelle</li>
+                <li>Schwellenwert-Optimierung und Cross-Validation</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="03-daten.html" class="nav-button">← Vorherige Session</a>
+            <a href="../tag2/01-kreditrisiko.html" class="nav-button">Tag 2 starten →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag1-04" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>
