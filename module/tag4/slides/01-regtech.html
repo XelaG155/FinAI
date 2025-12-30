@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regulatorische Landschaft - Präsentation</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            background: linear-gradient(135deg, #1a365d, #2c5282);
+            color: white;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #90cdf4;
+        }
+        h3 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #63b3ed;
+        }
+        ul {
+            font-size: 1.8rem;
+            line-height: 2.2;
+            max-width: 1200px;
+            text-align: left;
+        }
+        li {
+            margin-bottom: 1rem;
+        }
+        .slide-nav {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .slide-nav button {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .slide-nav button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        .slide-nav button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .hidden {
+            display: none;
+        }
+        .highlight {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+        .slide-number {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.7);
+        }
+        table {
+            font-size: 1.5rem;
+            border-collapse: collapse;
+            max-width: 1200px;
+        }
+        td, th {
+            padding: 1rem;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        th {
+            background: rgba(255,255,255,0.1);
+        }
+        .box {
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 1200px;
+            margin: 1rem 0;
+        }
+        .warning-box {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 4px solid #ef4444;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 1200px;
+            margin: 1rem 0;
+        }
+        .success-box {
+            background: rgba(34, 197, 94, 0.2);
+            border-left: 4px solid #22c55e;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 1200px;
+            margin: 1rem 0;
+        }
+        .info-box {
+            background: rgba(59, 130, 246, 0.2);
+            border-left: 4px solid #3b82f6;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 1200px;
+            margin: 1rem 0;
+        }
+        code {
+            background: rgba(0,0,0,0.3);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 1.4rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Slide 1: Titel -->
+    <div class="slide">
+        <h1>Regulatorische Landschaft<br>& RegTech mit AI</h1>
+        <h2>FinAI Academy - Tag 4</h2>
+        <p style="font-size: 1.8rem; margin-top: 2rem;">KYC/AML, Compliance und AI-gestützte Automatisierung</p>
+    </div>
+
+    <!-- Slide 2: Agenda -->
+    <div class="slide">
+        <h2>Agenda</h2>
+        <ul>
+            <li>Was ist RegTech?</li>
+            <li>KYC - Know Your Customer</li>
+            <li>AI-gestützte Identitätsprüfung</li>
+            <li>AML - Anti-Money Laundering</li>
+            <li>Die 3 Phasen der Geldwäsche</li>
+            <li>Transaction Monitoring mit AI</li>
+            <li>Network Analysis für Geldwäsche-Erkennung</li>
+            <li>Best Practices und Herausforderungen</li>
+        </ul>
+    </div>
+
+    <!-- Slide 3: Was ist RegTech? -->
+    <div class="slide">
+        <h2>Was ist RegTech?</h2>
+        <div class="box">
+            <p style="font-size: 2rem; margin-bottom: 2rem;">
+                <span class="highlight">RegTech</span> (Regulatory Technology) nutzt Technologie,
+                insbesondere AI, um regulatorische Anforderungen effizienter zu erfüllen.
+            </p>
+        </div>
+        <h3 style="margin-top: 2rem;">Hauptbereiche:</h3>
+        <ul>
+            <li><span class="highlight">KYC/AML:</span> Identitätsprüfung & Geldwäsche-Bekämpfung</li>
+            <li><span class="highlight">Compliance Monitoring:</span> Regelkonformität überwachen</li>
+            <li><span class="highlight">Regulatory Reporting:</span> Automatisierte Berichterstattung</li>
+            <li><span class="highlight">Risk Management:</span> Risikoüberwachung in Echtzeit</li>
+        </ul>
+    </div>
+
+    <!-- Slide 4: Warum AI in RegTech? -->
+    <div class="slide">
+        <h2>Warum AI in RegTech?</h2>
+        <table>
+            <tr>
+                <th>Traditionell</th>
+                <th>AI-gestützt</th>
+            </tr>
+            <tr>
+                <td>Manuelle Dokumentenprüfung</td>
+                <td>OCR + Computer Vision (Minuten statt Stunden)</td>
+            </tr>
+            <tr>
+                <td>Regelbasierte Systeme</td>
+                <td>ML erkennt neue Muster automatisch</td>
+            </tr>
+            <tr>
+                <td>Hohe False Positive Rate</td>
+                <td>Präzisere Erkennung mit weniger Fehlalarmen</td>
+            </tr>
+            <tr>
+                <td>Periodische Reviews</td>
+                <td>Continuous Monitoring in Echtzeit</td>
+            </tr>
+            <tr>
+                <td>Hohe Kosten</td>
+                <td>$200-340 Mrd. Einsparungen im Bankensektor</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Slide 5: KYC - Know Your Customer -->
+    <div class="slide">
+        <h2>KYC - Know Your Customer</h2>
+        <div class="info-box">
+            <h3>Regulatorischer Prozess zur Identifizierung von Kunden</h3>
+            <p style="font-size: 1.6rem;">Ziel: Verhinderung von Geldwäsche, Terrorismusfinanzierung und Finanzkriminalität</p>
+        </div>
+        <h3 style="margin-top: 2rem;">Die 5 KYC-Phasen:</h3>
+        <ul>
+            <li><span class="highlight">1. Identifizierung:</span> Wer ist der Kunde?</li>
+            <li><span class="highlight">2. Verifizierung:</span> Sind die Angaben korrekt?</li>
+            <li><span class="highlight">3. Risikobewertung:</span> Wie risikoreich ist der Kunde?</li>
+            <li><span class="highlight">4. Monitoring:</span> Kontinuierliche Überwachung</li>
+            <li><span class="highlight">5. Update:</span> Regelmäßige Aktualisierung</li>
+        </ul>
+    </div>
+
+    <!-- Slide 6: AI-gestützte Identitätsprüfung -->
+    <div class="slide">
+        <h2>AI-gestützte Identitätsprüfung</h2>
+        <h3>Computer Vision & OCR für Dokumente</h3>
+        <ul>
+            <li><span class="highlight">Dokumenten-Extraktion:</span><br>
+                <span style="font-size: 1.5rem;">OCR extrahiert Text aus Ausweisen, Pässen, Führerscheinen</span></li>
+            <li><span class="highlight">Authentizitätsprüfung:</span><br>
+                <span style="font-size: 1.5rem;">Erkennung von Fälschungen, Manipulationen, Hologrammen</span></li>
+            <li><span class="highlight">Biometrische Verifikation:</span><br>
+                <span style="font-size: 1.5rem;">Gesichtserkennung, Liveness Detection (kein Foto vom Foto)</span></li>
+            <li><span class="highlight">Structured Data Extraction:</span><br>
+                <span style="font-size: 1.5rem;">Named Entity Recognition für Name, DOB, Dokumentennummer</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 7: KYC Workflow mit AI -->
+    <div class="slide">
+        <h2>KYC Workflow mit AI</h2>
+        <div class="box">
+            <ul style="font-size: 1.6rem;">
+                <li><span class="highlight">Schritt 1:</span> Kunde lädt Ausweis hoch</li>
+                <li><span class="highlight">Schritt 2:</span> Computer Vision prüft Authentizität (Sekunden)</li>
+                <li><span class="highlight">Schritt 3:</span> OCR extrahiert strukturierte Daten</li>
+                <li><span class="highlight">Schritt 4:</span> Watchlist-Check (OFAC, UN, EU, PEP)</li>
+                <li><span class="highlight">Schritt 5:</span> ML-basierte Risikobewertung</li>
+                <li><span class="highlight">Schritt 6:</span> Automatische Genehmigung oder Manual Review</li>
+            </ul>
+        </div>
+        <p style="font-size: 1.8rem; margin-top: 2rem; text-align: center;">
+            <span class="highlight">Von Stunden auf Minuten reduziert!</span>
+        </p>
+    </div>
+
+    <!-- Slide 8: Watchlists & PEP -->
+    <div class="slide">
+        <h2>Watchlists & PEP Screening</h2>
+        <h3>Abgleich mit internationalen Listen</h3>
+        <ul>
+            <li><span class="highlight">OFAC (Office of Foreign Assets Control):</span><br>
+                <span style="font-size: 1.5rem;">US-Sanktionsliste, Terroristen, Drogenhändler</span></li>
+            <li><span class="highlight">UN Security Council Sanctions:</span><br>
+                <span style="font-size: 1.5rem;">Internationale Sanktionen</span></li>
+            <li><span class="highlight">EU Sanctions List:</span><br>
+                <span style="font-size: 1.5rem;">Europäische Sanktionsliste</span></li>
+            <li><span class="highlight">PEP (Politically Exposed Persons):</span><br>
+                <span style="font-size: 1.5rem;">Politisch exponierte Personen - erhöhtes Risiko</span></li>
+        </ul>
+        <div class="box" style="margin-top: 2rem;">
+            <p style="font-size: 1.6rem;">AI-gestützter Fuzzy Matching für Namensvarianten!</p>
+        </div>
+    </div>
+
+    <!-- Slide 9: AML - Anti-Money Laundering -->
+    <div class="slide">
+        <h2>AML - Anti-Money Laundering</h2>
+        <div class="warning-box">
+            <h3>Geldwäsche ist ein massives Problem:</h3>
+            <ul style="font-size: 1.6rem;">
+                <li>2-5% des globalen BIP ($800 Mrd. - $2 Billionen jährlich)</li>
+                <li>Finanziert Terrorismus, Drogen, Menschenhandel</li>
+                <li>Traditionelle Systeme: 95% False Positive Rate</li>
+            </ul>
+        </div>
+        <div class="success-box" style="margin-top: 2rem;">
+            <h3>AI reduziert False Positives um bis zu 80%!</h3>
+        </div>
+    </div>
+
+    <!-- Slide 10: Die 3 Phasen der Geldwäsche -->
+    <div class="slide">
+        <h2>Die 3 Phasen der Geldwäsche</h2>
+        <ul>
+            <li><span class="highlight">1. Placement (Einbringung):</span><br>
+                <span style="font-size: 1.5rem;">Illegale Gelder in Finanzsystem einbringen</span><br>
+                <span style="font-size: 1.4rem; color: #90cdf4;">→ Strukturierung (Smurfing), Cash-intensive Geschäfte</span></li>
+            <li><span class="highlight">2. Layering (Verschleierung):</span><br>
+                <span style="font-size: 1.5rem;">Verschleierung durch komplexe Transaktionsketten</span><br>
+                <span style="font-size: 1.4rem; color: #90cdf4;">→ Viele Transaktionen, internationale Überweisungen</span></li>
+            <li><span class="highlight">3. Integration (Rückführung):</span><br>
+                <span style="font-size: 1.5rem;">Rückführung als "sauberes" Geld</span><br>
+                <span style="font-size: 1.4rem; color: #90cdf4;">→ Immobilienkäufe, Investitionen, Luxusgüter</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 11: Transaction Monitoring mit AI -->
+    <div class="slide">
+        <h2>Transaction Monitoring mit AI</h2>
+        <h3>Feature Engineering ist entscheidend!</h3>
+        <ul>
+            <li><span class="highlight">Zeitbasierte Features:</span><br>
+                <span style="font-size: 1.5rem;">Stunde, Wochentag, Nachtzeit (verdächtig!)</span></li>
+            <li><span class="highlight">Betragsbasierte Features:</span><br>
+                <span style="font-size: 1.5rem;">Log-Amount, runde Beträge (< $10.000 Meldeschwelle)</span></li>
+            <li><span class="highlight">Verhaltensprofile:</span><br>
+                <span style="font-size: 1.5rem;">Durchschnittlicher Betrag, Abweichung vom Normalverhalten</span></li>
+            <li><span class="highlight">Velocity Features:</span><br>
+                <span style="font-size: 1.5rem;">Transaktionen pro Tag, Zeit seit letzter Transaktion</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 12: Verdächtige Muster erkennen -->
+    <div class="slide">
+        <h2>Verdächtige Muster mit AI erkennen</h2>
+        <ul>
+            <li><span class="highlight">Strukturierung / Smurfing:</span><br>
+                <span style="font-size: 1.5rem;">Viele kleine Transaktionen unter Meldeschwelle</span><br>
+                <span style="font-size: 1.4rem; color: #90cdf4;">→ Beispiel: 10x $9.500 statt 1x $95.000</span></li>
+            <li><span class="highlight">Rapid Movement:</span><br>
+                <span style="font-size: 1.5rem;">Geld wird schnell durch mehrere Konten bewegt (Layering)</span></li>
+            <li><span class="highlight">Round-Tripping:</span><br>
+                <span style="font-size: 1.5rem;">Geld kehrt zum Ursprungskonto zurück (Zyklen im Graph)</span></li>
+            <li><span class="highlight">Fan-Out/Fan-In:</span><br>
+                <span style="font-size: 1.5rem;">Ein Konto → Viele Konten oder umgekehrt</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 13: Network Analysis -->
+    <div class="slide">
+        <h2>Network Analysis für Geldwäsche</h2>
+        <div class="box">
+            <h3>Graph-basierte Analyse deckt komplexe Netzwerke auf!</h3>
+            <p style="font-size: 1.6rem;">Traditionelle Methoden sehen nur einzelne Transaktionen</p>
+        </div>
+        <ul style="margin-top: 2rem;">
+            <li><span class="highlight">Hub-Konten identifizieren:</span><br>
+                <span style="font-size: 1.5rem;">Hohe Zentralität → oft für Layering genutzt</span></li>
+            <li><span class="highlight">Layering-Ketten finden:</span><br>
+                <span style="font-size: 1.5rem;">Pfade mit 3-10 Hops zwischen Konten</span></li>
+            <li><span class="highlight">Community Detection:</span><br>
+                <span style="font-size: 1.5rem;">Organisierte Geldwäsche-Ringe aufdecken</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 14: SAR - Suspicious Activity Report -->
+    <div class="slide">
+        <h2>SAR - Suspicious Activity Report</h2>
+        <div class="info-box">
+            <h3>Pflicht bei verdächtigen Aktivitäten!</h3>
+            <p style="font-size: 1.6rem;">In den USA: FinCEN, in DE: FIU (Financial Intelligence Unit)</p>
+        </div>
+        <h3 style="margin-top: 2rem;">AI-gestützte SAR-Generierung:</h3>
+        <ul>
+            <li><span class="highlight">Automatische Erkennung:</span> ML identifiziert Muster</li>
+            <li><span class="highlight">Alert-Priorisierung:</span> Nach Risikoscore sortieren</li>
+            <li><span class="highlight">Narrative-Generierung:</span> LLMs erstellen Berichte</li>
+            <li><span class="highlight">Human-in-the-Loop:</span> Analyst prüft vor Filing</li>
+        </ul>
+    </div>
+
+    <!-- Slide 15: Best Practices & Herausforderungen -->
+    <div class="slide">
+        <h2>Best Practices & Herausforderungen</h2>
+        <div class="success-box">
+            <h3>Best Practices:</h3>
+            <ul style="font-size: 1.6rem;">
+                <li>Kombination mehrerer Methoden (Regelbasiert + ML + Network Analysis)</li>
+                <li>Regelmäßiges Retraining auf neuen Betrugsmustern</li>
+                <li>Human-in-the-loop für finale Entscheidungen</li>
+                <li>Explainable AI für regulatorische Nachweise</li>
+            </ul>
+        </div>
+        <div class="warning-box" style="margin-top: 2rem;">
+            <h3>Herausforderungen:</h3>
+            <ul style="font-size: 1.6rem;">
+                <li>Datenschutz bei Transaktionsdaten (DSGVO)</li>
+                <li>Model Drift: Betrüger passen sich an</li>
+                <li>Explainability vs. Performance Trade-off</li>
+                <li>Compliance mit EU AI Act (seit Feb 2025)</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Slide 16: Zusammenfassung -->
+    <div class="slide">
+        <h2>Zusammenfassung</h2>
+        <div class="box">
+            <h3>Key Takeaways:</h3>
+            <ul style="font-size: 1.6rem;">
+                <li><span class="highlight">RegTech mit AI:</span> $200-340 Mrd. Einsparungen im Bankensektor</li>
+                <li><span class="highlight">KYC Automatisierung:</span> Von Stunden auf Minuten durch OCR + Computer Vision</li>
+                <li><span class="highlight">Watchlist Screening:</span> Automatischer Abgleich mit OFAC, UN, EU, PEP</li>
+                <li><span class="highlight">AML Transaction Monitoring:</span> 80% weniger False Positives durch ML</li>
+                <li><span class="highlight">3 Phasen Geldwäsche:</span> Placement → Layering → Integration</li>
+                <li><span class="highlight">Network Analysis:</span> Graph-basierte Erkennung komplexer Netzwerke</li>
+                <li><span class="highlight">SAR-Generierung:</span> AI-gestützt aber Human-in-the-Loop</li>
+                <li><span class="highlight">Compliance:</span> EU AI Act und Explainability beachten!</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="slide-number"></div>
+    <div class="slide-nav">
+        <button onclick="prev()" id="prevBtn">← Zurück</button>
+        <button onclick="next()" id="nextBtn">Weiter →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideNumber = document.querySelector('.slide-number');
+
+        function updateSlideNumber() {
+            slideNumber.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function showSlide(n) {
+            slides.forEach(s => s.classList.add('hidden'));
+            slides[n].classList.remove('hidden');
+            updateSlideNumber();
+            updateButtons();
+        }
+
+        function next() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') next();
+            if (e.key === 'ArrowLeft') prev();
+        });
+
+        showSlide(0);
+    </script>
+</body>
+</html>

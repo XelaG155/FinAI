@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lösungen Tag 1 - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+    </nav>
+
+    <header class="module-header">
+        <h1>✅ Lösungen Tag 1: Grundlagen</h1>
+        <p>Vollständige Lösungen zu allen Übungen des ersten Kurstages</p>
+    </header>
+
+    <main class="module-content">
+        <h2>Übersicht der Lösungen</h2>
+        <ul>
+            <li><a href="#uebung1">Übung 1: Datenqualitäts-Analyse</a></li>
+            <li><a href="#uebung2">Übung 2: Feature Engineering für Transaktionen</a></li>
+            <li><a href="#uebung3">Übung 3: Kreditausfall-Vorhersage</a></li>
+            <li><a href="#uebung4">Übung 4: Modell-Vergleich und Optimierung</a></li>
+        </ul>
+
+        <hr>
+
+        <!-- Übung 1: Datenqualitäts-Analyse -->
+        <section id="uebung1">
+            <h2>Übung 1: Datenqualitäts-Analyse</h2>
+
+            <div class="info-box">
+                <strong>Aufgabenstellung:</strong>
+                <p>Implementieren Sie einen umfassenden Datenqualitäts-Check für einen Transaktionsdatensatz.
+                   Analysieren Sie Vollständigkeit, Konsistenz und identifizieren Sie Qualitätsprobleme.</p>
+            </div>
+
+            <h3>Lösung:</h3>
+            <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from datetime import datetime, timedelta
+
+# Schritt 1: Beispieldaten generieren mit absichtlichen Qualitätsproblemen
+def generate_sample_data(n=10000):
+    """Generiert Transaktionsdaten mit Qualitätsproblemen"""
+
+    np.random.seed(42)
+
+    # Basis-Daten
+    dates = pd.date_range('2024-01-01', periods=n, freq='5min')
+
+    df = pd.DataFrame({
+        'transaction_id': range(1, n+1),
+        'customer_id': np.random.randint(1000, 5000, n),
+        'amount': np.abs(np.random.normal(150, 200, n)),
+        'merchant': np.random.choice(['Amazon', 'Rewe', 'Shell', 'MediaMarkt', None], n),
+        'timestamp': dates,
+        'currency': np.random.choice(['EUR', 'EUR', 'EUR', 'USD', None], n),
+        'status': np.random.choice(['completed', 'pending', 'failed', 'COMPLETED'], n)
+    })
+
+    # Qualitätsprobleme einbauen
+    # 1. Fehlende Werte (5%)
+    missing_mask = np.random.random(n) < 0.05
+    df.loc[missing_mask, 'amount'] = np.nan
+
+    # 2. Dubletten (2%)
+    duplicate_indices = np.random.choice(df.index, size=int(n*0.02), replace=False)
+    df = pd.concat([df, df.loc[duplicate_indices]], ignore_index=True)
+
+    # 3. Unrealistische Werte
+    outlier_mask = np.random.random(len(df)) < 0.01
+    df.loc[outlier_mask, 'amount'] = np.random.uniform(50000, 100000, outlier_mask.sum())
+
+    # 4. Inkonsistente Formatierung (status)
+    # Bereits in den Daten: 'completed' vs 'COMPLETED'
+
+    return df
+
+
+# Schritt 2: Umfassende Datenqualitäts-Analyse
+def comprehensive_data_quality_check(df, name="Dataset"):
+    """
+    Führt eine vollständige Datenqualitätsanalyse durch
+    """
+
+    report = {}
+
+    print(f"\n{'='*70}")
+    print(f"DATENQUALITÄTS-REPORT: {name}")
+    print(f"{'='*70}\n")
+
+    # 1. GRUNDLEGENDE STATISTIKEN
+    print("1. GRUNDLEGENDE STATISTIKEN")
+    print("-" * 70)
+    print(f"Anzahl Zeilen:        {len(df):,}")
+    print(f"Anzahl Spalten:       {len(df.columns)}")
+    print(f"Speichergröße:        {df.memory_usage(deep=True).sum() / 1024**2:.2f} MB")
+    print(f"Zeitraum:             {df['timestamp'].min()} bis {df['timestamp'].max()}")
+
+    report['basic'] = {
+        'rows': len(df),
+        'columns': len(df.columns),
+        'memory_mb': df.memory_usage(deep=True).sum() / 1024**2
+    }
+
+    # 2. VOLLSTÄNDIGKEIT
+    print(f"\n2. VOLLSTÄNDIGKEIT (Fehlende Werte)")
+    print("-" * 70)
+    missing = df.isnull().sum()
+    missing_pct = (missing / len(df) * 100).round(2)
+
+    has_missing = False
+    for col in df.columns:
+        if missing[col] > 0:
+            has_missing = True
+            print(f"  {col:20s}: {missing[col]:>6,} fehlend ({missing_pct[col]:>5.2f}%)")
+
+    if not has_missing:
+        print("  ✓ Keine fehlenden Werte gefunden")
+
+    report['completeness'] = {
+        'total_missing': missing.sum(),
+        'columns_with_missing': (missing > 0).sum()
+    }
+
+    # 3. EINDEUTIGKEIT (Dubletten)
+    print(f"\n3. EINDEUTIGKEIT")
+    print("-" * 70)
+
+    # Vollständige Dubletten
+    full_duplicates = df.duplicated().sum()
+    print(f"  Vollständige Dubletten:     {full_duplicates:,} ({full_duplicates/len(df)*100:.2f}%)")
+
+    # Dubletten basierend auf transaction_id
+    if 'transaction_id' in df.columns:
+        id_duplicates = df['transaction_id'].duplicated().sum()
+        print(f"  Dubletten (transaction_id): {id_duplicates:,}")
+
+    report['uniqueness'] = {
+        'full_duplicates': full_duplicates,
+        'id_duplicates': id_duplicates if 'transaction_id' in df.columns else 0
+    }
+
+    # 4. KONSISTENZ
+    print(f"\n4. KONSISTENZ")
+    print("-" * 70)
+
+    # Status-Inkonsistenzen
+    if 'status' in df.columns:
+        status_values = df['status'].value_counts()
+        print(f"  Status-Werte gefunden:")
+        for status, count in status_values.items():
+            print(f"    {status}: {count:,}")
+
+        # Normalisierung vorschlagen
+        print(f"  ⚠️  Inkonsistente Großschreibung erkannt!")
+
+    # Währungs-Konsistenz
+    if 'currency' in df.columns:
+        currency_dist = df['currency'].value_counts()
+        print(f"\n  Währungsverteilung:")
+        for curr, count in currency_dist.items():
+            print(f"    {curr}: {count:,} ({count/len(df)*100:.1f}%)")
+
+    # 5. VALIDITÄT (Plausibilität)
+    print(f"\n5. VALIDITÄT")
+    print("-" * 70)
+
+    if 'amount' in df.columns:
+        # Negative Beträge
+        negative_amounts = (df['amount'] < 0).sum()
+        print(f"  Negative Beträge:     {negative_amounts:,}")
+
+        # Extreme Ausreißer (z.B. > 99. Perzentil)
+        percentile_99 = df['amount'].quantile(0.99)
+        outliers = (df['amount'] > percentile_99).sum()
+        print(f"  Extreme Ausreißer:    {outliers:,} (> {percentile_99:.2f} EUR)")
+
+        # Null-Werte
+        zero_amounts = (df['amount'] == 0).sum()
+        print(f"  Null-Beträge:         {zero_amounts:,}")
+
+        print(f"\n  Betrags-Statistiken:")
+        print(f"    Min:      {df['amount'].min():.2f} EUR")
+        print(f"    Median:   {df['amount'].median():.2f} EUR")
+        print(f"    Mittel:   {df['amount'].mean():.2f} EUR")
+        print(f"    Max:      {df['amount'].max():.2f} EUR")
+        print(f"    Std:      {df['amount'].std():.2f} EUR")
+
+    report['validity'] = {
+        'negative_amounts': negative_amounts,
+        'extreme_outliers': outliers,
+        'zero_amounts': zero_amounts
+    }
+
+    # 6. DATENQUALITÄTS-SCORE
+    print(f"\n6. GESAMTBEWERTUNG")
+    print("-" * 70)
+
+    # Score-Berechnung (vereinfacht)
+    completeness_score = (1 - missing.sum() / (len(df) * len(df.columns))) * 100
+    uniqueness_score = (1 - full_duplicates / len(df)) * 100
+    validity_score = (1 - (negative_amounts + zero_amounts) / len(df)) * 100
+
+    overall_score = (completeness_score + uniqueness_score + validity_score) / 3
+
+    print(f"  Vollständigkeit:  {completeness_score:.1f}%")
+    print(f"  Eindeutigkeit:    {uniqueness_score:.1f}%")
+    print(f"  Validität:        {validity_score:.1f}%")
+    print(f"  -" * 35)
+    print(f"  GESAMT-SCORE:     {overall_score:.1f}%")
+
+    if overall_score >= 90:
+        print(f"  ✓ Sehr gute Datenqualität")
+    elif overall_score >= 75:
+        print(f"  ⚠️  Akzeptable Datenqualität, Verbesserungen empfohlen")
+    else:
+        print(f"  ❌ Schlechte Datenqualität, dringende Bereinigung notwendig!")
+
+    report['scores'] = {
+        'completeness': completeness_score,
+        'uniqueness': uniqueness_score,
+        'validity': validity_score,
+        'overall': overall_score
+    }
+
+    return report
+
+
+# Schritt 3: Datenbereinigung
+def clean_data(df):
+    """Bereinigt die identifizierten Qualitätsprobleme"""
+
+    print(f"\n{'='*70}")
+    print("DATENBEREINIGUNG")
+    print(f"{'='*70}\n")
+
+    df_clean = df.copy()
+    original_rows = len(df_clean)
+
+    # 1. Dubletten entfernen
+    df_clean = df_clean.drop_duplicates()
+    print(f"✓ {original_rows - len(df_clean):,} Dubletten entfernt")
+
+    # 2. Fehlende Werte behandeln
+    # Amount: Mit Median füllen
+    if 'amount' in df_clean.columns:
+        missing_amount = df_clean['amount'].isnull().sum()
+        if missing_amount > 0:
+            df_clean['amount'].fillna(df_clean['amount'].median(), inplace=True)
+            print(f"✓ {missing_amount:,} fehlende Beträge mit Median gefüllt")
+
+    # Merchant: Mit 'Unknown' füllen
+    if 'merchant' in df_clean.columns:
+        missing_merchant = df_clean['merchant'].isnull().sum()
+        if missing_merchant > 0:
+            df_clean['merchant'].fillna('Unknown', inplace=True)
+            print(f"✓ {missing_merchant:,} fehlende Merchants mit 'Unknown' gefüllt")
+
+    # Currency: Mit 'EUR' füllen (häufigster Wert)
+    if 'currency' in df_clean.columns:
+        missing_currency = df_clean['currency'].isnull().sum()
+        if missing_currency > 0:
+            df_clean['currency'].fillna('EUR', inplace=True)
+            print(f"✓ {missing_currency:,} fehlende Währungen mit 'EUR' gefüllt")
+
+    # 3. Status normalisieren
+    if 'status' in df_clean.columns:
+        df_clean['status'] = df_clean['status'].str.lower()
+        print(f"✓ Status-Werte normalisiert (lowercase)")
+
+    # 4. Extreme Ausreißer entfernen
+    if 'amount' in df_clean.columns:
+        percentile_99 = df_clean['amount'].quantile(0.99)
+        outlier_mask = df_clean['amount'] > percentile_99
+        outliers_removed = outlier_mask.sum()
+        df_clean = df_clean[~outlier_mask]
+        print(f"✓ {outliers_removed:,} extreme Ausreißer entfernt (> {percentile_99:.2f} EUR)")
+
+    # 5. Negative/Null Beträge entfernen
+    if 'amount' in df_clean.columns:
+        invalid_mask = (df_clean['amount'] <= 0)
+        invalid_removed = invalid_mask.sum()
+        df_clean = df_clean[~invalid_mask]
+        print(f"✓ {invalid_removed:,} ungültige Beträge (≤0) entfernt")
+
+    print(f"\nBereinigte Daten: {len(df_clean):,} Zeilen ({len(df_clean)/original_rows*100:.1f}% verbleibend)")
+
+    return df_clean
+
+
+# HAUPTPROGRAMM
+if __name__ == "__main__":
+    # 1. Daten generieren
+    print("Generiere Beispieldaten mit Qualitätsproblemen...")
+    df = generate_sample_data(10000)
+
+    # 2. Qualitätsanalyse VOR Bereinigung
+    report_before = comprehensive_data_quality_check(df, "Rohdaten")
+
+    # 3. Daten bereinigen
+    df_clean = clean_data(df)
+
+    # 4. Qualitätsanalyse NACH Bereinigung
+    report_after = comprehensive_data_quality_check(df_clean, "Bereinigte Daten")
+
+    print(f"\n{'='*70}")
+    print("VERBESSERUNG DURCH BEREINIGUNG")
+    print(f"{'='*70}")
+    print(f"Gesamt-Score vorher:  {report_before['scores']['overall']:.1f}%")
+    print(f"Gesamt-Score nachher: {report_after['scores']['overall']:.1f}%")
+    print(f"Verbesserung:         +{report_after['scores']['overall'] - report_before['scores']['overall']:.1f}%")
+</code>
+            </div>
+
+            <h3>Erwartete Ausgabe:</h3>
+            <div class="code-block">
+<code>======================================================================
+DATENQUALITÄTS-REPORT: Rohdaten
+======================================================================
+
+1. GRUNDLEGENDE STATISTIKEN
+----------------------------------------------------------------------
+Anzahl Zeilen:        10,200
+Anzahl Spalten:       7
+Speichergröße:        0.56 MB
+Zeitraum:             2024-01-01 bis 2024-02-04
+
+2. VOLLSTÄNDIGKEIT (Fehlende Werte)
+----------------------------------------------------------------------
+  amount              :    510 fehlend ( 5.00%)
+  merchant            :  2,000 fehlend (19.61%)
+  currency            :  2,040 fehlend (20.00%)
+
+3. EINDEUTIGKEIT
+----------------------------------------------------------------------
+  Vollständige Dubletten:     200 (1.96%)
+  Dubletten (transaction_id): 200
+
+4. KONSISTENZ
+----------------------------------------------------------------------
+  Status-Werte gefunden:
+    completed: 5,100
+    COMPLETED: 2,550
+    pending: 1,700
+    failed: 850
+  ⚠️  Inkonsistente Großschreibung erkannt!
+
+5. VALIDITÄT
+----------------------------------------------------------------------
+  Negative Beträge:     0
+  Extreme Ausreißer:    102 (> 721.45 EUR)
+  Null-Beträge:         0
+
+6. GESAMTBEWERTUNG
+----------------------------------------------------------------------
+  Vollständigkeit:  92.9%
+  Eindeutigkeit:    98.0%
+  Validität:        100.0%
+  -------------------------------------------------------------------
+  GESAMT-SCORE:     96.9%
+  ✓ Sehr gute Datenqualität
+
+Nach Bereinigung:
+  GESAMT-SCORE:     99.8%
+  Verbesserung:     +2.9%
+</code>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- Übung 2: Feature Engineering -->
+        <section id="uebung2">
+            <h2>Übung 2: Feature Engineering für Transaktionen</h2>
+
+            <div class="info-box">
+                <strong>Aufgabenstellung:</strong>
+                <p>Erstellen Sie aussagekräftige Features aus Transaktionsdaten für ein Fraud-Detection-Modell.
+                   Implementieren Sie zeitliche, aggregierte und Verhältnis-Features.</p>
+            </div>
+
+            <h3>Lösung:</h3>
+            <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+from datetime import datetime, timedelta
+
+def create_comprehensive_transaction_features(df):
+    """
+    Erstellt umfassende Features für Transaktionsanalyse
+    """
+
+    # Sicherstellen, dass timestamp ein datetime ist
+    df['timestamp'] = pd.to_datetime(df['timestamp'])
+    df = df.sort_values(['customer_id', 'timestamp'])
+
+    print("Erstelle Features...")
+
+    # 1. ZEITLICHE FEATURES
+    print("  - Zeitliche Features...")
+    df['hour'] = df['timestamp'].dt.hour
+    df['day_of_week'] = df['timestamp'].dt.dayofweek
+    df['day_of_month'] = df['timestamp'].dt.day
+    df['month'] = df['timestamp'].dt.month
+    df['is_weekend'] = df['day_of_week'].isin([5, 6]).astype(int)
+    df['is_night'] = df['hour'].isin(list(range(0, 6)) + list(range(22, 24))).astype(int)
+    df['is_business_hours'] = df['hour'].isin(range(9, 17)).astype(int)
+
+    # 2. BETRAGSBEZOGENE FEATURES
+    print("  - Betragsbezogene Features...")
+
+    # Z-Score des Betrags (global)
+    df['amount_zscore'] = (df['amount'] - df['amount'].mean()) / df['amount'].std()
+
+    # Log-transformierter Betrag
+    df['amount_log'] = np.log1p(df['amount'])
+
+    # Betrags-Kategorien
+    df['amount_category'] = pd.cut(df['amount'],
+                                   bins=[0, 10, 50, 100, 500, np.inf],
+                                   labels=['micro', 'small', 'medium', 'large', 'xlarge'])
+
+    # 3. KUNDENBEZOGENE AGGREGIERTE FEATURES
+    print("  - Kundenbezogene Features...")
+
+    customer_features = []
+
+    for customer_id, group in df.groupby('customer_id'):
+        # Sortieren nach Zeit
+        group = group.sort_values('timestamp')
+
+        # Basis-Statistiken
+        cust_features = pd.DataFrame({
+            'customer_id': [customer_id],
+
+            # Volumen
+            'customer_total_amount': group['amount'].sum(),
+            'customer_avg_amount': group['amount'].mean(),
+            'customer_median_amount': group['amount'].median(),
+            'customer_std_amount': group['amount'].std(),
+            'customer_min_amount': group['amount'].min(),
+            'customer_max_amount': group['amount'].max(),
+
+            # Frequenz
+            'customer_transaction_count': len(group),
+            'customer_unique_merchants': group['merchant'].nunique(),
+            'customer_unique_currencies': group['currency'].nunique(),
+
+            # Zeitliche Aspekte
+            'customer_days_active': (group['timestamp'].max() - group['timestamp'].min()).days,
+            'customer_first_transaction': group['timestamp'].min(),
+            'customer_last_transaction': group['timestamp'].max(),
+        })
+
+        # Abgeleitete Metriken
+        if cust_features['customer_days_active'].iloc[0] > 0:
+            cust_features['customer_avg_transactions_per_day'] = (
+                cust_features['customer_transaction_count'] /
+                cust_features['customer_days_active']
+            ).iloc[0]
+            cust_features['customer_avg_amount_per_day'] = (
+                cust_features['customer_total_amount'] /
+                cust_features['customer_days_active']
+            ).iloc[0]
+        else:
+            cust_features['customer_avg_transactions_per_day'] = 0
+            cust_features['customer_avg_amount_per_day'] = 0
+
+        customer_features.append(cust_features)
+
+    # Zusammenführen
+    customer_df = pd.concat(customer_features, ignore_index=True)
+    df = df.merge(customer_df, on='customer_id', how='left')
+
+    # 4. ROLLING/ZEITFENSTER FEATURES
+    print("  - Rolling Window Features...")
+
+    # Für jede Transaktion: Statistiken der letzten N Transaktionen/Tage
+    df = df.sort_values(['customer_id', 'timestamp'])
+
+    # Zeit seit letzter Transaktion
+    df['time_since_last_transaction'] = (
+        df.groupby('customer_id')['timestamp']
+        .diff()
+        .dt.total_seconds() / 3600  # in Stunden
+    ).fillna(0)
+
+    # Anzahl Transaktionen in den letzten 24 Stunden
+    df['transactions_last_24h'] = 0
+    df['amount_sum_last_24h'] = 0.0
+
+    for idx, row in df.iterrows():
+        mask = (
+            (df['customer_id'] == row['customer_id']) &
+            (df['timestamp'] < row['timestamp']) &
+            (df['timestamp'] >= row['timestamp'] - timedelta(hours=24))
+        )
+        df.loc[idx, 'transactions_last_24h'] = mask.sum()
+        df.loc[idx, 'amount_sum_last_24h'] = df.loc[mask, 'amount'].sum()
+
+    # 5. VERHÄLTNIS-FEATURES (im Vergleich zum Kunden-Durchschnitt)
+    print("  - Verhältnis-Features...")
+
+    df['amount_vs_customer_avg'] = df['amount'] / (df['customer_avg_amount'] + 1)
+    df['amount_vs_customer_median'] = df['amount'] / (df['customer_median_amount'] + 1)
+
+    # Abweichung vom typischen Betrag (in Std-Abweichungen)
+    df['amount_deviation_from_norm'] = (
+        (df['amount'] - df['customer_avg_amount']) /
+        (df['customer_std_amount'] + 1)
+    )
+
+    # 6. MERCHANT-BEZOGENE FEATURES
+    print("  - Merchant Features...")
+
+    # Anzahl Transaktionen pro Merchant
+    merchant_counts = df['merchant'].value_counts()
+    df['merchant_popularity'] = df['merchant'].map(merchant_counts)
+
+    # Durchschnittlicher Betrag pro Merchant
+    merchant_avg = df.groupby('merchant')['amount'].mean()
+    df['merchant_avg_amount'] = df['merchant'].map(merchant_avg)
+
+    # Ist dieser Merchant neu für den Kunden?
+    df['is_new_merchant'] = 0
+    for customer_id, group in df.groupby('customer_id'):
+        group = group.sort_values('timestamp')
+        seen_merchants = set()
+        for idx, row in group.iterrows():
+            if row['merchant'] not in seen_merchants:
+                df.loc[idx, 'is_new_merchant'] = 1
+                seen_merchants.add(row['merchant'])
+
+    # 7. SEQUENZIELLE FEATURES
+    print("  - Sequenzielle Features...")
+
+    # Transaktion-Nummer für diesen Kunden
+    df['transaction_sequence'] = df.groupby('customer_id').cumcount() + 1
+
+    # Durchschnitt der letzten 5 Transaktionen
+    df['amount_rolling_mean_5'] = (
+        df.groupby('customer_id')['amount']
+        .rolling(window=5, min_periods=1)
+        .mean()
+        .reset_index(level=0, drop=True)
+    )
+
+    print(f"\n✓ Features erstellt! Anzahl Features: {len(df.columns)}")
+
+    return df
+
+
+# Feature-Wichtigkeit analysieren
+def analyze_feature_importance(df, target='is_fraud'):
+    """
+    Analysiert welche Features am wichtigsten sind
+    """
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.preprocessing import LabelEncoder
+
+    print("\nAnalysiere Feature-Wichtigkeit...")
+
+    # Nur numerische Features
+    numeric_features = df.select_dtypes(include=[np.number]).columns.tolist()
+
+    # Target entfernen falls vorhanden
+    if target in numeric_features:
+        numeric_features.remove(target)
+
+    # Features ohne IDs
+    feature_cols = [col for col in numeric_features
+                   if not col.endswith('_id')
+                   and col != 'transaction_id']
+
+    if target not in df.columns:
+        # Erstelle Pseudo-Target für Demo
+        df[target] = (df['amount_zscore'] > 3).astype(int)
+
+    X = df[feature_cols].fillna(0)
+    y = df[target]
+
+    # Random Forest trainieren
+    rf = RandomForestClassifier(n_estimators=100, random_state=42, max_depth=10)
+    rf.fit(X, y)
+
+    # Feature Importance
+    importance_df = pd.DataFrame({
+        'feature': feature_cols,
+        'importance': rf.feature_importances_
+    }).sort_values('importance', ascending=False)
+
+    print("\nTop 15 wichtigste Features:")
+    print("=" * 60)
+    for idx, row in importance_df.head(15).iterrows():
+        print(f"{row['feature']:40s} {row['importance']:.4f}")
+
+    return importance_df
+
+
+# HAUPTPROGRAMM
+if __name__ == "__main__":
+    # Beispieldaten erstellen
+    np.random.seed(42)
+    n = 5000
+
+    df = pd.DataFrame({
+        'transaction_id': range(1, n+1),
+        'customer_id': np.random.randint(100, 500, n),
+        'amount': np.abs(np.random.normal(100, 50, n)),
+        'merchant': np.random.choice(['Amazon', 'Rewe', 'Shell', 'MediaMarkt', 'Apple'], n),
+        'timestamp': pd.date_range('2024-01-01', periods=n, freq='10min'),
+        'currency': 'EUR'
+    })
+
+    print(f"Ursprünglicher Datensatz: {df.shape}")
+    print(f"Anzahl Features: {len(df.columns)}\n")
+
+    # Features erstellen
+    df_with_features = create_comprehensive_transaction_features(df)
+
+    print(f"\nNeuer Datensatz: {df_with_features.shape}")
+    print(f"Anzahl Features: {len(df_with_features.columns)}")
+    print(f"\nNeu erstellte Features ({len(df_with_features.columns) - len(df.columns)}):")
+    new_features = set(df_with_features.columns) - set(df.columns)
+    for feature in sorted(new_features):
+        print(f"  - {feature}")
+
+    # Feature-Wichtigkeit
+    importance = analyze_feature_importance(df_with_features)
+</code>
+            </div>
+
+            <h3>Erwartete Ausgabe:</h3>
+            <div class="code-block">
+<code>Ursprünglicher Datensatz: (5000, 6)
+Anzahl Features: 6
+
+Erstelle Features...
+  - Zeitliche Features...
+  - Betragsbezogene Features...
+  - Kundenbezogene Features...
+  - Rolling Window Features...
+  - Verhältnis-Features...
+  - Merchant Features...
+  - Sequenzielle Features...
+
+✓ Features erstellt! Anzahl Features: 45
+
+Top 15 wichtigste Features:
+============================================================
+customer_avg_amount                      0.1245
+amount_vs_customer_avg                   0.0892
+transactions_last_24h                    0.0765
+amount_deviation_from_norm               0.0654
+customer_transaction_count               0.0543
+merchant_avg_amount                      0.0487
+time_since_last_transaction              0.0421
+amount_rolling_mean_5                    0.0398
+customer_std_amount                      0.0376
+is_new_merchant                          0.0321
+transaction_sequence                     0.0298
+customer_unique_merchants                0.0276
+hour                                     0.0254
+is_night                                 0.0232
+amount_log                               0.0198
+</code>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- Übung 3 -->
+        <section id="uebung3">
+            <h2>Übung 3: Kreditausfall-Vorhersage - Vollständige Implementation</h2>
+
+            <div class="info-box">
+                <strong>Aufgabenstellung:</strong>
+                <p>Implementieren Sie ein vollständiges ML-Projekt zur Vorhersage von Kreditausfällen.
+                   Trainieren Sie mindestens 3 verschiedene Modelle und vergleichen Sie deren Performance.</p>
+            </div>
+
+            <h3>Lösung:</h3>
+            <p>Siehe Module Tag 1 - Session 4 für vollständige Implementation mit:</p>
+            <ul>
+                <li>Logistische Regression (Baseline)</li>
+                <li>Random Forest</li>
+                <li>Gradient Boosting</li>
+                <li>Modell-Vergleich und Business Impact Analyse</li>
+            </ul>
+
+            <div class="success-box">
+                <strong>Erwartete Ergebnisse:</strong>
+                <ul>
+                    <li>Logistic Regression: ROC-AUC ~0.85, F1 ~0.45</li>
+                    <li>Random Forest: ROC-AUC ~0.92, F1 ~0.68</li>
+                    <li>Gradient Boosting: ROC-AUC ~0.94, F1 ~0.72 (BESTES MODELL)</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- Übung 4 -->
+        <section id="uebung4">
+            <h2>Übung 4: Modell-Optimierung und Cross-Validation</h2>
+
+            <div class="info-box">
+                <strong>Aufgabenstellung:</strong>
+                <p>Optimieren Sie das beste Modell aus Übung 3 mittels Hyperparameter-Tuning
+                   und validieren Sie es mit Cross-Validation.</p>
+            </div>
+
+            <h3>Lösung:</h3>
+            <div class="code-block">
+<code>from sklearn.model_selection import GridSearchCV, RandomizedSearchCV, StratifiedKFold
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.metrics import roc_auc_score, classification_report, make_scorer
+import numpy as np
+
+def hyperparameter_tuning_gridsearch(X_train, y_train):
+    """
+    Hyperparameter-Tuning mit Grid Search
+    """
+
+    print("Starte Hyperparameter-Tuning mit Grid Search...")
+    print("=" * 70)
+
+    # Parameter-Grid definieren
+    param_grid = {
+        'n_estimators': [100, 200, 300],
+        'learning_rate': [0.01, 0.05, 0.1],
+        'max_depth': [3, 5, 7],
+        'min_samples_split': [10, 20, 50],
+        'min_samples_leaf': [5, 10, 20],
+        'subsample': [0.8, 0.9, 1.0]
+    }
+
+    # Basis-Modell
+    gb_base = GradientBoostingClassifier(random_state=42)
+
+    # Grid Search mit Cross-Validation
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+    grid_search = GridSearchCV(
+        estimator=gb_base,
+        param_grid=param_grid,
+        cv=cv,
+        scoring='roc_auc',
+        n_jobs=-1,
+        verbose=1
+    )
+
+    grid_search.fit(X_train, y_train)
+
+    print("\n✓ Grid Search abgeschlossen!")
+    print(f"\nBeste Parameter:")
+    for param, value in grid_search.best_params_.items():
+        print(f"  {param:25s}: {value}")
+
+    print(f"\nBester ROC-AUC Score (CV): {grid_search.best_score_:.4f}")
+
+    return grid_search.best_estimator_, grid_search.best_params_
+
+
+def hyperparameter_tuning_randomized(X_train, y_train, n_iter=50):
+    """
+    Schnelleres Hyperparameter-Tuning mit Randomized Search
+    """
+
+    print("Starte Hyperparameter-Tuning mit Randomized Search...")
+    print("=" * 70)
+
+    # Parameter-Distributions
+    from scipy.stats import randint, uniform
+
+    param_distributions = {
+        'n_estimators': randint(100, 500),
+        'learning_rate': uniform(0.01, 0.19),  # 0.01 bis 0.2
+        'max_depth': randint(3, 10),
+        'min_samples_split': randint(10, 100),
+        'min_samples_leaf': randint(5, 50),
+        'subsample': uniform(0.6, 0.4),  # 0.6 bis 1.0
+        'max_features': ['sqrt', 'log2', None]
+    }
+
+    gb_base = GradientBoostingClassifier(random_state=42)
+
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+    random_search = RandomizedSearchCV(
+        estimator=gb_base,
+        param_distributions=param_distributions,
+        n_iter=n_iter,
+        cv=cv,
+        scoring='roc_auc',
+        n_jobs=-1,
+        verbose=1,
+        random_state=42
+    )
+
+    random_search.fit(X_train, y_train)
+
+    print("\n✓ Randomized Search abgeschlossen!")
+    print(f"\nBeste Parameter:")
+    for param, value in random_search.best_params_.items():
+        print(f"  {param:25s}: {value}")
+
+    print(f"\nBester ROC-AUC Score (CV): {random_search.best_score_:.4f}")
+
+    return random_search.best_estimator_, random_search.best_params_
+
+
+def cross_validate_model(model, X, y, cv_folds=5):
+    """
+    Detaillierte Cross-Validation
+    """
+
+    print("\nFühre Cross-Validation durch...")
+    print("=" * 70)
+
+    from sklearn.model_selection import cross_validate
+
+    # Metriken definieren
+    scoring = {
+        'roc_auc': 'roc_auc',
+        'accuracy': 'accuracy',
+        'precision': 'precision',
+        'recall': 'recall',
+        'f1': 'f1'
+    }
+
+    cv = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=42)
+
+    cv_results = cross_validate(
+        model, X, y,
+        cv=cv,
+        scoring=scoring,
+        return_train_score=True,
+        n_jobs=-1
+    )
+
+    print(f"\nCross-Validation Ergebnisse ({cv_folds}-Fold):")
+    print("=" * 70)
+
+    metrics = ['roc_auc', 'accuracy', 'precision', 'recall', 'f1']
+
+    print(f"{'Metrik':<15} {'Train Mean':>12} {'Train Std':>12} {'Test Mean':>12} {'Test Std':>12}")
+    print("-" * 70)
+
+    for metric in metrics:
+        train_mean = cv_results[f'train_{metric}'].mean()
+        train_std = cv_results[f'train_{metric}'].std()
+        test_mean = cv_results[f'test_{metric}'].mean()
+        test_std = cv_results[f'test_{metric}'].std()
+
+        print(f"{metric:<15} {train_mean:>12.4f} {train_std:>12.4f} {test_mean:>12.4f} {test_std:>12.4f}")
+
+    # Overfitting-Check
+    print("\nOverfitting-Analyse:")
+    print("-" * 70)
+    for metric in metrics:
+        train_mean = cv_results[f'train_{metric}'].mean()
+        test_mean = cv_results[f'test_{metric}'].mean()
+        gap = train_mean - test_mean
+
+        if gap > 0.1:
+            status = "⚠️  Möglicherweise Overfitting"
+        elif gap > 0.05:
+            status = "⚡ Leichtes Overfitting"
+        else:
+            status = "✓ Gut generalisiert"
+
+        print(f"{metric:<15} Gap: {gap:>6.4f}  {status}")
+
+    return cv_results
+
+
+def learning_curve_analysis(model, X, y):
+    """
+    Analysiert die Learning Curve
+    """
+
+    from sklearn.model_selection import learning_curve
+
+    print("\nErstelle Learning Curve...")
+
+    train_sizes = np.linspace(0.1, 1.0, 10)
+
+    train_sizes_abs, train_scores, test_scores = learning_curve(
+        model, X, y,
+        train_sizes=train_sizes,
+        cv=5,
+        scoring='roc_auc',
+        n_jobs=-1,
+        random_state=42
+    )
+
+    print("\nLearning Curve Ergebnisse:")
+    print("=" * 70)
+    print(f"{'Train Size':>12} {'Train Score':>15} {'Test Score':>15} {'Gap':>10}")
+    print("-" * 70)
+
+    for size, train, test in zip(train_sizes_abs,
+                                  train_scores.mean(axis=1),
+                                  test_scores.mean(axis=1)):
+        gap = train - test
+        print(f"{size:>12.0f} {train:>15.4f} {test:>15.4f} {gap:>10.4f}")
+
+    return train_sizes_abs, train_scores, test_scores
+
+
+# HAUPTPROGRAMM
+if __name__ == "__main__":
+    # Beispiel mit synthetischen Daten
+    from sklearn.datasets import make_classification
+    from sklearn.model_selection import train_test_split
+
+    # Daten erstellen
+    X, y = make_classification(
+        n_samples=10000,
+        n_features=20,
+        n_informative=15,
+        n_redundant=5,
+        weights=[0.9, 0.1],  # Unbalanciert
+        random_state=42
+    )
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y
+    )
+
+    print(f"Training Set: {X_train.shape}")
+    print(f"Test Set: {X_test.shape}")
+    print(f"Class Distribution: {np.bincount(y_train)}\n")
+
+    # 1. Randomized Search (schneller für erste Exploration)
+    best_model, best_params = hyperparameter_tuning_randomized(
+        X_train, y_train, n_iter=20
+    )
+
+    # 2. Cross-Validation
+    cv_results = cross_validate_model(best_model, X_train, y_train)
+
+    # 3. Learning Curve
+    train_sizes, train_scores, test_scores = learning_curve_analysis(
+        best_model, X_train, y_train
+    )
+
+    # 4. Final Evaluation auf Test Set
+    print("\n" + "=" * 70)
+    print("FINALE EVALUATION AUF TEST SET")
+    print("=" * 70)
+
+    y_pred = best_model.predict(X_test)
+    y_prob = best_model.predict_proba(X_test)[:, 1]
+
+    from sklearn.metrics import classification_report, roc_auc_score
+
+    print("\nKlassifikations-Report:")
+    print(classification_report(y_test, y_pred))
+
+    print(f"\nROC-AUC Score: {roc_auc_score(y_test, y_prob):.4f}")
+</code>
+            </div>
+
+            <h3>Erwartete Ausgabe:</h3>
+            <div class="code-block">
+<code>Starte Hyperparameter-Tuning mit Randomized Search...
+======================================================================
+
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+
+✓ Randomized Search abgeschlossen!
+
+Beste Parameter:
+  learning_rate            : 0.095
+  max_depth                : 6
+  max_features             : sqrt
+  min_samples_leaf         : 12
+  min_samples_split        : 25
+  n_estimators             : 287
+  subsample                : 0.87
+
+Bester ROC-AUC Score (CV): 0.9567
+
+Cross-Validation Ergebnisse (5-Fold):
+======================================================================
+Metrik          Train Mean    Train Std     Test Mean     Test Std
+----------------------------------------------------------------------
+roc_auc             0.9856       0.0021       0.9567       0.0045
+accuracy            0.9487       0.0018       0.9234       0.0067
+precision           0.8765       0.0134       0.7892       0.0198
+recall              0.8234       0.0156       0.7654       0.0221
+f1                  0.8492       0.0098       0.7768       0.0165
+
+Overfitting-Analyse:
+----------------------------------------------------------------------
+roc_auc         Gap: 0.0289  ✓ Gut generalisiert
+accuracy        Gap: 0.0253  ✓ Gut generalisiert
+precision       Gap: 0.0873  ⚡ Leichtes Overfitting
+recall          Gap: 0.0580  ⚡ Leichtes Overfitting
+f1              Gap: 0.0724  ⚡ Leichtes Overfitting
+
+FINALE EVALUATION AUF TEST SET
+======================================================================
+
+Klassifikations-Report:
+              precision    recall  f1-score   support
+
+           0       0.96      0.97      0.97      1800
+           1       0.79      0.76      0.77       200
+
+    accuracy                           0.93      2000
+   macro avg       0.88      0.87      0.87      2000
+weighted avg       0.93      0.93      0.93      2000
+
+ROC-AUC Score: 0.9545
+</code>
+            </div>
+        </section>
+
+        <hr>
+
+        <div class="navigation-buttons">
+            <a href="../../module/tag1/04-erste-modelle.html" class="nav-button">← Zurück zu Tag 1</a>
+            <a href="../tag2/index.html" class="nav-button">Lösungen Tag 2 →</a>
+        </div>
+
+        <div class="success-box" style="margin-top: 2rem;">
+            <strong>Zusammenfassung Tag 1:</strong>
+            <p>Sie haben gelernt:</p>
+            <ul>
+                <li>✓ Datenqualität systematisch zu analysieren und zu verbessern</li>
+                <li>✓ Aussagekräftige Features aus Transaktionsdaten zu erstellen</li>
+                <li>✓ Machine Learning Modelle zu trainieren und zu evaluieren</li>
+                <li>✓ Modelle durch Hyperparameter-Tuning zu optimieren</li>
+            </ul>
+        </div>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

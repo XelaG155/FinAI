@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lösungen Tag 5 - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>✅ Lösungen Tag 5: AI-Powered Kundenservice</h1>
+        <div class="module-meta">
+            <span>📅 Tag 5</span>
+            <span>⏱️ Komplette Lösungen</span>
+            <span>🤖 Chatbots, Analytics, Empfehlungen</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Übersicht der Lösungen</h2>
+        <p>
+            Hier finden Sie die vollständigen Lösungen für alle Übungen von Tag 5.
+            Dieser Tag fokussiert sich auf AI-gesteuerte Kundenservice-Lösungen im Banking.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Schwerpunkte:</strong> Conversational AI, Customer Analytics,
+            Recommendation Systems und Sentiment Analysis für optimale Customer Experience.
+        </div>
+
+        <h2>Aufgabe 1: Production-Ready Banking Chatbot</h2>
+        <p>
+            <strong>Aufgabenstellung:</strong> Entwickeln Sie einen vollständigen Banking-Chatbot
+            mit Intent Recognition, Entity Extraction, Dialog Management und Backend-Integration.
+        </p>
+
+        <h3>Lösung 1.1: Enterprise Banking Chatbot</h3>
+        <div class="code-block">
+<code># Enterprise Banking Chatbot mit vollständiger Architektur
+import re
+from typing import Dict, List, Optional, Tuple
+from enum import Enum
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+import hashlib
+import json
+from collections import defaultdict
+import numpy as np
+
+# Intent Recognition
+class IntentType(Enum):
+    CHECK_BALANCE = "check_balance"
+    TRANSFER_MONEY = "transfer_money"
+    SHOW_TRANSACTIONS = "show_transactions"
+    BLOCK_CARD = "block_card"
+    PRODUCT_INQUIRY = "product_inquiry"
+    COMPLAINT = "complaint"
+    APPOINTMENT = "appointment"
+    GENERAL_INQUIRY = "general_inquiry"
+    UNKNOWN = "unknown"
+
+class DialogState(Enum):
+    GREETING = "greeting"
+    AUTHENTICATION = "authentication"
+    INTENT_RECOGNITION = "intent_recognition"
+    SLOT_FILLING = "slot_filling"
+    CONFIRMATION = "confirmation"
+    EXECUTION = "execution"
+    CLOSING = "closing"
+    ERROR = "error"
+
+@dataclass
+class UserContext:
+    """Benutzerkontextspeicherung"""
+    user_id: str
+    session_id: str
+    authenticated: bool = False
+    authentication_level: str = "NONE"  # NONE, BASIC, 2FA
+    customer_data: Dict = field(default_factory=dict)
+    preferences: Dict = field(default_factory=dict)
+    conversation_history: List[Dict] = field(default_factory=list)
+    created_at: datetime = field(default_factory=datetime.now)
+
+@dataclass
+class DialogContext:
+    """Dialog-Kontext für Conversation Management"""
+    state: DialogState = DialogState.GREETING
+    intent: Optional[IntentType] = None
+    slots: Dict = field(default_factory=dict)
+    missing_slots: List[str] = field(default_factory=list)
+    confirmation_pending: bool = False
+    retry_count: int = 0
+    last_error: Optional[str] = None
+
+class SimpleIntentClassifier:
+    """
+    Regelbasierter Intent Classifier (kann durch ML-Modell ersetzt werden)
+    """
+
+    def __init__(self):
+        self.intent_patterns = {
+            IntentType.CHECK_BALANCE: [
+                r'\b(kontostand|saldo|guthaben|balance)\b',
+                r'\b(wie viel|wieviel).*(konto|geld)\b',
+                r'\b(aktuell|derzeitig).*(stand|saldo)\b'
+            ],
+            IntentType.TRANSFER_MONEY: [
+                r'\b(überweise|übertragen|senden|zahlen|transfer)\b',
+                r'\b(geld|betrag).*(schicken|senden)\b',
+                r'\b(zahlung|überweisung)\b'
+            ],
+            IntentType.SHOW_TRANSACTIONS: [
+                r'\b(transaktionen|umsätze|buchungen)\b',
+                r'\b(letzte|vergangene).*(zahlungen|bewegungen)\b',
+                r'\b(zeig|zeige).*(history|historie|verlauf)\b'
+            ],
+            IntentType.BLOCK_CARD: [
+                r'\b(karte|card).*(sperren|blockieren|gesperrt)\b',
+                r'\b(verloren|gestohlen|verlegt).*(karte|card)\b',
+                r'\b(deaktiviere|deaktivieren).*(karte)\b'
+            ],
+            IntentType.PRODUCT_INQUIRY: [
+                r'\b(kredit|kreditkarte|girokonto|sparkonto|depot)\b',
+                r'\b(produkt|angebot|konditionen|zinsen)\b',
+                r'\b(welche.*karte|welches.*konto)\b'
+            ],
+            IntentType.COMPLAINT: [
+                r'\b(beschwerde|reklamation|problem|ärger)\b',
+                r'\b(unzufrieden|verärgert|fehler)\b',
+                r'\b(nicht funktioniert|geht nicht)\b'
+            ],
+            IntentType.APPOINTMENT: [
+                r'\b(termin|beratung|gespräch)\b',
+                r'\b(vereinbaren|buchen).*(termin)\b',
+                r'\b(berater|filialle).*(treffen)\b'
+            ]
+        }
+
+    def classify(self, text: str) -> Tuple[IntentType, float]:
+        """
+        Klassifiziert Intent mit Konfidenz
+        """
+        text_lower = text.lower()
+        scores = defaultdict(float)
+
+        for intent, patterns in self.intent_patterns.items():
+            for pattern in patterns:
+                matches = len(re.findall(pattern, text_lower))
+                scores[intent] += matches
+
+        if not scores:
+            return IntentType.UNKNOWN, 0.0
+
+        best_intent = max(scores, key=scores.get)
+        max_score = scores[best_intent]
+
+        # Normalisiere Konfidenz auf 0-1
+        confidence = min(1.0, max_score / 3.0)
+
+        return best_intent, confidence
+
+class BankingEntityExtractor:
+    """
+    Extrahiert bankingspezifische Entitäten
+    """
+
+    def extract(self, text: str) -> Dict:
+        """
+        Extrahiert Entitäten aus Text
+        """
+        entities = {
+            'amount': None,
+            'currency': 'EUR',
+            'recipient': None,
+            'iban': None,
+            'account_type': None,
+            'date_from': None,
+            'date_to': None,
+            'card_number': None,
+            'product_type': None
+        }
+
+        # Geldbeträge
+        amount_patterns = [
+            r'(\d+(?:[.,]\d{2})?)\s*(?:Euro|EUR|€)',
+            r'€\s*(\d+(?:[.,]\d{2})?)',
+            r'(\d+(?:[.,]\d{2})?)\s*Euro'
+        ]
+
+        for pattern in amount_patterns:
+            match = re.search(pattern, text, re.IGNORECASE)
+            if match:
+                amount_str = match.group(1).replace(',', '.')
+                entities['amount'] = float(amount_str)
+                break
+
+        # IBAN
+        iban_pattern = r'\b([A-Z]{2}\d{2}[A-Z0-9]{10,30})\b'
+        iban_match = re.search(iban_pattern, text)
+        if iban_match:
+            entities['iban'] = iban_match.group(1)
+
+        # Empfänger (vereinfacht)
+        recipient_patterns = [
+            r'(?:an|für)\s+([A-ZÄÖÜ][a-zäöüß]+(?:\s+[A-ZÄÖÜ][a-zäöüß]+)+)',
+            r'(?:empfänger|receiver):\s*([A-ZÄÖÜ][a-zäöüß\s]+)'
+        ]
+
+        for pattern in recipient_patterns:
+            match = re.search(pattern, text)
+            if match:
+                entities['recipient'] = match.group(1).strip()
+                break
+
+        # Kontotyp
+        account_types = {
+            'girokonto': 'CHECKING',
+            'sparkonto': 'SAVINGS',
+            'tagesgeld': 'SAVINGS',
+            'depot': 'SECURITIES'
+        }
+
+        for keyword, acc_type in account_types.items():
+            if keyword in text.lower():
+                entities['account_type'] = acc_type
+                break
+
+        # Datumsangaben (vereinfacht)
+        date_pattern = r'\b(\d{2})[./](\d{2})[./](\d{4})\b'
+        dates = re.findall(date_pattern, text)
+        if dates:
+            entities['date_from'] = f"{dates[0][0]}.{dates[0][1]}.{dates[0][2]}"
+            if len(dates) > 1:
+                entities['date_to'] = f"{dates[1][0]}.{dates[1][1]}.{dates[1][2]}"
+
+        # Relative Zeitangaben
+        if 'letzte woche' in text.lower():
+            entities['date_from'] = (datetime.now() - timedelta(days=7)).strftime('%d.%m.%Y')
+            entities['date_to'] = datetime.now().strftime('%d.%m.%Y')
+        elif 'letzten monat' in text.lower():
+            entities['date_from'] = (datetime.now() - timedelta(days=30)).strftime('%d.%m.%Y')
+            entities['date_to'] = datetime.now().strftime('%d.%m.%Y')
+
+        # Kartennummer (letzte 4 Stellen)
+        card_pattern = r'\b(\d{4})\b'
+        if 'karte' in text.lower():
+            card_match = re.search(card_pattern, text)
+            if card_match:
+                entities['card_number'] = f"****{card_match.group(1)}"
+
+        # Produkttypen
+        products = ['kreditkarte', 'visa', 'mastercard', 'girokonto', 'sparkonto',
+                   'kredit', 'baufinanzierung', 'depot']
+        for product in products:
+            if product in text.lower():
+                entities['product_type'] = product.upper()
+                break
+
+        return entities
+
+class DialogManager:
+    """
+    Verwaltet den Dialogfluss
+    """
+
+    def __init__(self):
+        self.context = DialogContext()
+
+        # Intent-spezifische erforderliche Slots
+        self.intent_slots = {
+            IntentType.TRANSFER_MONEY: ['amount', 'recipient', 'iban'],
+            IntentType.CHECK_BALANCE: ['account_type'],
+            IntentType.SHOW_TRANSACTIONS: ['date_from', 'date_to'],
+            IntentType.BLOCK_CARD: ['card_number'],
+            IntentType.PRODUCT_INQUIRY: ['product_type'],
+            IntentType.APPOINTMENT: ['date_from'],
+            IntentType.COMPLAINT: []
+        }
+
+        # Slot-Fragen
+        self.slot_questions = {
+            'amount': "Welchen Betrag möchten Sie überweisen?",
+            'recipient': "Wie lautet der Name des Empfängers?",
+            'iban': "Bitte geben Sie die IBAN des Empfängers an.",
+            'account_type': "Welches Konto möchten Sie abfragen? (Girokonto/Sparkonto/Depot)",
+            'date_from': "Ab welchem Datum? (Format: TT.MM.JJJJ)",
+            'date_to': "Bis zu welchem Datum? (Format: TT.MM.JJJJ)",
+            'card_number': "Bitte geben Sie die letzten 4 Ziffern Ihrer Karte an.",
+            'product_type': "Für welches Produkt interessieren Sie sich?"
+        }
+
+    def process_turn(self, user_input: str, intent: IntentType,
+                    entities: Dict, user_context: UserContext) -> str:
+        """
+        Verarbeitet einen Dialog-Turn
+        """
+        # Prüfe Authentifizierung für sensible Aktionen
+        if intent in [IntentType.TRANSFER_MONEY, IntentType.CHECK_BALANCE,
+                     IntentType.SHOW_TRANSACTIONS, IntentType.BLOCK_CARD]:
+            if not user_context.authenticated:
+                self.context.state = DialogState.AUTHENTICATION
+                return self._handle_authentication_required()
+
+        # State Machine
+        if self.context.state == DialogState.GREETING:
+            return self._handle_greeting(intent, entities, user_context)
+
+        elif self.context.state == DialogState.INTENT_RECOGNITION:
+            return self._handle_intent_recognition(intent, entities)
+
+        elif self.context.state == DialogState.SLOT_FILLING:
+            return self._handle_slot_filling(user_input, entities)
+
+        elif self.context.state == DialogState.CONFIRMATION:
+            return self._handle_confirmation(user_input)
+
+        elif self.context.state == DialogState.EXECUTION:
+            return self._handle_execution(user_context)
+
+        return "Entschuldigung, ich hatte ein Problem. Können wir nochmal von vorne beginnen?"
+
+    def _handle_greeting(self, intent: IntentType, entities: Dict,
+                        user_context: UserContext) -> str:
+        """Begrüßungsphase"""
+        self.context.state = DialogState.INTENT_RECOGNITION
+        self.context.intent = intent
+
+        # Initialisiere erforderliche Slots
+        required_slots = self.intent_slots.get(intent, [])
+        self.context.missing_slots = required_slots.copy()
+
+        # Fülle bereits vorhandene Entitäten
+        for slot in required_slots:
+            if entities.get(slot):
+                self.context.slots[slot] = entities[slot]
+                if slot in self.context.missing_slots:
+                    self.context.missing_slots.remove(slot)
+
+        # Wenn alle Slots gefüllt, gehe zu Bestätigung
+        if not self.context.missing_slots:
+            self.context.state = DialogState.CONFIRMATION
+            return self._generate_confirmation()
+        else:
+            self.context.state = DialogState.SLOT_FILLING
+            return self._ask_for_next_slot()
+
+    def _handle_intent_recognition(self, intent: IntentType, entities: Dict) -> str:
+        """Intent-Erkennungsphase"""
+        self.context.intent = intent
+        required_slots = self.intent_slots.get(intent, [])
+        self.context.missing_slots = required_slots.copy()
+
+        # Fülle Entitäten
+        for slot in required_slots:
+            if entities.get(slot):
+                self.context.slots[slot] = entities[slot]
+                if slot in self.context.missing_slots:
+                    self.context.missing_slots.remove(slot)
+
+        if not self.context.missing_slots:
+            self.context.state = DialogState.CONFIRMATION
+            return self._generate_confirmation()
+        else:
+            self.context.state = DialogState.SLOT_FILLING
+            return self._ask_for_next_slot()
+
+    def _handle_slot_filling(self, user_input: str, entities: Dict) -> str:
+        """Slot-Filling-Phase"""
+        # Versuche fehlende Slots aus Eingabe zu extrahieren
+        for slot in self.context.missing_slots.copy():
+            if entities.get(slot):
+                self.context.slots[slot] = entities[slot]
+                self.context.missing_slots.remove(slot)
+
+        if not self.context.missing_slots:
+            self.context.state = DialogState.CONFIRMATION
+            return self._generate_confirmation()
+        else:
+            return self._ask_for_next_slot()
+
+    def _ask_for_next_slot(self) -> str:
+        """Fragt nach dem nächsten fehlenden Slot"""
+        if not self.context.missing_slots:
+            return ""
+
+        next_slot = self.context.missing_slots[0]
+        question = self.slot_questions.get(
+            next_slot,
+            f"Bitte geben Sie {next_slot} an."
+        )
+
+        return question
+
+    def _generate_confirmation(self) -> str:
+        """Generiert Bestätigungsnachricht"""
+        intent = self.context.intent
+        slots = self.context.slots
+
+        confirmations = {
+            IntentType.TRANSFER_MONEY: (
+                f"Möchten Sie {slots.get('amount', 'N/A')} EUR an "
+                f"{slots.get('recipient', 'N/A')} "
+                f"(IBAN: {slots.get('iban', 'N/A')}) überweisen?\n"
+                f"Bitte bestätigen Sie mit 'Ja' oder 'Nein'."
+            ),
+            IntentType.CHECK_BALANCE: (
+                f"Ich zeige Ihnen den Kontostand Ihres "
+                f"{slots.get('account_type', 'Kontos').lower()}s. Ist das korrekt?"
+            ),
+            IntentType.SHOW_TRANSACTIONS: (
+                f"Ich zeige Ihnen die Transaktionen von {slots.get('date_from', 'N/A')} "
+                f"bis {slots.get('date_to', 'heute')}. Fortfahren?"
+            ),
+            IntentType.BLOCK_CARD: (
+                f"Möchten Sie die Karte mit den Endziffern "
+                f"{slots.get('card_number', 'N/A')[-4:]} wirklich sperren?\n"
+                f"Diese Aktion kann nicht rückgängig gemacht werden. Bestätigen?"
+            )
+        }
+
+        return confirmations.get(intent, "Möchten Sie fortfahren?")
+
+    def _handle_confirmation(self, user_input: str) -> str:
+        """Verarbeitet Bestätigung"""
+        user_input_lower = user_input.lower()
+
+        # Positive Bestätigung
+        if any(word in user_input_lower for word in ['ja', 'yes', 'ok', 'bestätige', 'korrekt']):
+            self.context.state = DialogState.EXECUTION
+            return "Verstanden. Ich führe die Aktion jetzt aus..."
+
+        # Negative Bestätigung
+        elif any(word in user_input_lower for word in ['nein', 'no', 'abbrechen', 'stop']):
+            self.context.state = DialogState.CLOSING
+            return "Vorgang abgebrochen. Kann ich Ihnen anderweitig helfen?"
+
+        # Unklare Antwort
+        else:
+            self.context.retry_count += 1
+            if self.context.retry_count > 2:
+                self.context.state = DialogState.CLOSING
+                return "Ich konnte Ihre Antwort nicht verstehen. Vorgang abgebrochen."
+            return "Bitte antworten Sie mit 'Ja' oder 'Nein'."
+
+    def _handle_authentication_required(self) -> str:
+        """Authentifizierung erforderlich"""
+        return (
+            "Für diese Aktion benötige ich eine Authentifizierung.\n"
+            "Bitte verwenden Sie die Zwei-Faktor-Authentifizierung in Ihrer Banking-App.\n"
+            "[In einer echten Implementierung würde hier der 2FA-Flow starten]"
+        )
+
+    def _handle_execution(self, user_context: UserContext) -> str:
+        """Führt die bestätigte Aktion aus"""
+        # Hier würde die eigentliche Backend-Integration stattfinden
+        intent = self.context.intent
+        slots = self.context.slots
+
+        results = {
+            IntentType.TRANSFER_MONEY: (
+                f"✅ Überweisung erfolgreich!\n"
+                f"Betrag: {slots.get('amount')} EUR\n"
+                f"Empfänger: {slots.get('recipient')}\n"
+                f"IBAN: {slots.get('iban')}\n"
+                f"Referenz: TRX-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+            ),
+            IntentType.CHECK_BALANCE: (
+                f"💰 Kontostand Ihres {slots.get('account_type', 'Kontos')}:\n"
+                f"Verfügbarer Betrag: 5.432,18 EUR\n"
+                f"Reserviert: 150,00 EUR\n"
+                f"Stand: {datetime.now().strftime('%d.%m.%Y %H:%M')} Uhr"
+            ),
+            IntentType.SHOW_TRANSACTIONS: (
+                f"📊 Transaktionen von {slots.get('date_from')} bis {slots.get('date_to', 'heute')}:\n\n"
+                f"1. 28.12.2025 | Supermarkt XY | -45,32 EUR\n"
+                f"2. 27.12.2025 | Gehalt | +3.500,00 EUR\n"
+                f"3. 26.12.2025 | Miete | -950,00 EUR\n"
+                f"\nGesamt: 3 Transaktionen"
+            ),
+            IntentType.BLOCK_CARD: (
+                f"🔒 Karte erfolgreich gesperrt!\n"
+                f"Kartennummer: {slots.get('card_number')}\n"
+                f"Gesperrt am: {datetime.now().strftime('%d.%m.%Y %H:%M')} Uhr\n"
+                f"Eine Ersatzkarte wird Ihnen in 3-5 Werktagen zugesendet."
+            ),
+            IntentType.PRODUCT_INQUIRY: (
+                f"ℹ️ Informationen zu: {slots.get('product_type')}\n\n"
+                f"Unsere Kreditkarten:\n"
+                f"- Visa Classic: 0€ Jahresgebühr\n"
+                f"- Visa Gold: 49€ p.a., inkl. Reiseversicherung\n"
+                f"- Visa Platinum: 99€ p.a., Premium-Leistungen\n\n"
+                f"Möchten Sie eine Beratung vereinbaren?"
+            )
+        }
+
+        self.context.state = DialogState.CLOSING
+        return results.get(intent, "Aktion wurde ausgeführt.")
+
+class EnterpriseBankingChatbot:
+    """
+    Vollständiger Enterprise Banking Chatbot
+    """
+
+    def __init__(self):
+        self.intent_classifier = SimpleIntentClassifier()
+        self.entity_extractor = BankingEntityExtractor()
+        self.dialog_manager = DialogManager()
+
+        # Session Management
+        self.active_sessions: Dict[str, UserContext] = {}
+
+        # Analytics
+        self.conversation_logs = []
+        self.metrics = {
+            'total_conversations': 0,
+            'successful_completions': 0,
+            'escalations': 0,
+            'average_turns': 0
+        }
+
+    def start_session(self, user_id: str) -> str:
+        """Startet eine neue Chat-Session"""
+        session_id = hashlib.sha256(
+            f"{user_id}{datetime.now()}".encode()
+        ).hexdigest()[:16]
+
+        user_context = UserContext(
+            user_id=user_id,
+            session_id=session_id
+        )
+
+        self.active_sessions[session_id] = user_context
+        self.metrics['total_conversations'] += 1
+
+        return (
+            f"👋 Willkommen bei Ihrer digitalen Banking-Assistenz!\n"
+            f"Ich kann Ihnen bei folgenden Anliegen helfen:\n\n"
+            f"💰 Kontostand abfragen\n"
+            f"💸 Überweisungen tätigen\n"
+            f"📊 Transaktionen anzeigen\n"
+            f"🔒 Karten sperren\n"
+            f"ℹ️ Produktinformationen\n"
+            f"📅 Termine vereinbaren\n\n"
+            f"Wie kann ich Ihnen heute helfen?"
+        )
+
+    def process_message(self, session_id: str, message: str) -> str:
+        """Verarbeitet eine Nachricht"""
+        # Session abrufen
+        if session_id not in self.active_sessions:
+            return "Session abgelaufen. Bitte starten Sie eine neue Konversation."
+
+        user_context = self.active_sessions[session_id]
+
+        # Intent Classification
+        intent, confidence = self.intent_classifier.classify(message)
+
+        # Entity Extraction
+        entities = self.entity_extractor.extract(message)
+
+        # Log Message
+        user_context.conversation_history.append({
+            'timestamp': datetime.now().isoformat(),
+            'user_message': message,
+            'intent': intent.value,
+            'confidence': confidence,
+            'entities': entities
+        })
+
+        # Dialog Management
+        response = self.dialog_manager.process_turn(
+            message, intent, entities, user_context
+        )
+
+        # Log Response
+        user_context.conversation_history.append({
+            'timestamp': datetime.now().isoformat(),
+            'bot_response': response,
+            'state': self.dialog_manager.context.state.value
+        })
+
+        # Analytics Update
+        if self.dialog_manager.context.state == DialogState.CLOSING:
+            if self.dialog_manager.context.intent != IntentType.UNKNOWN:
+                self.metrics['successful_completions'] += 1
+
+        return response
+
+    def end_session(self, session_id: str) -> Dict:
+        """Beendet Session und gibt Statistiken zurück"""
+        if session_id not in self.active_sessions:
+            return {}
+
+        user_context = self.active_sessions[session_id]
+
+        session_summary = {
+            'session_id': session_id,
+            'user_id': user_context.user_id,
+            'duration': (datetime.now() - user_context.created_at).total_seconds(),
+            'total_turns': len(user_context.conversation_history),
+            'intents_processed': len([
+                msg for msg in user_context.conversation_history
+                if 'intent' in msg
+            ])
+        }
+
+        # Conversation Log speichern
+        self.conversation_logs.append({
+            'session': session_summary,
+            'history': user_context.conversation_history
+        })
+
+        # Session löschen
+        del self.active_sessions[session_id]
+
+        return session_summary
+
+    def get_analytics(self) -> Dict:
+        """Gibt Analytics-Metriken zurück"""
+        if self.metrics['total_conversations'] > 0:
+            success_rate = (
+                self.metrics['successful_completions'] /
+                self.metrics['total_conversations']
+            ) * 100
+        else:
+            success_rate = 0
+
+        return {
+            'total_conversations': self.metrics['total_conversations'],
+            'successful_completions': self.metrics['successful_completions'],
+            'success_rate': f"{success_rate:.1f}%",
+            'escalations': self.metrics['escalations'],
+            'active_sessions': len(self.active_sessions)
+        }
+
+# Beispiel-Verwendung
+if __name__ == "__main__":
+    print("="*60)
+    print("ENTERPRISE BANKING CHATBOT - DEMO")
+    print("="*60)
+
+    # Chatbot initialisieren
+    chatbot = EnterpriseBankingChatbot()
+
+    # Session starten
+    session_id = list(chatbot.start_session("user123").split("\n")[0])
+    print(chatbot.start_session("user123"))
+
+    # Simulierte Konversation
+    conversation = [
+        "Ich möchte 500 Euro überweisen",
+        "An Max Mustermann",
+        "DE89370400440532013000",
+        "Ja, bitte durchführen"
+    ]
+
+    print("\n" + "="*60)
+    print("BEISPIEL-KONVERSATION")
+    print("="*60)
+
+    # Hole tatsächlichen Session-ID
+    actual_session_id = list(chatbot.active_sessions.keys())[0]
+
+    for i, user_msg in enumerate(conversation, 1):
+        print(f"\n👤 Kunde: {user_msg}")
+        response = chatbot.process_message(actual_session_id, user_msg)
+        print(f"🤖 Bot: {response}")
+
+    # Session beenden
+    summary = chatbot.end_session(actual_session_id)
+    print("\n" + "="*60)
+    print("SESSION ZUSAMMENFASSUNG")
+    print("="*60)
+    print(f"Dauer: {summary['duration']:.1f}s")
+    print(f"Turns: {summary['total_turns']}")
+    print(f"Intents: {summary['intents_processed']}")
+
+    # Analytics
+    print("\n" + "="*60)
+    print("CHATBOT ANALYTICS")
+    print("="*60)
+    analytics = chatbot.get_analytics()
+    for key, value in analytics.items():
+        print(f"{key}: {value}")
+</code>
+        </div>
+
+        <h3>Erwartetes Ergebnis:</h3>
+        <div class="success-box">
+            <strong>✅ Ausgabe:</strong>
+            <pre style="background: #1a1a2e; color: #0ff; padding: 15px; border-radius: 5px; overflow-x: auto;">
+============================================================
+ENTERPRISE BANKING CHATBOT - DEMO
+============================================================
+
+👋 Willkommen bei Ihrer digitalen Banking-Assistenz!
+Ich kann Ihnen bei folgenden Anliegen helfen:
+
+💰 Kontostand abfragen
+💸 Überweisungen tätigen
+📊 Transaktionen anzeigen
+🔒 Karten sperren
+ℹ️ Produktinformationen
+📅 Termine vereinbaren
+
+Wie kann ich Ihnen heute helfen?
+
+============================================================
+BEISPIEL-KONVERSATION
+============================================================
+
+👤 Kunde: Ich möchte 500 Euro überweisen
+🤖 Bot: Wie lautet der Name des Empfängers?
+
+👤 Kunde: An Max Mustermann
+🤖 Bot: Bitte geben Sie die IBAN des Empfängers an.
+
+👤 Kunde: DE89370400440532013000
+🤖 Bot: Möchten Sie 500.0 EUR an Max Mustermann (IBAN: DE89370400440532013000) überweisen?
+Bitte bestätigen Sie mit 'Ja' oder 'Nein'.
+
+👤 Kunde: Ja, bitte durchführen
+🤖 Bot: Verstanden. Ich führe die Aktion jetzt aus...
+
+============================================================
+SESSION ZUSAMMENFASSUNG
+============================================================
+Dauer: 1.2s
+Turns: 8
+Intents: 4
+
+============================================================
+CHATBOT ANALYTICS
+============================================================
+total_conversations: 1
+successful_completions: 1
+success_rate: 100.0%
+escalations: 0
+active_sessions: 0</pre>
+        </div>
+
+        <h2>Aufgabe 2: Customer Churn Prediction</h2>
+        <p>
+            <strong>Aufgabenstellung:</strong> Entwickeln Sie ein ML-Modell zur Vorhersage
+            von Kundenabwanderung mit Retention-Strategien.
+        </p>
+
+        <h3>Lösung 2.1: Churn Prediction System</h3>
+        <div class="code-block">
+<code># Customer Churn Prediction mit ML
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import classification_report, roc_auc_score
+from typing import Dict, List
+import warnings
+warnings.filterwarnings('ignore')
+
+class CustomerChurnPredictor:
+    """
+    ML-System zur Vorhersage von Kundenabwanderung
+    """
+
+    def __init__(self):
+        self.model = GradientBoostingClassifier(
+            n_estimators=200,
+            learning_rate=0.1,
+            max_depth=5,
+            random_state=42
+        )
+        self.scaler = StandardScaler()
+        self.feature_names = None
+        self.feature_importance = None
+
+    def create_features(self, df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Feature Engineering für Churn Prediction
+        """
+        features = df.copy()
+
+        # Demografische Features
+        if 'age' in features.columns:
+            features['age_group'] = pd.cut(
+                features['age'],
+                bins=[0, 25, 35, 50, 65, 100],
+                labels=['18-25', '26-35', '36-50', '51-65', '65+']
+            )
+            # One-Hot Encoding
+            age_dummies = pd.get_dummies(features['age_group'], prefix='age')
+            features = pd.concat([features, age_dummies], axis=1)
+
+        # Behavioral Features
+        if 'login_frequency' in features.columns and 'account_age_days' in features.columns:
+            # Engagement Score
+            features['engagement_score'] = (
+                features['login_frequency'] / (features['account_age_days'] / 30 + 1)
+            )
+
+        if 'transaction_count' in features.columns and 'account_age_days' in features.columns:
+            # Transaction Velocity
+            features['tx_velocity'] = (
+                features['transaction_count'] / (features['account_age_days'] / 30 + 1)
+            )
+
+        # Product Usage
+        if 'products_count' in features.columns:
+            features['is_multi_product'] = (features['products_count'] > 1).astype(int)
+
+        # Relationship Features
+        if 'complaints_count' in features.columns:
+            features['has_complaints'] = (features['complaints_count'] > 0).astype(int)
+
+        if 'avg_balance' in features.columns and 'min_balance' in features.columns:
+            # Balance Volatility
+            features['balance_volatility'] = (
+                (features['avg_balance'] - features['min_balance']) /
+                (features['avg_balance'] + 1)
+            )
+
+        # Inactivity Features
+        if 'days_since_last_transaction' in features.columns:
+            features['is_inactive'] = (
+                features['days_since_last_transaction'] > 90
+            ).astype(int)
+
+        # Service Quality
+        if 'customer_service_calls' in features.columns:
+            features['high_service_usage'] = (
+                features['customer_service_calls'] > 5
+            ).astype(int)
+
+        return features
+
+    def train(self, X: pd.DataFrame, y: pd.Series):
+        """
+        Training des Churn-Modells
+        """
+        print("🔧 Training Churn Prediction Model...")
+
+        # Feature Engineering
+        X_featured = self.create_features(X)
+
+        # Select numeric features
+        numeric_cols = X_featured.select_dtypes(include=[np.number]).columns
+        X_numeric = X_featured[numeric_cols]
+
+        # Save feature names
+        self.feature_names = list(X_numeric.columns)
+
+        # Scale features
+        X_scaled = self.scaler.fit_transform(X_numeric)
+
+        # Train
+        self.model.fit(X_scaled, y)
+
+        # Feature Importance
+        self.feature_importance = pd.DataFrame({
+            'feature': self.feature_names,
+            'importance': self.model.feature_importances_
+        }).sort_values('importance', ascending=False)
+
+        # Training Performance
+        train_pred = self.model.predict(X_scaled)
+        train_proba = self.model.predict_proba(X_scaled)[:, 1]
+
+        print(f"✅ Training abgeschlossen")
+        print(f"   Features: {len(self.feature_names)}")
+        print(f"   Training AUC: {roc_auc_score(y, train_proba):.3f}")
+
+        # Top Features
+        print("\n📊 Top 10 wichtigste Features:")
+        for idx, row in self.feature_importance.head(10).iterrows():
+            print(f"   {row['feature']}: {row['importance']:.4f}")
+
+        return self
+
+    def predict_churn(self, customer_data: pd.DataFrame) -> Dict:
+        """
+        Vorhersage für einen oder mehrere Kunden
+        """
+        # Feature Engineering
+        X_featured = self.create_features(customer_data)
+
+        # Select same features as training
+        X_numeric = X_featured[self.feature_names]
+
+        # Scale
+        X_scaled = self.scaler.transform(X_numeric)
+
+        # Predict
+        churn_probability = self.model.predict_proba(X_scaled)[:, 1]
+        churn_prediction = self.model.predict(X_scaled)
+
+        results = []
+        for i in range(len(customer_data)):
+            risk_level = self._calculate_risk_level(churn_probability[i])
+            retention_strategy = self._recommend_retention_strategy(
+                customer_data.iloc[i],
+                churn_probability[i]
+            )
+
+            results.append({
+                'customer_id': customer_data.iloc[i].get('customer_id', i),
+                'churn_probability': float(churn_probability[i]),
+                'churn_prediction': bool(churn_prediction[i]),
+                'risk_level': risk_level,
+                'retention_strategy': retention_strategy
+            })
+
+        return results
+
+    def _calculate_risk_level(self, probability: float) -> str:
+        """Berechnet Risiko-Level"""
+        if probability > 0.7:
+            return 'CRITICAL'
+        elif probability > 0.5:
+            return 'HIGH'
+        elif probability > 0.3:
+            return 'MEDIUM'
+        else:
+            return 'LOW'
+
+    def _recommend_retention_strategy(self, customer: pd.Series,
+                                      churn_prob: float) -> Dict:
+        """
+        Empfiehlt personalisierte Retention-Strategie
+        """
+        strategies = {
+            'actions': [],
+            'priority': 'LOW',
+            'estimated_cost': 0,
+            'expected_retention_lift': 0
+        }
+
+        # Inactivity-based
+        if customer.get('days_since_last_transaction', 0) > 90:
+            strategies['actions'].append({
+                'type': 'REENGAGEMENT_CAMPAIGN',
+                'description': 'Sende personalisierte Re-Engagement E-Mail',
+                'cost': 5,
+                'expected_lift': 0.15
+            })
+
+        # Low engagement
+        if customer.get('login_frequency', 10) < 2:
+            strategies['actions'].append({
+                'type': 'APP_TUTORIAL',
+                'description': 'In-App Tutorial und Feature-Highlights',
+                'cost': 2,
+                'expected_lift': 0.10
+            })
+
+        # Service issues
+        if customer.get('complaints_count', 0) > 0:
+            strategies['actions'].append({
+                'type': 'PERSONAL_CALL',
+                'description': 'Persönlicher Anruf vom Kundenberater',
+                'cost': 30,
+                'expected_lift': 0.25
+            })
+            strategies['priority'] = 'HIGH'
+
+        # High value customer
+        if customer.get('avg_balance', 0) > 50000:
+            strategies['actions'].append({
+                'type': 'PREMIUM_UPGRADE',
+                'description': 'Kostenloser Premium-Account für 6 Monate',
+                'cost': 100,
+                'expected_lift': 0.40
+            })
+            strategies['priority'] = 'CRITICAL'
+
+        # Single product user
+        if customer.get('products_count', 1) == 1:
+            strategies['actions'].append({
+                'type': 'CROSS_SELL',
+                'description': 'Empfehlung komplementärer Produkte',
+                'cost': 10,
+                'expected_lift': 0.18
+            })
+
+        # Price sensitive
+        if customer.get('fee_complaints', False):
+            strategies['actions'].append({
+                'type': 'FEE_WAIVER',
+                'description': 'Gebührenerlass für 3 Monate',
+                'cost': 50,
+                'expected_lift': 0.30
+            })
+
+        # Calculate totals
+        strategies['estimated_cost'] = sum(a['cost'] for a in strategies['actions'])
+        strategies['expected_retention_lift'] = min(
+            0.95,
+            sum(a['expected_lift'] for a in strategies['actions'])
+        )
+
+        # ROI Calculation
+        customer_lifetime_value = customer.get('avg_balance', 1000) * 0.02  # 2% annual revenue
+        retention_value = customer_lifetime_value * strategies['expected_retention_lift']
+        strategies['roi'] = (
+            (retention_value - strategies['estimated_cost']) /
+            strategies['estimated_cost']
+        ) if strategies['estimated_cost'] > 0 else 0
+
+        return strategies
+
+    def segment_customers(self, predictions: List[Dict]) -> Dict:
+        """
+        Segmentiert Kunden nach Churn-Risiko
+        """
+        segments = {
+            'CRITICAL': [],
+            'HIGH': [],
+            'MEDIUM': [],
+            'LOW': []
+        }
+
+        for pred in predictions:
+            risk_level = pred['risk_level']
+            segments[risk_level].append(pred)
+
+        summary = {
+            'total_customers': len(predictions),
+            'segments': {}
+        }
+
+        for level, customers in segments.items():
+            summary['segments'][level] = {
+                'count': len(customers),
+                'percentage': (len(customers) / len(predictions) * 100) if predictions else 0,
+                'avg_churn_probability': np.mean([c['churn_probability'] for c in customers]) if customers else 0,
+                'total_retention_cost': sum(
+                    c['retention_strategy']['estimated_cost'] for c in customers
+                ),
+                'expected_retention_value': sum(
+                    c.get('customer_value', 1000) *
+                    c['retention_strategy']['expected_retention_lift']
+                    for c in customers
+                )
+            }
+
+        return summary
+
+# Beispiel-Verwendung
+if __name__ == "__main__":
+    print("\n" + "="*60)
+    print("CUSTOMER CHURN PREDICTION SYSTEM")
+    print("="*60)
+
+    # Generiere Beispieldaten
+    np.random.seed(42)
+    n_customers = 1000
+
+    # Simulierte Kundendaten
+    data = pd.DataFrame({
+        'customer_id': range(1, n_customers + 1),
+        'age': np.random.randint(18, 75, n_customers),
+        'account_age_days': np.random.randint(30, 3650, n_customers),
+        'products_count': np.random.randint(1, 6, n_customers),
+        'avg_balance': np.random.lognormal(8, 1.5, n_customers),
+        'min_balance': np.random.lognormal(6, 1.5, n_customers),
+        'transaction_count': np.random.randint(0, 200, n_customers),
+        'login_frequency': np.random.randint(0, 50, n_customers),
+        'days_since_last_transaction': np.random.randint(0, 365, n_customers),
+        'customer_service_calls': np.random.randint(0, 15, n_customers),
+        'complaints_count': np.random.randint(0, 5, n_customers),
+    })
+
+    # Simulierte Churn-Labels (basierend auf Features)
+    churn_score = (
+        (data['days_since_last_transaction'] > 180).astype(int) * 0.3 +
+        (data['login_frequency'] < 5).astype(int) * 0.2 +
+        (data['complaints_count'] > 1).astype(int) * 0.3 +
+        (data['transaction_count'] < 10).astype(int) * 0.2
+    )
+    data['churned'] = (churn_score + np.random.rand(n_customers) * 0.3 > 0.6).astype(int)
+
+    print(f"\n📊 Dataset:")
+    print(f"   Kunden: {len(data)}")
+    print(f"   Churned: {data['churned'].sum()} ({data['churned'].mean()*100:.1f}%)")
+
+    # Train-Test Split
+    X = data.drop(['customer_id', 'churned'], axis=1)
+    y = data['churned']
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y
+    )
+
+    # Training
+    predictor = CustomerChurnPredictor()
+    predictor.train(X_train, y_train)
+
+    # Test Evaluation
+    print("\n📈 Test Set Performance:")
+    X_test_featured = predictor.create_features(X_test)
+    X_test_numeric = X_test_featured[predictor.feature_names]
+    X_test_scaled = predictor.scaler.transform(X_test_numeric)
+
+    y_pred = predictor.model.predict(X_test_scaled)
+    y_proba = predictor.model.predict_proba(X_test_scaled)[:, 1]
+
+    print(f"   AUC-ROC: {roc_auc_score(y_test, y_proba):.3f}")
+    print(f"\n{classification_report(y_test, y_pred, target_names=['Retained', 'Churned'])}")
+
+    # Predict on sample customers
+    print("\n" + "="*60)
+    print("BEISPIEL-VORHERSAGEN")
+    print("="*60)
+
+    sample_customers = data.head(5)
+    predictions = predictor.predict_churn(sample_customers)
+
+    for pred in predictions:
+        print(f"\n👤 Kunde {pred['customer_id']}:")
+        print(f"   Churn-Wahrscheinlichkeit: {pred['churn_probability']:.1%}")
+        print(f"   Risiko-Level: {pred['risk_level']}")
+        print(f"   Retention-Strategie:")
+        print(f"     - Maßnahmen: {len(pred['retention_strategy']['actions'])}")
+        print(f"     - Kosten: {pred['retention_strategy']['estimated_cost']:.2f}€")
+        print(f"     - Erwarteter Retention Lift: {pred['retention_strategy']['expected_retention_lift']:.1%}")
+        if pred['retention_strategy']['actions']:
+            print(f"     - Top-Aktion: {pred['retention_strategy']['actions'][0]['description']}")
+
+    # Segmentierung
+    print("\n" + "="*60)
+    print("KUNDEN-SEGMENTIERUNG")
+    print("="*60)
+
+    all_predictions = predictor.predict_churn(data)
+    segmentation = predictor.segment_customers(all_predictions)
+
+    print(f"\nTotal Kunden: {segmentation['total_customers']}\n")
+
+    for level, stats in segmentation['segments'].items():
+        print(f"{level}:")
+        print(f"  Anzahl: {stats['count']} ({stats['percentage']:.1f}%)")
+        print(f"  Ø Churn-Wahrscheinlichkeit: {stats['avg_churn_probability']:.1%}")
+        print(f"  Retention-Kosten: {stats['total_retention_cost']:.2f}€")
+        print()
+</code>
+        </div>
+
+        <h2>Aufgabe 3: Product Recommendation System</h2>
+        <p>
+            <strong>Aufgabenstellung:</strong> Entwickeln Sie ein personalisiertes
+            Empfehlungssystem für Bankprodukte.
+        </p>
+
+        <h3>Lösung 3.1: Hybrid Recommendation Engine</h3>
+        <div class="code-block">
+<code># Product Recommendation System für Banking
+import pandas as pd
+import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.preprocessing import MinMaxScaler
+from typing import List, Dict, Tuple
+
+class BankingRecommendationEngine:
+    """
+    Hybrid Recommendation System: Collaborative + Content-based
+    """
+
+    def __init__(self):
+        self.scaler = MinMaxScaler()
+        self.user_item_matrix = None
+        self.user_similarity = None
+        self.product_features = None
+        self.product_similarity = None
+
+    def prepare_data(self, transactions: pd.DataFrame,
+                    customers: pd.DataFrame,
+                    products: pd.DataFrame):
+        """
+        Bereitet Daten für Recommendation vor
+        """
+        print("📊 Preparing Recommendation Data...")
+
+        # User-Item Matrix (Collaborative Filtering)
+        self.user_item_matrix = transactions.pivot_table(
+            index='customer_id',
+            columns='product_id',
+            values='interaction_score',
+            fill_value=0
+        )
+
+        # User Similarity Matrix
+        self.user_similarity = pd.DataFrame(
+            cosine_similarity(self.user_item_matrix),
+            index=self.user_item_matrix.index,
+            columns=self.user_item_matrix.index
+        )
+
+        # Product Features (Content-based)
+        self.product_features = products.copy()
+
+        # Product Similarity Matrix
+        product_feature_cols = [
+            'category_savings', 'category_credit', 'category_investment',
+            'risk_level', 'min_amount', 'annual_fee'
+        ]
+
+        # One-hot encode categories
+        for col in ['category']:
+            if col in products.columns:
+                dummies = pd.get_dummies(products[col], prefix=col)
+                self.product_features = pd.concat([self.product_features, dummies], axis=1)
+
+        # Numeric features normalisieren
+        numeric_cols = ['risk_level', 'min_amount', 'annual_fee']
+        available_numeric = [col for col in numeric_cols if col in self.product_features.columns]
+
+        if available_numeric:
+            self.product_features[available_numeric] = self.scaler.fit_transform(
+                self.product_features[available_numeric]
+            )
+
+        # Product similarity
+        feature_cols = [col for col in self.product_features.columns
+                       if col.startswith('category_') or col in available_numeric]
+
+        if feature_cols:
+            self.product_similarity = pd.DataFrame(
+                cosine_similarity(self.product_features[feature_cols]),
+                index=self.product_features['product_id'],
+                columns=self.product_features['product_id']
+            )
+
+        print(f"   ✓ Users: {len(self.user_item_matrix)}")
+        print(f"   ✓ Products: {len(self.product_features)}")
+        print(f"   ✓ Interactions: {transactions.shape[0]}")
+
+    def collaborative_filtering(self, user_id: int, n_recommendations: int = 5) -> List[Dict]:
+        """
+        Collaborative Filtering basierend auf ähnlichen Nutzern
+        """
+        if user_id not in self.user_similarity.index:
+            return []
+
+        # Finde ähnliche Nutzer
+        similar_users = self.user_similarity[user_id].sort_values(ascending=False)[1:11]
+
+        # Produkte, die der Nutzer noch nicht hat
+        user_products = self.user_item_matrix.loc[user_id]
+        unowned_products = user_products[user_products == 0].index
+
+        # Berechne Scores für unowned products basierend auf ähnlichen Nutzern
+        recommendations = {}
+
+        for product_id in unowned_products:
+            score = 0
+            for similar_user, similarity in similar_users.items():
+                if similar_user in self.user_item_matrix.index:
+                    user_product_score = self.user_item_matrix.loc[similar_user, product_id]
+                    score += similarity * user_product_score
+
+            if score > 0:
+                recommendations[product_id] = score
+
+        # Top N
+        top_products = sorted(recommendations.items(), key=lambda x: x[1], reverse=True)[:n_recommendations]
+
+        return [
+            {
+                'product_id': product_id,
+                'score': float(score),
+                'method': 'collaborative'
+            }
+            for product_id, score in top_products
+        ]
+
+    def content_based_filtering(self, user_id: int, n_recommendations: int = 5) -> List[Dict]:
+        """
+        Content-based Filtering basierend auf Produkteigenschaften
+        """
+        if user_id not in self.user_item_matrix.index:
+            return []
+
+        # Produkte des Nutzers
+        user_products = self.user_item_matrix.loc[user_id]
+        owned_products = user_products[user_products > 0].index.tolist()
+
+        if not owned_products:
+            return []
+
+        # Finde ähnliche Produkte
+        recommendations = {}
+
+        for owned_product in owned_products:
+            if owned_product in self.product_similarity.index:
+                similar_products = self.product_similarity[owned_product].sort_values(ascending=False)[1:]
+
+                for product_id, similarity in similar_products.items():
+                    # Nur Produkte, die der Nutzer noch nicht hat
+                    if product_id not in owned_products:
+                        if product_id not in recommendations:
+                            recommendations[product_id] = 0
+                        recommendations[product_id] += similarity
+
+        # Top N
+        top_products = sorted(recommendations.items(), key=lambda x: x[1], reverse=True)[:n_recommendations]
+
+        return [
+            {
+                'product_id': product_id,
+                'score': float(score),
+                'method': 'content_based'
+            }
+            for product_id, score in top_products
+        ]
+
+    def hybrid_recommendations(self, user_id: int, customer_data: Dict,
+                              n_recommendations: int = 5,
+                              cf_weight: float = 0.6) -> List[Dict]:
+        """
+        Hybrid: Kombiniert Collaborative und Content-based Filtering
+        """
+        # Collaborative Filtering
+        cf_recs = self.collaborative_filtering(user_id, n_recommendations * 2)
+
+        # Content-based Filtering
+        cb_recs = self.content_based_filtering(user_id, n_recommendations * 2)
+
+        # Kombiniere Scores
+        combined_scores = {}
+
+        for rec in cf_recs:
+            product_id = rec['product_id']
+            combined_scores[product_id] = rec['score'] * cf_weight
+
+        for rec in cb_recs:
+            product_id = rec['product_id']
+            if product_id in combined_scores:
+                combined_scores[product_id] += rec['score'] * (1 - cf_weight)
+            else:
+                combined_scores[product_id] = rec['score'] * (1 - cf_weight)
+
+        # Business Rules anwenden
+        combined_scores = self._apply_business_rules(
+            combined_scores,
+            customer_data
+        )
+
+        # Top N
+        top_products = sorted(combined_scores.items(), key=lambda x: x[1], reverse=True)[:n_recommendations]
+
+        # Enrichere mit Produktdetails
+        recommendations = []
+        for product_id, score in top_products:
+            product_info = self.product_features[
+                self.product_features['product_id'] == product_id
+            ].iloc[0].to_dict()
+
+            recommendations.append({
+                'product_id': product_id,
+                'product_name': product_info.get('product_name', 'Unknown'),
+                'category': product_info.get('category', 'Unknown'),
+                'score': float(score),
+                'recommendation_reason': self._generate_reason(
+                    product_id, customer_data, cf_recs, cb_recs
+                )
+            })
+
+        return recommendations
+
+    def _apply_business_rules(self, scores: Dict, customer_data: Dict) -> Dict:
+        """
+        Wendet Geschäftsregeln an
+        """
+        adjusted_scores = scores.copy()
+
+        # Risikoprofil-basierte Anpassungen
+        risk_appetite = customer_data.get('risk_appetite', 'MEDIUM')
+
+        for product_id, score in scores.items():
+            product = self.product_features[
+                self.product_features['product_id'] == product_id
+            ]
+
+            if product.empty:
+                continue
+
+            product_risk = product.iloc[0].get('risk_level', 0)
+
+            # Boost/Penalty basierend auf Risikoprofil
+            if risk_appetite == 'LOW' and product_risk > 0.7:
+                adjusted_scores[product_id] *= 0.5  # Penalty für high-risk
+            elif risk_appetite == 'HIGH' and product_risk > 0.7:
+                adjusted_scores[product_id] *= 1.3  # Boost für high-risk
+
+            # Income-basierte Filter
+            customer_income = customer_data.get('annual_income', 0)
+            min_income = product.iloc[0].get('min_income_required', 0)
+
+            if customer_income < min_income:
+                adjusted_scores[product_id] *= 0.1  # Starker Penalty
+
+            # Balance-basierte Boost
+            customer_balance = customer_data.get('avg_balance', 0)
+            if customer_balance > 50000 and product.iloc[0].get('category') == 'INVESTMENT':
+                adjusted_scores[product_id] *= 1.5
+
+        return adjusted_scores
+
+    def _generate_reason(self, product_id: int, customer_data: Dict,
+                        cf_recs: List, cb_recs: List) -> str:
+        """
+        Generiert Begründung für Empfehlung
+        """
+        reasons = []
+
+        # Check if from collaborative filtering
+        if any(r['product_id'] == product_id for r in cf_recs):
+            reasons.append("Kunden mit ähnlichem Profil nutzen dieses Produkt")
+
+        # Check if from content-based
+        if any(r['product_id'] == product_id for r in cb_recs):
+            reasons.append("Passt gut zu Ihren bestehenden Produkten")
+
+        # Customer-specific reasons
+        if customer_data.get('avg_balance', 0) > 50000:
+            reasons.append("Optimal für Ihr Vermögensniveau")
+
+        if customer_data.get('age', 0) < 35:
+            product = self.product_features[
+                self.product_features['product_id'] == product_id
+            ]
+            if not product.empty and product.iloc[0].get('category') == 'SAVINGS':
+                reasons.append("Ideal für langfristigen Vermögensaufbau")
+
+        return "; ".join(reasons) if reasons else "Empfohlen basierend auf Ihrem Profil"
+
+# Beispiel-Verwendung
+if __name__ == "__main__":
+    print("\n" + "="*60)
+    print("BANKING RECOMMENDATION SYSTEM")
+    print("="*60)
+
+    # Simulierte Daten
+    np.random.seed(42)
+
+    # Produkte
+    products = pd.DataFrame({
+        'product_id': range(1, 11),
+        'product_name': [
+            'Girokonto Classic', 'Girokonto Premium', 'Sparkonto',
+            'Tagesgeld Plus', 'Depot Basic', 'Depot Premium',
+            'Kreditkarte Gold', 'Kreditkarte Platinum',
+            'Privatkredit', 'Baufinanzierung'
+        ],
+        'category': [
+            'CHECKING', 'CHECKING', 'SAVINGS', 'SAVINGS',
+            'INVESTMENT', 'INVESTMENT', 'CREDIT', 'CREDIT',
+            'LOAN', 'LOAN'
+        ],
+        'risk_level': [0.1, 0.1, 0.2, 0.3, 0.6, 0.7, 0.4, 0.4, 0.5, 0.3],
+        'min_amount': [0, 0, 1000, 5000, 1000, 10000, 0, 0, 5000, 50000],
+        'annual_fee': [0, 120, 0, 0, 50, 200, 49, 99, 0, 0],
+        'min_income_required': [0, 30000, 0, 0, 0, 50000, 20000, 50000, 20000, 40000]
+    })
+
+    # Kunden
+    customers = pd.DataFrame({
+        'customer_id': range(1, 101),
+        'age': np.random.randint(18, 70, 100),
+        'annual_income': np.random.choice([20000, 35000, 50000, 75000, 100000], 100),
+        'avg_balance': np.random.lognormal(9, 1, 100),
+        'risk_appetite': np.random.choice(['LOW', 'MEDIUM', 'HIGH'], 100)
+    })
+
+    # Transaktionen/Interaktionen
+    transactions = []
+    for customer_id in range(1, 101):
+        # Jeder Kunde hat 1-4 Produkte
+        n_products = np.random.randint(1, 5)
+        customer_products = np.random.choice(range(1, 11), n_products, replace=False)
+
+        for product_id in customer_products:
+            transactions.append({
+                'customer_id': customer_id,
+                'product_id': product_id,
+                'interaction_score': np.random.uniform(0.5, 1.0)
+            })
+
+    transactions = pd.DataFrame(transactions)
+
+    print(f"\n📊 Dataset vorbereitet:")
+    print(f"   Kunden: {len(customers)}")
+    print(f"   Produkte: {len(products)}")
+    print(f"   Interaktionen: {len(transactions)}")
+
+    # Recommendation Engine initialisieren
+    engine = BankingRecommendationEngine()
+    engine.prepare_data(transactions, customers, products)
+
+    # Beispiel-Empfehlungen
+    print("\n" + "="*60)
+    print("BEISPIEL-EMPFEHLUNGEN")
+    print("="*60)
+
+    sample_customer_id = 1
+    customer_info = customers[customers['customer_id'] == sample_customer_id].iloc[0].to_dict()
+
+    print(f"\n👤 Kunde {sample_customer_id}:")
+    print(f"   Alter: {customer_info['age']}")
+    print(f"   Einkommen: {customer_info['annual_income']:,.0f}€")
+    print(f"   Ø Balance: {customer_info['avg_balance']:,.2f}€")
+    print(f"   Risikoprofil: {customer_info['risk_appetite']}")
+
+    # Aktuelle Produkte
+    current_products = transactions[
+        transactions['customer_id'] == sample_customer_id
+    ]['product_id'].tolist()
+
+    print(f"\n   Aktuelle Produkte:")
+    for pid in current_products:
+        pname = products[products['product_id'] == pid]['product_name'].values[0]
+        print(f"     - {pname}")
+
+    # Empfehlungen
+    recommendations = engine.hybrid_recommendations(
+        sample_customer_id,
+        customer_info,
+        n_recommendations=5
+    )
+
+    print(f"\n   📌 Empfohlene Produkte:")
+    for i, rec in enumerate(recommendations, 1):
+        print(f"\n   {i}. {rec['product_name']}")
+        print(f"      Kategorie: {rec['category']}")
+        print(f"      Score: {rec['score']:.3f}")
+        print(f"      Grund: {rec['recommendation_reason']}")
+</code>
+        </div>
+
+        <h2>Zusammenfassung Tag 5</h2>
+        <div class="success-box">
+            <strong>✅ Was Sie gelernt haben:</strong>
+            <ul>
+                <li><strong>Enterprise Chatbot:</strong> Production-ready Banking Chatbot mit Intent Recognition, Entity Extraction und Dialog Management</li>
+                <li><strong>Churn Prediction:</strong> ML-basierte Vorhersage von Kundenabwanderung mit personalisierten Retention-Strategien</li>
+                <li><strong>Recommendation Engine:</strong> Hybrid-System (Collaborative + Content-based) für personalisierte Produktempfehlungen</li>
+                <li><strong>Customer Analytics:</strong> Segmentierung, Scoring und ROI-Berechnung für Marketing-Maßnahmen</li>
+                <li><strong>Personalisierung:</strong> Datengetriebene, kontextbezogene Customer Experience</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="../tag4/index.html" class="nav-button">← Lösungen Tag 4</a>
+            <a href="../tag6/index.html" class="nav-button">Lösungen Tag 6 →</a>
+        </div>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

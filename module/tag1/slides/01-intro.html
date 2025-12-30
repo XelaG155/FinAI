@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Einführung in AI und Machine Learning - Präsentation</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            background: linear-gradient(135deg, #1a365d, #2c5282);
+            color: white;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #90cdf4;
+        }
+        h3 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #63b3ed;
+        }
+        ul {
+            font-size: 1.8rem;
+            line-height: 2.2;
+            max-width: 1200px;
+            text-align: left;
+        }
+        li {
+            margin-bottom: 1rem;
+        }
+        .slide-nav {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .slide-nav button {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .slide-nav button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        .slide-nav button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .hidden {
+            display: none;
+        }
+        .highlight {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+        .slide-number {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.7);
+        }
+        table {
+            font-size: 1.5rem;
+            border-collapse: collapse;
+            max-width: 1200px;
+        }
+        td, th {
+            padding: 1rem;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        th {
+            background: rgba(255,255,255,0.1);
+        }
+        .box {
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 1200px;
+            margin: 1rem 0;
+        }
+        code {
+            background: rgba(0,0,0,0.3);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 1.6rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Slide 1: Titel -->
+    <div class="slide">
+        <h1>Einführung in AI und<br>Machine Learning</h1>
+        <h2>FinAI Academy - Tag 1</h2>
+        <p style="font-size: 1.8rem; margin-top: 2rem;">Grundlagen der Künstlichen Intelligenz im Finanzwesen</p>
+    </div>
+
+    <!-- Slide 2: Agenda -->
+    <div class="slide">
+        <h2>Agenda</h2>
+        <ul>
+            <li>Was ist Künstliche Intelligenz?</li>
+            <li>Machine Learning im Detail</li>
+            <li>Deep Learning verstehen</li>
+            <li>Geschichte der AI im Finanzwesen</li>
+            <li>Aktuelle Trends 2025</li>
+            <li>Der Machine Learning Workflow</li>
+        </ul>
+    </div>
+
+    <!-- Slide 3: Was ist AI? -->
+    <div class="slide">
+        <h2>Was ist Künstliche Intelligenz?</h2>
+        <div class="box">
+            <p style="font-size: 2rem; margin-bottom: 2rem;">KI bezeichnet die Fähigkeit von Maschinen, Aufgaben auszuführen, die normalerweise menschliche Intelligenz erfordern.</p>
+        </div>
+        <ul>
+            <li>Lernen aus Erfahrung</li>
+            <li>Verstehen von Sprache</li>
+            <li>Erkennen von Mustern</li>
+            <li>Treffen von Entscheidungen</li>
+            <li>Lösen komplexer Probleme</li>
+        </ul>
+    </div>
+
+    <!-- Slide 4: AI, ML, DL Hierarchie -->
+    <div class="slide">
+        <h2>AI, ML und Deep Learning</h2>
+        <div class="box">
+            <h3>Die Hierarchie:</h3>
+            <ul>
+                <li><span class="highlight">AI (Künstliche Intelligenz)</span> = Überbegriff</li>
+                <li><span class="highlight">ML (Machine Learning)</span> = Teilbereich von AI</li>
+                <li><span class="highlight">DL (Deep Learning)</span> = Teilbereich von ML</li>
+            </ul>
+        </div>
+        <p style="font-size: 1.8rem; margin-top: 2rem;">Jede Ebene ist spezifischer und mächtiger als die vorherige!</p>
+    </div>
+
+    <!-- Slide 5: Machine Learning Arten -->
+    <div class="slide">
+        <h2>Arten des Machine Learning</h2>
+        <ul>
+            <li><span class="highlight">Überwachtes Lernen (Supervised)</span><br>
+                <span style="font-size: 1.5rem;">Lernt aus gelabelten Daten → Klassifikation & Regression</span></li>
+            <li><span class="highlight">Unüberwachtes Lernen (Unsupervised)</span><br>
+                <span style="font-size: 1.5rem;">Findet Muster in ungelabelten Daten → Clustering & Anomalieerkennung</span></li>
+            <li><span class="highlight">Bestärkendes Lernen (Reinforcement)</span><br>
+                <span style="font-size: 1.5rem;">Lernt durch Belohnungen → Trading & Portfolio-Optimierung</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 6: Supervised Learning -->
+    <div class="slide">
+        <h2>Überwachtes Lernen im Detail</h2>
+        <h3>Das Modell lernt aus Eingabe-Ausgabe-Paaren</h3>
+        <ul>
+            <li><span class="highlight">Klassifikation:</span> Kategorien vorhersagen<br>
+                <span style="font-size: 1.5rem;">Beispiel: Kreditantrag → Genehmigt/Abgelehnt</span></li>
+            <li><span class="highlight">Regression:</span> Zahlenwerte vorhersagen<br>
+                <span style="font-size: 1.5rem;">Beispiel: Kundendaten → Erwarteter Umsatz</span></li>
+        </ul>
+        <div class="box" style="margin-top: 2rem;">
+            <p style="font-size: 1.6rem;">Am häufigsten im Finanzwesen verwendet!</p>
+        </div>
+    </div>
+
+    <!-- Slide 7: Unsupervised Learning -->
+    <div class="slide">
+        <h2>Unüberwachtes Lernen im Detail</h2>
+        <h3>Das Modell findet selbständig Muster</h3>
+        <ul>
+            <li><span class="highlight">Clustering:</span> Ähnliche Objekte gruppieren<br>
+                <span style="font-size: 1.5rem;">Beispiel: Kundensegmentierung</span></li>
+            <li><span class="highlight">Anomalieerkennung:</span> Ungewöhnliches identifizieren<br>
+                <span style="font-size: 1.5rem;">Beispiel: Betrugserkennung bei Transaktionen</span></li>
+            <li><span class="highlight">Dimensionsreduktion:</span> Komplexität reduzieren<br>
+                <span style="font-size: 1.5rem;">Beispiel: Feature Engineering</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 8: Deep Learning -->
+    <div class="slide">
+        <h2>Deep Learning</h2>
+        <div class="box">
+            <p style="font-size: 2rem; margin-bottom: 2rem;">Nutzt künstliche neuronale Netze mit vielen Schichten (daher "deep")</p>
+        </div>
+        <h3>Besonders effektiv bei:</h3>
+        <ul>
+            <li>Bilderkennung → Dokumentenverarbeitung</li>
+            <li>Sprachverarbeitung → Chatbots & NLP</li>
+            <li>Zeitreihenanalyse → Kursprognosen</li>
+            <li>Komplexe Muster → Fraud Detection</li>
+        </ul>
+    </div>
+
+    <!-- Slide 9: Geschichte AI im Finanzwesen -->
+    <div class="slide">
+        <h2>Geschichte der AI im Finanzwesen</h2>
+        <table>
+            <tr>
+                <th>Zeitraum</th>
+                <th>Technologie</th>
+                <th>Anwendung</th>
+            </tr>
+            <tr>
+                <td>1980er</td>
+                <td>Expertensysteme</td>
+                <td>Regelbasierte Kreditprüfung</td>
+            </tr>
+            <tr>
+                <td>1990er</td>
+                <td>Statistische Modelle</td>
+                <td>Scoring-Modelle, VaR</td>
+            </tr>
+            <tr>
+                <td>2000er</td>
+                <td>Machine Learning</td>
+                <td>Fraud Detection, Trading</td>
+            </tr>
+            <tr>
+                <td>2010er</td>
+                <td>Deep Learning</td>
+                <td>NLP, Bildverarbeitung</td>
+            </tr>
+            <tr>
+                <td>2020er</td>
+                <td>LLMs & GenAI</td>
+                <td>Chatbots, Analyse, Automatisierung</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Slide 10: Trends 2025 -->
+    <div class="slide">
+        <h2>Aktuelle Trends 2025</h2>
+        <div class="box">
+            <p style="font-size: 1.6rem;"><span class="highlight">Markt:</span> $38,36 Mrd. (2024) → $190 Mrd. bis 2030</p>
+            <p style="font-size: 1.6rem;"><span class="highlight">Adoption:</span> 98% der US-Banken nutzen AI</p>
+        </div>
+        <ul style="margin-top: 2rem;">
+            <li><span class="highlight">Generative AI & LLMs:</span> 78% taktischer Einsatz</li>
+            <li><span class="highlight">Agentic AI:</span> Autonome AI-Agenten ($6,54 Mrd. bis 2035)</li>
+            <li><span class="highlight">Multimodal AI:</span> Text + Bild + Audio gleichzeitig</li>
+            <li><span class="highlight">Explainable AI:</span> Transparenz für Compliance</li>
+        </ul>
+    </div>
+
+    <!-- Slide 11: Herausforderungen 2025 -->
+    <div class="slide">
+        <h2>Herausforderungen 2025</h2>
+        <ul>
+            <li><span class="highlight">EU AI Act:</span> Seit Feb 2025 in Kraft - Compliance erforderlich</li>
+            <li><span class="highlight">Halluzinationen:</span> LLMs generieren plausible aber falsche Infos</li>
+            <li><span class="highlight">Deepfake-Angriffe:</span> Alle 5 Min ein Vorfall (+244%)</li>
+            <li><span class="highlight">Model Drift:</span> 56% erleben signifikanten Drift</li>
+            <li><span class="highlight">Bias & Fairness:</span> Ethische AI-Anforderungen steigen</li>
+        </ul>
+    </div>
+
+    <!-- Slide 12: ML Workflow - Übersicht -->
+    <div class="slide">
+        <h2>Der Machine Learning Workflow</h2>
+        <ul>
+            <li><span class="highlight">1. Problem definieren:</span> Was soll vorhergesagt werden?</li>
+            <li><span class="highlight">2. Daten sammeln:</span> Historische Daten beschaffen</li>
+            <li><span class="highlight">3. Daten vorbereiten:</span> Bereinigen & Feature Engineering</li>
+            <li><span class="highlight">4. Modell trainieren:</span> Algorithmus auswählen & optimieren</li>
+            <li><span class="highlight">5. Modell evaluieren:</span> Performance auf Testdaten messen</li>
+            <li><span class="highlight">6. Deployment:</span> Modell in Produktion bringen</li>
+            <li><span class="highlight">7. Monitoring:</span> Performance überwachen & Model Drift erkennen</li>
+        </ul>
+    </div>
+
+    <!-- Slide 13: ML Workflow - Datenqualität -->
+    <div class="slide">
+        <h2>Datenqualität ist entscheidend!</h2>
+        <div class="box">
+            <p style="font-size: 2.5rem; text-align: center;">"Garbage In, Garbage Out"</p>
+        </div>
+        <ul style="margin-top: 2rem;">
+            <li><span class="highlight">80% der Zeit:</span> Datenvorbereitung</li>
+            <li><span class="highlight">20% der Zeit:</span> Modellierung & Training</li>
+        </ul>
+        <div class="box" style="margin-top: 2rem;">
+            <p style="font-size: 1.6rem;">Gute Daten schlagen fancy Algorithmen!</p>
+        </div>
+    </div>
+
+    <!-- Slide 14: Praktisches Beispiel -->
+    <div class="slide">
+        <h2>Praktisches Beispiel: Kreditrisiko</h2>
+        <ul>
+            <li><span class="highlight">Problem:</span> Kreditausfälle vorhersagen</li>
+            <li><span class="highlight">Daten:</span> Historische Kreditanträge mit Outcome</li>
+            <li><span class="highlight">Features:</span> Einkommen, Alter, Credit Score, Schulden</li>
+            <li><span class="highlight">Algorithmus:</span> Random Forest oder XGBoost</li>
+            <li><span class="highlight">Evaluation:</span> Precision, Recall, ROC-AUC</li>
+            <li><span class="highlight">Deployment:</span> API für Echtzeit-Scoring</li>
+            <li><span class="highlight">Monitoring:</span> Model Drift Detection</li>
+        </ul>
+    </div>
+
+    <!-- Slide 15: Zusammenfassung -->
+    <div class="slide">
+        <h2>Zusammenfassung</h2>
+        <div class="box">
+            <h3>Key Takeaways:</h3>
+            <ul>
+                <li>AI ist der Oberbegriff, ML und DL sind Teilbereiche</li>
+                <li>Überwachtes Lernen für Klassifikation und Regression</li>
+                <li>Unüberwachtes Lernen für Clustering und Anomalieerkennung</li>
+                <li>Deep Learning für komplexe Muster (Bilder, Text, Zeitreihen)</li>
+                <li>Der ML-Workflow umfasst 7 Schritte</li>
+                <li>Datenqualität ist wichtiger als der Algorithmus</li>
+                <li>2025: GenAI, Agentic AI und Explainability sind Top-Trends</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="slide-number"></div>
+    <div class="slide-nav">
+        <button onclick="prev()" id="prevBtn">← Zurück</button>
+        <button onclick="next()" id="nextBtn">Weiter →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideNumber = document.querySelector('.slide-number');
+
+        function updateSlideNumber() {
+            slideNumber.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function showSlide(n) {
+            slides.forEach(s => s.classList.add('hidden'));
+            slides[n].classList.remove('hidden');
+            updateSlideNumber();
+            updateButtons();
+        }
+
+        function next() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') next();
+            if (e.key === 'ArrowLeft') prev();
+        });
+
+        showSlide(0);
+    </script>
+</body>
+</html>
