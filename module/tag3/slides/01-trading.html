@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algo-Trading Einführung - Präsentation</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            background: linear-gradient(135deg, #1a365d, #2c5282);
+            color: white;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #90cdf4;
+        }
+        h3 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #63b3ed;
+        }
+        ul {
+            font-size: 1.8rem;
+            line-height: 2.2;
+            max-width: 1200px;
+            text-align: left;
+        }
+        li {
+            margin-bottom: 1rem;
+        }
+        .slide-nav {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .slide-nav button {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .slide-nav button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        .slide-nav button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .hidden {
+            display: none;
+        }
+        .highlight {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+        .slide-number {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.7);
+        }
+        table {
+            font-size: 1.5rem;
+            border-collapse: collapse;
+            max-width: 1200px;
+        }
+        td, th {
+            padding: 1rem;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        th {
+            background: rgba(255,255,255,0.1);
+        }
+        .box {
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 1200px;
+            margin: 1rem 0;
+        }
+        .warning-box {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 4px solid #ef4444;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 1200px;
+            margin: 1rem 0;
+        }
+        .success-box {
+            background: rgba(34, 197, 94, 0.2);
+            border-left: 4px solid #22c55e;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 1200px;
+            margin: 1rem 0;
+        }
+        code {
+            background: rgba(0,0,0,0.3);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 1.4rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Slide 1: Titel -->
+    <div class="slide">
+        <h1>Einführung in<br>Algorithmischen Handel</h1>
+        <h2>FinAI Academy - Tag 3</h2>
+        <p style="font-size: 1.8rem; margin-top: 2rem;">Von Marktmikrostruktur bis Backtesting</p>
+    </div>
+
+    <!-- Slide 2: Agenda -->
+    <div class="slide">
+        <h2>Agenda</h2>
+        <ul>
+            <li>Was ist Algorithmischer Handel?</li>
+            <li>Vorteile des Algo-Trading</li>
+            <li>Marktmikrostruktur verstehen</li>
+            <li>Order Book und Liquidität</li>
+            <li>Order-Typen im Detail</li>
+            <li>Ausführungsstrategien: TWAP, VWAP, IS</li>
+            <li>Backtesting Framework</li>
+        </ul>
+    </div>
+
+    <!-- Slide 3: Was ist Algo-Trading? -->
+    <div class="slide">
+        <h2>Was ist Algorithmischer Handel?</h2>
+        <div class="box">
+            <p style="font-size: 2rem; margin-bottom: 2rem;">Automatisierter Handel von Finanzinstrumenten auf Basis vordefinierter Regeln und Algorithmen.</p>
+        </div>
+        <h3 style="margin-top: 2rem;">Unterscheidungen:</h3>
+        <ul>
+            <li><span class="highlight">Algo-Trading:</span> Automatisierte Ausführung (z.B. VWAP)</li>
+            <li><span class="highlight">Systematischer Handel:</span> Regelbasierte Strategien</li>
+            <li><span class="highlight">HFT:</span> Handel in Mikrosekunden, hohes Volumen</li>
+            <li><span class="highlight">Quant-Trading:</span> Mathematisch/statistisch basiert</li>
+        </ul>
+    </div>
+
+    <!-- Slide 4: Vorteile -->
+    <div class="slide">
+        <h2>Vorteile des Algo-Trading</h2>
+        <table>
+            <tr>
+                <th>Vorteil</th>
+                <th>Beschreibung</th>
+            </tr>
+            <tr>
+                <td><span class="highlight">Geschwindigkeit</span></td>
+                <td>Millisekunden-Reaktionszeit, Arbitrage-Chancen nutzen</td>
+            </tr>
+            <tr>
+                <td><span class="highlight">Emotionslosigkeit</span></td>
+                <td>Keine psychologischen Fehler, disziplinierte Ausführung</td>
+            </tr>
+            <tr>
+                <td><span class="highlight">Backtesting</span></td>
+                <td>Historische Validierung vor Live-Trading</td>
+            </tr>
+            <tr>
+                <td><span class="highlight">Skalierbarkeit</span></td>
+                <td>Viele Märkte gleichzeitig überwachen</td>
+            </tr>
+            <tr>
+                <td><span class="highlight">Konsistenz</span></td>
+                <td>Reproduzierbare Ergebnisse bei gleichen Bedingungen</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Slide 5: Marktmikrostruktur -->
+    <div class="slide">
+        <h2>Marktmikrostruktur verstehen</h2>
+        <div class="box">
+            <h3>Das Order Book ist der Schlüssel!</h3>
+            <p style="font-size: 1.8rem;">Zeigt alle offenen Kauf- und Verkaufsaufträge in Echtzeit</p>
+        </div>
+        <ul style="margin-top: 2rem;">
+            <li><span class="highlight">Bid (Geldseite):</span> Kauforders - höchster Preis zuerst</li>
+            <li><span class="highlight">Ask (Briefseite):</span> Verkaufsorders - niedrigster Preis zuerst</li>
+            <li><span class="highlight">Spread:</span> Differenz zwischen Best Bid und Best Ask</li>
+            <li><span class="highlight">Mid-Price:</span> Theoretisch fairer Preis (Bid + Ask) / 2</li>
+            <li><span class="highlight">Markttiefe:</span> Liquidität auf verschiedenen Preislevels</li>
+        </ul>
+    </div>
+
+    <!-- Slide 6: Order Book Beispiel -->
+    <div class="slide">
+        <h2>Order Book - Beispiel AAPL</h2>
+        <table style="font-size: 1.6rem;">
+            <tr>
+                <th colspan="2" style="background: rgba(239, 68, 68, 0.3);">Asks (Verkäufer)</th>
+            </tr>
+            <tr>
+                <td>$150.15</td>
+                <td>150 Stück</td>
+            </tr>
+            <tr>
+                <td>$150.10</td>
+                <td>200 Stück</td>
+            </tr>
+            <tr>
+                <td style="background: rgba(34, 197, 94, 0.2);">$150.05 ← Best Ask</td>
+                <td>100 Stück</td>
+            </tr>
+            <tr>
+                <td style="text-align: center;" colspan="2"><strong>SPREAD: $0.05</strong></td>
+            </tr>
+            <tr>
+                <td style="background: rgba(34, 197, 94, 0.2);">$150.00 ← Best Bid</td>
+                <td>100 Stück</td>
+            </tr>
+            <tr>
+                <td>$149.95</td>
+                <td>200 Stück</td>
+            </tr>
+            <tr>
+                <td>$149.90</td>
+                <td>150 Stück</td>
+            </tr>
+            <tr>
+                <th colspan="2" style="background: rgba(34, 197, 94, 0.3);">Bids (Käufer)</th>
+            </tr>
+        </table>
+        <p style="font-size: 1.6rem; margin-top: 2rem;">Mid-Price: <span class="highlight">$150.025</span></p>
+    </div>
+
+    <!-- Slide 7: Order-Typen -->
+    <div class="slide">
+        <h2>Order-Typen im Detail</h2>
+        <ul>
+            <li><span class="highlight">Market Order:</span><br>
+                <span style="font-size: 1.5rem;">Sofortige Ausführung zum besten Preis - Geschwindigkeit > Preis</span></li>
+            <li><span class="highlight">Limit Order:</span><br>
+                <span style="font-size: 1.5rem;">Ausführung nur zu bestimmtem Preis oder besser - Preiskontrolle</span></li>
+            <li><span class="highlight">Stop Order:</span><br>
+                <span style="font-size: 1.5rem;">Wird zu Market Order bei Trigger - Stop-Loss, Breakouts</span></li>
+            <li><span class="highlight">Stop-Limit:</span><br>
+                <span style="font-size: 1.5rem;">Limit Order nach Stop-Trigger - Kontrolle über Worst-Case</span></li>
+            <li><span class="highlight">Iceberg Order:</span><br>
+                <span style="font-size: 1.5rem;">Große Order in kleinen Teilen - Market-Impact minimieren</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 8: TWAP Strategie -->
+    <div class="slide">
+        <h2>TWAP - Time-Weighted Average Price</h2>
+        <div class="box">
+            <h3>Ziel: Große Order über Zeit verteilen</h3>
+            <p style="font-size: 1.8rem;">Minimiert Markt-Impact durch gleichmäßige Verteilung</p>
+        </div>
+        <ul style="margin-top: 2rem;">
+            <li><span class="highlight">Prinzip:</span> Gleichmäßige Verteilung über Zeitraum</li>
+            <li><span class="highlight">Beispiel:</span> 10.000 Aktien in 60 Minuten</li>
+            <li><span class="highlight">Slices:</span> Alle 5 Minuten 833 Aktien kaufen (12 Slices)</li>
+            <li><span class="highlight">Vorteil:</span> Einfach, vorhersagbar</li>
+            <li><span class="highlight">Nachteil:</span> Ignoriert Liquiditätsprofil</li>
+        </ul>
+    </div>
+
+    <!-- Slide 9: VWAP Strategie -->
+    <div class="slide">
+        <h2>VWAP - Volume-Weighted Average Price</h2>
+        <div class="box">
+            <h3>Ziel: Mit dem Marktvolumen handeln</h3>
+            <p style="font-size: 1.8rem;">Orientiert sich am typischen Volumen-Profil des Tages</p>
+        </div>
+        <ul style="margin-top: 2rem;">
+            <li><span class="highlight">Prinzip:</span> Mehr handeln wenn Markt liquide ist</li>
+            <li><span class="highlight">Volumen-Profil:</span> U-Form (hoch morgens/nachmittags, niedrig mittags)</li>
+            <li><span class="highlight">09:30 Uhr:</span> 25% der Order (hohe Liquidität)</li>
+            <li><span class="highlight">12:00 Uhr:</span> 5% der Order (niedrige Liquidität)</li>
+            <li><span class="highlight">Vorteil:</span> Besser als TWAP, weniger Market-Impact</li>
+        </ul>
+    </div>
+
+    <!-- Slide 10: Implementation Shortfall -->
+    <div class="slide">
+        <h2>Implementation Shortfall (IS)</h2>
+        <div class="box">
+            <h3>Ziel: Kosten zwischen Entscheidung und Ausführung minimieren</h3>
+            <p style="font-size: 1.8rem;">Balanciert Markt-Impact und Risiko von Preisbewegungen</p>
+        </div>
+        <ul style="margin-top: 2rem;">
+            <li><span class="highlight">Shortfall-Komponenten:</span></li>
+            <li style="font-size: 1.6rem; margin-left: 3rem;">Delay Cost: Preis bewegt sich während wir warten</li>
+            <li style="font-size: 1.6rem; margin-left: 3rem;">Market Impact Cost: Unsere Order bewegt den Preis</li>
+            <li style="font-size: 1.6rem; margin-left: 3rem;">Opportunity Cost: Unausgeführte Menge</li>
+            <li><span class="highlight">Optimierung:</span> Trade-off zwischen Urgency und Risk Aversion</li>
+        </ul>
+    </div>
+
+    <!-- Slide 11: Vergleich der Strategien -->
+    <div class="slide">
+        <h2>TWAP vs. VWAP vs. IS</h2>
+        <table>
+            <tr>
+                <th></th>
+                <th>TWAP</th>
+                <th>VWAP</th>
+                <th>IS</th>
+            </tr>
+            <tr>
+                <td><strong>Komplexität</strong></td>
+                <td>Niedrig</td>
+                <td>Mittel</td>
+                <td>Hoch</td>
+            </tr>
+            <tr>
+                <td><strong>Markt-Impact</strong></td>
+                <td>Mittel</td>
+                <td>Niedrig</td>
+                <td>Optimiert</td>
+            </tr>
+            <tr>
+                <td><strong>Flexibilität</strong></td>
+                <td>Starr</td>
+                <td>Mittel</td>
+                <td>Hoch adaptiv</td>
+            </tr>
+            <tr>
+                <td><strong>Use Case</strong></td>
+                <td>Standard Orders</td>
+                <td>Große Orders</td>
+                <td>Institutionell</td>
+            </tr>
+            <tr>
+                <td><strong>Kosten</strong></td>
+                <td>Am höchsten</td>
+                <td>Mittel</td>
+                <td>Am niedrigsten</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Slide 12: Backtesting -->
+    <div class="slide">
+        <h2>Backtesting ist essentiell!</h2>
+        <div class="success-box">
+            <h3>Warum Backtesting?</h3>
+            <ul style="font-size: 1.6rem;">
+                <li>Validiere Strategie vor echtem Geld</li>
+                <li>Verstehe historische Performance</li>
+                <li>Identifiziere Schwächen und Risiken</li>
+                <li>Optimiere Parameter</li>
+            </ul>
+        </div>
+        <ul style="margin-top: 2rem;">
+            <li><span class="highlight">Daten:</span> Historische OHLCV (Open, High, Low, Close, Volume)</li>
+            <li><span class="highlight">Simulation:</span> Order-Ausführung nachbilden</li>
+            <li><span class="highlight">Metriken:</span> Return, Sharpe Ratio, Max Drawdown</li>
+        </ul>
+    </div>
+
+    <!-- Slide 13: Backtesting Metriken -->
+    <div class="slide">
+        <h2>Wichtige Backtesting Metriken</h2>
+        <ul>
+            <li><span class="highlight">Total Return:</span><br>
+                <span style="font-size: 1.5rem;">Gesamtrendite in Prozent</span></li>
+            <li><span class="highlight">Sharpe Ratio:</span><br>
+                <span style="font-size: 1.5rem;">Return pro Einheit Risiko (> 1 gut, > 2 sehr gut)</span></li>
+            <li><span class="highlight">Maximum Drawdown:</span><br>
+                <span style="font-size: 1.5rem;">Größter Peak-to-Trough Verlust</span></li>
+            <li><span class="highlight">Win Rate:</span><br>
+                <span style="font-size: 1.5rem;">Prozentsatz profitabler Trades</span></li>
+            <li><span class="highlight">Profit Factor:</span><br>
+                <span style="font-size: 1.5rem;">Gewinnsumme / Verlustsumme</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 14: Backtesting Pitfalls -->
+    <div class="slide">
+        <h2>Backtesting Fallstricke vermeiden!</h2>
+        <div class="warning-box">
+            <h3>Häufige Fehler:</h3>
+            <ul style="font-size: 1.6rem;">
+                <li><span class="highlight">Look-Ahead Bias:</span> Niemals zukünftige Daten verwenden!</li>
+                <li><span class="highlight">Survivorship Bias:</span> Delisted Unternehmen einbeziehen</li>
+                <li><span class="highlight">Overfitting:</span> Zu viele Parameter, zu wenig Daten</li>
+                <li><span class="highlight">Kosten ignorieren:</span> Spreads, Kommissionen, Slippage berücksichtigen</li>
+                <li><span class="highlight">Market Impact ignorieren:</span> Bei großen Orders wichtig</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Slide 15: Zusammenfassung -->
+    <div class="slide">
+        <h2>Zusammenfassung</h2>
+        <div class="box">
+            <h3>Key Takeaways:</h3>
+            <ul style="font-size: 1.6rem;">
+                <li>Algo-Trading automatisiert Entscheidungen und Ausführungen</li>
+                <li>Order Book verstehen ist fundamental wichtig</li>
+                <li>TWAP: Zeitbasiert, einfach aber höhere Kosten</li>
+                <li>VWAP: Volumenbasiert, besser für große Orders</li>
+                <li>IS: Optimiert Trade-off zwischen Impact und Timing</li>
+                <li>Backtesting ist essentiell, aber Vorsicht vor Bias!</li>
+                <li>Transaction Costs und Market Impact IMMER berücksichtigen</li>
+                <li>Out-of-Sample Testing durchführen</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="slide-number"></div>
+    <div class="slide-nav">
+        <button onclick="prev()" id="prevBtn">← Zurück</button>
+        <button onclick="next()" id="nextBtn">Weiter →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideNumber = document.querySelector('.slide-number');
+
+        function updateSlideNumber() {
+            slideNumber.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function showSlide(n) {
+            slides.forEach(s => s.classList.add('hidden'));
+            slides[n].classList.remove('hidden');
+            updateSlideNumber();
+            updateButtons();
+        }
+
+        function next() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') next();
+            if (e.key === 'ArrowLeft') prev();
+        });
+
+        showSlide(0);
+    </script>
+</body>
+</html>

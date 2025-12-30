@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lösungen Tag 6 - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>✅ Lösungen Tag 6: Praktische Implementierung</h1>
+        <div class="module-meta">
+            <span>🚀 MLOps</span>
+            <span>⚖️ Fairness</span>
+            <span>📋 Best Practices</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Übung 1: MLOps Pipeline mit MLflow</h2>
+
+        <div class="code-block">
+<code>"""
+Lösung: MLOps Pipeline für Credit Scoring
+"""
+
+import mlflow
+import mlflow.sklearn
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import roc_auc_score, precision_score, recall_score
+import pandas as pd
+import numpy as np
+
+class CreditScoringMLOps:
+    """MLOps Pipeline für Credit Scoring Modelle"""
+
+    def __init__(self, experiment_name="credit_scoring"):
+        mlflow.set_experiment(experiment_name)
+        self.model = None
+        self.run_id = None
+
+    def train_and_log(self, X, y, params=None):
+        """Trainiert Modell und loggt alles in MLflow"""
+
+        if params is None:
+            params = {
+                'n_estimators': 100,
+                'max_depth': 5,
+                'learning_rate': 0.1,
+                'random_state': 42
+            }
+
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y, test_size=0.2, random_state=42, stratify=y
+        )
+
+        with mlflow.start_run() as run:
+            self.run_id = run.info.run_id
+
+            # Parameter loggen
+            mlflow.log_params(params)
+
+            # Modell trainieren
+            self.model = GradientBoostingClassifier(**params)
+            self.model.fit(X_train, y_train)
+
+            # Metriken berechnen
+            y_pred = self.model.predict(X_test)
+            y_prob = self.model.predict_proba(X_test)[:, 1]
+
+            metrics = {
+                'auc_roc': roc_auc_score(y_test, y_prob),
+                'precision': precision_score(y_test, y_pred),
+                'recall': recall_score(y_test, y_pred),
+                'gini': 2 * roc_auc_score(y_test, y_prob) - 1
+            }
+
+            # Metriken loggen
+            mlflow.log_metrics(metrics)
+
+            # Feature Importance loggen
+            importance = pd.DataFrame({
+                'feature': X.columns,
+                'importance': self.model.feature_importances_
+            }).sort_values('importance', ascending=False)
+
+            importance.to_csv('feature_importance.csv', index=False)
+            mlflow.log_artifact('feature_importance.csv')
+
+            # Modell speichern
+            mlflow.sklearn.log_model(
+                self.model,
+                "credit_scoring_model",
+                registered_model_name="CreditScoringProd"
+            )
+
+            print(f"Run ID: {self.run_id}")
+            print(f"Metrics: {metrics}")
+
+        return metrics
+
+    def load_production_model(self, model_name="CreditScoringProd", stage="Production"):
+        """Lädt Produktionsmodell"""
+
+        model_uri = f"models:/{model_name}/{stage}"
+        self.model = mlflow.sklearn.load_model(model_uri)
+
+        return self.model
+
+    def promote_to_production(self, run_id, model_name="CreditScoringProd"):
+        """Befördert Modell zu Production"""
+
+        client = mlflow.tracking.MlflowClient()
+
+        # Modell-Version finden
+        model_version = client.get_latest_versions(model_name, stages=["None"])[0]
+
+        # Zu Staging befördern
+        client.transition_model_version_stage(
+            name=model_name,
+            version=model_version.version,
+            stage="Staging"
+        )
+
+        # Nach Validierung zu Production
+        client.transition_model_version_stage(
+            name=model_name,
+            version=model_version.version,
+            stage="Production"
+        )
+
+        print(f"Model {model_name} v{model_version.version} promoted to Production")
+
+# ERWARTETE AUSGABE:
+"""
+MLflow Experiment: credit_scoring
+Run ID: a1b2c3d4e5f6...
+
+Logged Parameters:
+  - n_estimators: 100
+  - max_depth: 5
+  - learning_rate: 0.1
+
+Logged Metrics:
+  - auc_roc: 0.847
+  - precision: 0.72
+  - recall: 0.68
+  - gini: 0.694
+
+Model registered: CreditScoringProd v3
+Stage: Production
+"""
+</code>
+        </div>
+
+        <h2>Übung 2: Fairness-Analyse für Kreditmodelle</h2>
+
+        <div class="code-block">
+<code>"""
+Lösung: Fairness-Analyse und Bias-Erkennung
+"""
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import confusion_matrix
+
+class FairnessAnalyzer:
+    """Fairness-Analyse für ML-Modelle im Finanzbereich"""
+
+    def __init__(self, protected_attributes):
+        """
+        protected_attributes: Liste der zu schützenden Merkmale
+        z.B. ['gender', 'age_group', 'ethnicity']
+        """
+        self.protected_attributes = protected_attributes
+
+    def demographic_parity(self, y_pred, protected_feature):
+        """
+        Demographic Parity: Positive Rate sollte für alle Gruppen gleich sein
+        """
+
+        groups = protected_feature.unique()
+        positive_rates = {}
+
+        for group in groups:
+            mask = protected_feature == group
+            positive_rates[group] = y_pred[mask].mean()
+
+        max_rate = max(positive_rates.values())
+        min_rate = min(positive_rates.values())
+
+        disparity = max_rate - min_rate
+        ratio = min_rate / max_rate if max_rate > 0 else 0
+
+        return {
+            'metric': 'Demographic Parity',
+            'positive_rates': positive_rates,
+            'disparity': disparity,
+            'ratio': ratio,
+            'fair': ratio >= 0.8  # 80% Rule
+        }
+
+    def equalized_odds(self, y_true, y_pred, protected_feature):
+        """
+        Equalized Odds: TPR und FPR sollten für alle Gruppen gleich sein
+        """
+
+        groups = protected_feature.unique()
+        tpr_rates = {}
+        fpr_rates = {}
+
+        for group in groups:
+            mask = protected_feature == group
+            tn, fp, fn, tp = confusion_matrix(y_true[mask], y_pred[mask]).ravel()
+
+            tpr_rates[group] = tp / (tp + fn) if (tp + fn) > 0 else 0
+            fpr_rates[group] = fp / (fp + tn) if (fp + tn) > 0 else 0
+
+        tpr_disparity = max(tpr_rates.values()) - min(tpr_rates.values())
+        fpr_disparity = max(fpr_rates.values()) - min(fpr_rates.values())
+
+        return {
+            'metric': 'Equalized Odds',
+            'tpr_rates': tpr_rates,
+            'fpr_rates': fpr_rates,
+            'tpr_disparity': tpr_disparity,
+            'fpr_disparity': fpr_disparity,
+            'fair': tpr_disparity < 0.1 and fpr_disparity < 0.1
+        }
+
+    def disparate_impact(self, y_pred, protected_feature, privileged_group):
+        """
+        Disparate Impact Ratio: Verhältnis der positiven Raten
+        """
+
+        privileged_mask = protected_feature == privileged_group
+        unprivileged_mask = ~privileged_mask
+
+        privileged_rate = y_pred[privileged_mask].mean()
+        unprivileged_rate = y_pred[unprivileged_mask].mean()
+
+        ratio = unprivileged_rate / privileged_rate if privileged_rate > 0 else 0
+
+        return {
+            'metric': 'Disparate Impact',
+            'privileged_rate': privileged_rate,
+            'unprivileged_rate': unprivileged_rate,
+            'ratio': ratio,
+            'fair': 0.8 <= ratio <= 1.25  # 80% Rule
+        }
+
+    def full_fairness_report(self, y_true, y_pred, df):
+        """Vollständiger Fairness-Report"""
+
+        report = {
+            'summary': {},
+            'details': {}
+        }
+
+        for attr in self.protected_attributes:
+            if attr not in df.columns:
+                continue
+
+            protected_feature = df[attr]
+
+            dp = self.demographic_parity(y_pred, protected_feature)
+            eo = self.equalized_odds(y_true, y_pred, protected_feature)
+
+            report['details'][attr] = {
+                'demographic_parity': dp,
+                'equalized_odds': eo
+            }
+
+            report['summary'][attr] = {
+                'dp_fair': dp['fair'],
+                'eo_fair': eo['fair'],
+                'overall_fair': dp['fair'] and eo['fair']
+            }
+
+        # Gesamtbewertung
+        all_fair = all(
+            report['summary'][attr]['overall_fair']
+            for attr in report['summary']
+        )
+
+        report['overall_assessment'] = {
+            'fair': all_fair,
+            'recommendation': 'Model approved' if all_fair else 'Bias mitigation required'
+        }
+
+        return report
+
+# ERWARTETE AUSGABE:
+"""
+FAIRNESS REPORT
+===============
+
+Protected Attribute: gender
+---------------------------
+Demographic Parity:
+  - Male: 72.3% Genehmigungsrate
+  - Female: 68.1% Genehmigungsrate
+  - Disparity: 4.2%
+  - Ratio: 0.94
+  - Status: ✓ FAIR
+
+Equalized Odds:
+  - TPR Male: 0.75 | TPR Female: 0.71
+  - FPR Male: 0.12 | FPR Female: 0.14
+  - Status: ✓ FAIR
+
+Protected Attribute: age_group
+------------------------------
+Demographic Parity:
+  - Under 25: 58.2% Genehmigungsrate
+  - 25-50: 74.5% Genehmigungsrate
+  - Over 50: 71.3% Genehmigungsrate
+  - Status: ⚠ BIAS DETECTED
+
+OVERALL ASSESSMENT: Bias mitigation required
+"""
+</code>
+        </div>
+
+        <h2>Übung 3: Model Monitoring Dashboard</h2>
+
+        <div class="code-block">
+<code>"""
+Lösung: Production Model Monitoring
+"""
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+from datetime import datetime, timedelta
+import json
+
+class ModelMonitor:
+    """Monitoring für Production ML Models"""
+
+    def __init__(self, baseline_data, baseline_predictions):
+        self.baseline_data = baseline_data
+        self.baseline_predictions = baseline_predictions
+        self.alerts = []
+
+    def calculate_psi(self, expected, actual, bins=10):
+        """
+        Population Stability Index (PSI)
+        Misst Verschiebung der Score-Verteilung
+        """
+
+        # Binning basierend auf Expected
+        breakpoints = np.percentile(expected, np.linspace(0, 100, bins + 1))
+        breakpoints[0] = -np.inf
+        breakpoints[-1] = np.inf
+
+        expected_counts = np.histogram(expected, bins=breakpoints)[0]
+        actual_counts = np.histogram(actual, bins=breakpoints)[0]
+
+        # Proportionen
+        expected_props = expected_counts / len(expected)
+        actual_props = actual_counts / len(actual)
+
+        # Kleine Werte vermeiden
+        expected_props = np.maximum(expected_props, 0.0001)
+        actual_props = np.maximum(actual_props, 0.0001)
+
+        # PSI berechnen
+        psi = np.sum(
+            (actual_props - expected_props) *
+            np.log(actual_props / expected_props)
+        )
+
+        return psi
+
+    def detect_data_drift(self, current_data, threshold=0.05):
+        """Erkennt Feature Drift"""
+
+        drift_report = {}
+
+        for column in self.baseline_data.columns:
+            if self.baseline_data[column].dtype in ['int64', 'float64']:
+                # KS-Test für numerische Features
+                statistic, p_value = stats.ks_2samp(
+                    self.baseline_data[column],
+                    current_data[column]
+                )
+
+                drift_report[column] = {
+                    'test': 'KS-Test',
+                    'statistic': statistic,
+                    'p_value': p_value,
+                    'drift_detected': p_value < threshold
+                }
+
+        return drift_report
+
+    def detect_prediction_drift(self, current_predictions, threshold=0.1):
+        """Erkennt Model Drift anhand der Predictions"""
+
+        psi = self.calculate_psi(
+            self.baseline_predictions,
+            current_predictions
+        )
+
+        status = 'STABLE'
+        if psi > 0.25:
+            status = 'CRITICAL'
+            self.alerts.append({
+                'type': 'PREDICTION_DRIFT',
+                'severity': 'HIGH',
+                'message': f'Critical PSI: {psi:.3f}'
+            })
+        elif psi > 0.1:
+            status = 'WARNING'
+            self.alerts.append({
+                'type': 'PREDICTION_DRIFT',
+                'severity': 'MEDIUM',
+                'message': f'Elevated PSI: {psi:.3f}'
+            })
+
+        return {
+            'psi': psi,
+            'status': status,
+            'threshold': threshold
+        }
+
+    def performance_monitoring(self, y_true, y_pred, baseline_metrics):
+        """Überwacht Model Performance"""
+
+        from sklearn.metrics import roc_auc_score, precision_score, recall_score
+
+        current_metrics = {
+            'auc_roc': roc_auc_score(y_true, y_pred),
+            'precision': precision_score(y_true, (y_pred > 0.5).astype(int)),
+            'recall': recall_score(y_true, (y_pred > 0.5).astype(int))
+        }
+
+        degradation = {}
+        for metric, value in current_metrics.items():
+            baseline = baseline_metrics.get(metric, value)
+            change = (value - baseline) / baseline * 100
+
+            degradation[metric] = {
+                'current': value,
+                'baseline': baseline,
+                'change_percent': change,
+                'degraded': change < -5  # >5% Verschlechterung
+            }
+
+            if change < -10:
+                self.alerts.append({
+                    'type': 'PERFORMANCE_DEGRADATION',
+                    'severity': 'HIGH',
+                    'message': f'{metric} dropped by {abs(change):.1f}%'
+                })
+
+        return degradation
+
+    def generate_report(self, current_data, current_predictions,
+                       y_true=None, baseline_metrics=None):
+        """Generiert vollständigen Monitoring Report"""
+
+        report = {
+            'timestamp': datetime.now().isoformat(),
+            'data_drift': self.detect_data_drift(current_data),
+            'prediction_drift': self.detect_prediction_drift(current_predictions),
+            'alerts': self.alerts
+        }
+
+        if y_true is not None and baseline_metrics is not None:
+            report['performance'] = self.performance_monitoring(
+                y_true, current_predictions, baseline_metrics
+            )
+
+        # Drifted Features zählen
+        drifted_features = sum(
+            1 for v in report['data_drift'].values()
+            if v['drift_detected']
+        )
+
+        report['summary'] = {
+            'total_features': len(report['data_drift']),
+            'drifted_features': drifted_features,
+            'prediction_status': report['prediction_drift']['status'],
+            'total_alerts': len(self.alerts)
+        }
+
+        return report
+
+# ERWARTETE AUSGABE:
+"""
+MODEL MONITORING REPORT
+=======================
+Timestamp: 2025-12-30T14:30:00
+
+DATA DRIFT ANALYSIS
+-------------------
+Total Features: 15
+Drifted Features: 3 (20%)
+
+Significant Drift Detected:
+  - income: KS=0.12, p<0.001 ⚠
+  - credit_utilization: KS=0.08, p=0.023 ⚠
+  - debt_to_income: KS=0.09, p=0.015 ⚠
+
+PREDICTION DRIFT
+----------------
+PSI: 0.18
+Status: WARNING
+Threshold: 0.10
+
+PERFORMANCE METRICS
+-------------------
+AUC-ROC: 0.82 (Baseline: 0.85, -3.5%)
+Precision: 0.70 (Baseline: 0.72, -2.8%)
+Recall: 0.65 (Baseline: 0.68, -4.4%)
+
+ALERTS (2)
+----------
+⚠ PREDICTION_DRIFT: Elevated PSI: 0.180
+⚠ DATA_DRIFT: 3 features show significant drift
+"""
+</code>
+        </div>
+
+        <h2>Übung 4: End-to-End Projekt</h2>
+
+        <div class="info-box">
+            <strong>Abschlussprojekt:</strong> Implementieren Sie ein vollständiges Credit Scoring System mit allen gelernten Komponenten.
+        </div>
+
+        <div class="code-block">
+<code>"""
+Lösung: End-to-End Credit Scoring System
+"""
+
+# Projektstruktur
+PROJECT_STRUCTURE = """
+credit_scoring_system/
+├── src/
+│   ├── data/
+│   │   ├── data_loader.py
+│   │   ├── feature_engineering.py
+│   │   └── data_validation.py
+│   ├── models/
+│   │   ├── trainer.py
+│   │   ├── predictor.py
+│   │   └── explainer.py
+│   ├── monitoring/
+│   │   ├── drift_detector.py
+│   │   ├── performance_monitor.py
+│   │   └── alerting.py
+│   ├── fairness/
+│   │   ├── bias_detector.py
+│   │   └── mitigation.py
+│   └── api/
+│       ├── main.py
+│       └── schemas.py
+├── tests/
+│   ├── test_data.py
+│   ├── test_models.py
+│   └── test_fairness.py
+├── configs/
+│   ├── model_config.yaml
+│   └── monitoring_config.yaml
+├── notebooks/
+│   ├── 01_eda.ipynb
+│   └── 02_model_development.ipynb
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+└── README.md
+"""
+
+# FastAPI Endpoint
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from typing import Optional
+
+app = FastAPI(title="Credit Scoring API")
+
+class CreditApplication(BaseModel):
+    customer_id: str
+    age: int
+    income: float
+    employment_years: float
+    credit_score: int
+    existing_loans: int
+    loan_amount: float
+    loan_purpose: str
+
+class CreditDecision(BaseModel):
+    customer_id: str
+    decision: str
+    probability_of_default: float
+    credit_score: int
+    explanation: dict
+    timestamp: str
+
+@app.post("/predict", response_model=CreditDecision)
+async def predict_credit_risk(application: CreditApplication):
+    """
+    Bewertet Kreditantrag und gibt Entscheidung zurück
+    """
+
+    # 1. Feature Engineering
+    features = feature_engineer.transform(application.dict())
+
+    # 2. Prediction
+    pd_score = model.predict_proba([features])[0, 1]
+
+    # 3. Decision Logic
+    if pd_score < 0.3:
+        decision = "APPROVED"
+        credit_score = int(600 + (0.3 - pd_score) * 500)
+    elif pd_score < 0.5:
+        decision = "MANUAL_REVIEW"
+        credit_score = int(500 + (0.5 - pd_score) * 200)
+    else:
+        decision = "DECLINED"
+        credit_score = int(300 + (1 - pd_score) * 200)
+
+    # 4. Explainability
+    explanation = explainer.explain(features)
+
+    # 5. Audit Logging
+    audit_logger.log(
+        customer_id=application.customer_id,
+        decision=decision,
+        pd=pd_score,
+        explanation=explanation
+    )
+
+    # 6. Monitoring
+    monitor.track_prediction(pd_score, features)
+
+    return CreditDecision(
+        customer_id=application.customer_id,
+        decision=decision,
+        probability_of_default=pd_score,
+        credit_score=credit_score,
+        explanation=explanation,
+        timestamp=datetime.now().isoformat()
+    )
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy", "model_version": "1.0.0"}
+
+@app.get("/metrics")
+async def get_metrics():
+    return monitor.get_current_metrics()
+
+# ERWARTETE API RESPONSE:
+"""
+POST /predict
+
+Request:
+{
+    "customer_id": "CUST-12345",
+    "age": 35,
+    "income": 65000,
+    "employment_years": 5,
+    "credit_score": 720,
+    "existing_loans": 1,
+    "loan_amount": 25000,
+    "loan_purpose": "home_improvement"
+}
+
+Response:
+{
+    "customer_id": "CUST-12345",
+    "decision": "APPROVED",
+    "probability_of_default": 0.12,
+    "credit_score": 690,
+    "explanation": {
+        "top_factors": [
+            {"feature": "credit_score", "impact": -0.15, "direction": "positive"},
+            {"feature": "income", "impact": -0.08, "direction": "positive"},
+            {"feature": "employment_years", "impact": -0.05, "direction": "positive"}
+        ],
+        "text": "Genehmigt aufgrund guter Kreditwürdigkeit..."
+    },
+    "timestamp": "2025-12-30T14:30:00"
+}
+"""
+</code>
+        </div>
+
+        <div class="success-box">
+            <strong>✅ Zusammenfassung Tag 6 & Gesamtkurs:</strong>
+            <ul>
+                <li>MLOps Pipeline mit MLflow für Model Lifecycle Management</li>
+                <li>Fairness-Analyse mit Demographic Parity und Equalized Odds</li>
+                <li>Production Monitoring mit PSI und Drift Detection</li>
+                <li>End-to-End System mit FastAPI, Explainability und Audit</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <strong>🎓 Herzlichen Glückwunsch!</strong>
+            <p>Sie haben den FinAI Academy Kurs abgeschlossen. Sie verfügen nun über fundierte Kenntnisse in:</p>
+            <ul>
+                <li>Machine Learning für Finanzanwendungen</li>
+                <li>Credit Scoring und Risikomanagement</li>
+                <li>Fraud Detection und AML</li>
+                <li>Algorithmischer Handel und Portfolio-Optimierung</li>
+                <li>RegTech und Compliance</li>
+                <li>Kundenservice und Personalisierung</li>
+                <li>MLOps, Fairness und Production Deployment</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="../tag5/index.html" class="nav-button">← Tag 5 Lösungen</a>
+            <a href="../../index.html" class="nav-button">Zur Kursübersicht →</a>
+        </div>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

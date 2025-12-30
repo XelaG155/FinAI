@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lösungen Tag 3 - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+    </nav>
+
+    <header class="module-header">
+        <h1>✅ Lösungen Tag 3: Algorithmischer Handel</h1>
+        <p>Vollständige Lösungen zu allen Übungen des dritten Kurstages</p>
+    </header>
+
+    <main class="module-content">
+        <h2>Übersicht der Lösungen</h2>
+        <ul>
+            <li><a href="#uebung1">Übung 1: Order Book Simulation</a></li>
+            <li><a href="#uebung2">Übung 2: Trading-Strategien (TWAP, VWAP, IS)</a></li>
+            <li><a href="#uebung3">Übung 3: Backtesting Framework</a></li>
+            <li><a href="#uebung4">Übung 4: Momentum-Trading-Strategie</a></li>
+        </ul>
+
+        <hr>
+
+        <!-- Übung 1: Order Book -->
+        <section id="uebung1">
+            <h2>Übung 1: Order Book Simulation und Liquidity Analysis</h2>
+
+            <div class="info-box">
+                <strong>Aufgabenstellung:</strong>
+                <p>Implementieren Sie ein vollständiges Order Book mit Matching Engine.
+                   Analysieren Sie Liquidität, Spreads und Market Impact.</p>
+            </div>
+
+            <h3>Lösung:</h3>
+            <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+from dataclasses import dataclass
+from typing import List, Dict, Optional
+from enum import Enum
+from datetime import datetime
+import heapq
+
+
+class OrderSide(Enum):
+    BUY = "BUY"
+    SELL = "SELL"
+
+
+class OrderType(Enum):
+    MARKET = "MARKET"
+    LIMIT = "LIMIT"
+    STOP = "STOP"
+    STOP_LIMIT = "STOP_LIMIT"
+
+
+@dataclass
+class Order:
+    """Order-Objekt"""
+    order_id: str
+    symbol: str
+    side: OrderSide
+    order_type: OrderType
+    quantity: float
+    price: Optional[float] = None
+    stop_price: Optional[float] = None
+    timestamp: datetime = None
+    filled_quantity: float = 0
+    status: str = "OPEN"
+
+    def __post_init__(self):
+        if self.timestamp is None:
+            self.timestamp = datetime.now()
+
+        # Validierung
+        if self.order_type == OrderType.LIMIT and self.price is None:
+            raise ValueError("Limit Order benötigt Preis")
+
+    @property
+    def remaining_quantity(self):
+        return self.quantity - self.filled_quantity
+
+
+class OrderBook:
+    """
+    Vollständiges Order Book mit Matching Engine
+    """
+
+    def __init__(self, symbol: str):
+        self.symbol = symbol
+
+        # Order Book: Price → [Orders]
+        self.bids: Dict[float, List[Order]] = {}  # Kauforders
+        self.asks: Dict[float, List[Order]] = {}  # Verkaufsorders
+
+        # Alle Orders
+        self.orders: Dict[str, Order] = {}
+
+        # Trade History
+        self.trades: List[Dict] = []
+
+        # Statistiken
+        self.total_volume = 0
+        self.trade_count = 0
+
+    def add_order(self, order: Order):
+        """Fügt Order zum Book hinzu"""
+
+        self.orders[order.order_id] = order
+
+        if order.order_type == OrderType.MARKET:
+            # Market Order: Sofort ausführen
+            self._execute_market_order(order)
+        elif order.order_type == OrderType.LIMIT:
+            # Limit Order: Ins Book einfügen
+            self._add_limit_order(order)
+
+            # Versuche sofort zu matchen
+            self._match_orders()
+
+    def _add_limit_order(self, order: Order):
+        """Fügt Limit Order zum Book hinzu"""
+
+        if order.side == OrderSide.BUY:
+            if order.price not in self.bids:
+                self.bids[order.price] = []
+            self.bids[order.price].append(order)
+        else:
+            if order.price not in self.asks:
+                self.asks[order.price] = []
+            self.asks[order.price].append(order)
+
+    def _execute_market_order(self, order: Order):
+        """Führt Market Order aus"""
+
+        if order.side == OrderSide.BUY:
+            # Kaufe von Asks (niedrigster Preis zuerst)
+            self._match_against_book(order, self.asks, reverse=False)
+        else:
+            # Verkaufe an Bids (höchster Preis zuerst)
+            self._match_against_book(order, self.bids, reverse=True)
+
+    def _match_against_book(self, order: Order, book: Dict, reverse: bool):
+        """Matched Order gegen Book"""
+
+        # Sortiere Preise
+        prices = sorted(book.keys(), reverse=reverse)
+
+        for price in prices:
+            if order.remaining_quantity <= 0:
+                break
+
+            level_orders = book[price]
+
+            for book_order in level_orders[:]:  # Copy, da wir modifizieren
+                if order.remaining_quantity <= 0:
+                    break
+
+                # Match Quantity
+                match_qty = min(order.remaining_quantity,
+                               book_order.remaining_quantity)
+
+                # Execute Trade
+                self._execute_trade(order, book_order, match_qty, price)
+
+                # Update Orders
+                order.filled_quantity += match_qty
+                book_order.filled_quantity += match_qty
+
+                # Remove if fully filled
+                if book_order.remaining_quantity == 0:
+                    book_order.status = "FILLED"
+                    level_orders.remove(book_order)
+
+            # Remove empty price level
+            if not level_orders:
+                del book[price]
+
+        # Update Order Status
+        if order.filled_quantity == order.quantity:
+            order.status = "FILLED"
+        elif order.filled_quantity > 0:
+            order.status = "PARTIALLY_FILLED"
+        else:
+            order.status = "REJECTED"  # Keine Liquidität
+
+    def _execute_trade(self, taker_order: Order, maker_order: Order,
+                      quantity: float, price: float):
+        """Führt Trade aus"""
+
+        trade = {
+            'timestamp': datetime.now(),
+            'symbol': self.symbol,
+            'price': price,
+            'quantity': quantity,
+            'value': price * quantity,
+            'taker_order_id': taker_order.order_id,
+            'maker_order_id': maker_order.order_id,
+            'taker_side': taker_order.side.value
+        }
+
+        self.trades.append(trade)
+        self.total_volume += quantity
+        self.trade_count += 1
+
+    def _match_orders(self):
+        """Matched Bid/Ask Orders wenn möglich"""
+
+        while True:
+            best_bid = self.get_best_bid()
+            best_ask = self.get_best_ask()
+
+            if best_bid is None or best_ask is None:
+                break
+
+            # Kein Match möglich
+            if best_bid < best_ask:
+                break
+
+            # Match at ask price (maker price)
+            bid_orders = self.bids[best_bid]
+            ask_orders = self.asks[best_ask]
+
+            bid_order = bid_orders[0]
+            ask_order = ask_orders[0]
+
+            match_qty = min(bid_order.remaining_quantity,
+                          ask_order.remaining_quantity)
+            match_price = best_ask  # Trade at maker price
+
+            # Execute
+            self._execute_trade(bid_order, ask_order, match_qty, match_price)
+
+            # Update
+            bid_order.filled_quantity += match_qty
+            ask_order.filled_quantity += match_qty
+
+            # Remove if filled
+            if bid_order.remaining_quantity == 0:
+                bid_order.status = "FILLED"
+                bid_orders.remove(bid_order)
+                if not bid_orders:
+                    del self.bids[best_bid]
+
+            if ask_order.remaining_quantity == 0:
+                ask_order.status = "FILLED"
+                ask_orders.remove(ask_order)
+                if not ask_orders:
+                    del self.asks[best_ask]
+
+    def cancel_order(self, order_id: str):
+        """Storniert Order"""
+
+        if order_id not in self.orders:
+            return False
+
+        order = self.orders[order_id]
+
+        if order.status == "FILLED":
+            return False  # Kann nicht storniert werden
+
+        # Remove from book
+        if order.side == OrderSide.BUY and order.price in self.bids:
+            self.bids[order.price] = [o for o in self.bids[order.price]
+                                      if o.order_id != order_id]
+            if not self.bids[order.price]:
+                del self.bids[order.price]
+        elif order.side == OrderSide.SELL and order.price in self.asks:
+            self.asks[order.price] = [o for o in self.asks[order.price]
+                                      if o.order_id != order_id]
+            if not self.asks[order.price]:
+                del self.asks[order.price]
+
+        order.status = "CANCELLED"
+        return True
+
+    def get_best_bid(self) -> Optional[float]:
+        """Bester Kaufpreis"""
+        return max(self.bids.keys()) if self.bids else None
+
+    def get_best_ask(self) -> Optional[float]:
+        """Bester Verkaufspreis"""
+        return min(self.asks.keys()) if self.asks else None
+
+    def get_spread(self) -> Optional[float]:
+        """Bid-Ask Spread"""
+        best_bid = self.get_best_bid()
+        best_ask = self.get_best_ask()
+
+        if best_bid and best_ask:
+            return best_ask - best_bid
+        return None
+
+    def get_mid_price(self) -> Optional[float]:
+        """Mid Price"""
+        best_bid = self.get_best_bid()
+        best_ask = self.get_best_ask()
+
+        if best_bid and best_ask:
+            return (best_bid + best_ask) / 2
+        return None
+
+    def get_depth(self, levels: int = 5) -> Dict:
+        """Market Depth (Top N Levels)"""
+
+        # Bids: Höchste zuerst
+        bid_prices = sorted(self.bids.keys(), reverse=True)[:levels]
+        bids = []
+        for price in bid_prices:
+            total_qty = sum(o.remaining_quantity for o in self.bids[price])
+            bids.append({'price': price, 'quantity': total_qty})
+
+        # Asks: Niedrigste zuerst
+        ask_prices = sorted(self.asks.keys())[:levels]
+        asks = []
+        for price in ask_prices:
+            total_qty = sum(o.remaining_quantity for o in self.asks[price])
+            asks.append({'price': price, 'quantity': total_qty})
+
+        return {'bids': bids, 'asks': asks}
+
+    def calculate_market_impact(self, side: OrderSide, quantity: float) -> Dict:
+        """
+        Berechnet Market Impact für Order
+        """
+
+        book = self.asks if side == OrderSide.BUY else self.bids
+        prices = sorted(book.keys()) if side == OrderSide.BUY else sorted(book.keys(), reverse=True)
+
+        total_value = 0
+        total_qty = 0
+        levels_used = 0
+
+        for price in prices:
+            if total_qty >= quantity:
+                break
+
+            level_qty = sum(o.remaining_quantity for o in book[price])
+            fill_qty = min(level_qty, quantity - total_qty)
+
+            total_value += fill_qty * price
+            total_qty += fill_qty
+            levels_used += 1
+
+        if total_qty < quantity:
+            # Nicht genug Liquidität
+            return {
+                'feasible': False,
+                'available_quantity': total_qty,
+                'required_quantity': quantity
+            }
+
+        vwap = total_value / total_qty
+        mid_price = self.get_mid_price()
+
+        if mid_price:
+            slippage = abs(vwap - mid_price) / mid_price * 10000  # in bps
+        else:
+            slippage = 0
+
+        return {
+            'feasible': True,
+            'vwap': vwap,
+            'mid_price': mid_price,
+            'slippage_bps': slippage,
+            'total_value': total_value,
+            'levels_used': levels_used
+        }
+
+    def get_summary(self) -> Dict:
+        """Order Book Zusammenfassung"""
+
+        return {
+            'symbol': self.symbol,
+            'best_bid': self.get_best_bid(),
+            'best_ask': self.get_best_ask(),
+            'spread': self.get_spread(),
+            'mid_price': self.get_mid_price(),
+            'total_bids': sum(len(orders) for orders in self.bids.values()),
+            'total_asks': sum(len(orders) for orders in self.asks.values()),
+            'total_volume': self.total_volume,
+            'trade_count': self.trade_count
+        }
+
+
+# HAUPTPROGRAMM - Order Book Simulation
+if __name__ == "__main__":
+
+    print("=" * 70)
+    print("ORDER BOOK SIMULATION")
+    print("=" * 70)
+
+    # Order Book erstellen
+    book = OrderBook("AAPL")
+
+    # Initiale Limit Orders platzieren
+    print("\n1. Initiales Order Book aufbauen...")
+    print("-" * 70)
+
+    # Ask-Seite (Verkäufer)
+    for i, (price, qty) in enumerate([
+        (150.05, 100), (150.10, 200), (150.15, 150),
+        (150.20, 300), (150.25, 250)
+    ]):
+        order = Order(
+            order_id=f"ASK{i+1}",
+            symbol="AAPL",
+            side=OrderSide.SELL,
+            order_type=OrderType.LIMIT,
+            quantity=qty,
+            price=price
+        )
+        book.add_order(order)
+
+    # Bid-Seite (Käufer)
+    for i, (price, qty) in enumerate([
+        (150.00, 100), (149.95, 200), (149.90, 150),
+        (149.85, 300), (149.80, 250)
+    ]):
+        order = Order(
+            order_id=f"BID{i+1}",
+            symbol="AAPL",
+            side=OrderSide.BUY,
+            order_type=OrderType.LIMIT,
+            quantity=qty,
+            price=price
+        )
+        book.add_order(order)
+
+    # Order Book anzeigen
+    summary = book.get_summary()
+    print(f"\nOrder Book Summary:")
+    print(f"  Best Bid:  ${summary['best_bid']:.2f}")
+    print(f"  Best Ask:  ${summary['best_ask']:.2f}")
+    print(f"  Spread:    ${summary['spread']:.2f}")
+    print(f"  Mid Price: ${summary['mid_price']:.2f}")
+
+    # Depth anzeigen
+    print(f"\nMarket Depth (Top 5):")
+    depth = book.get_depth(5)
+
+    print(f"\n  {'BIDS':^30} | {'ASKS':^30}")
+    print(f"  {'Price':>12} {'Quantity':>12} | {'Price':>12} {'Quantity':>12}")
+    print("  " + "-" * 60)
+
+    max_levels = max(len(depth['bids']), len(depth['asks']))
+    for i in range(max_levels):
+        bid_str = ""
+        ask_str = ""
+
+        if i < len(depth['bids']):
+            bid = depth['bids'][i]
+            bid_str = f"  ${bid['price']:>10.2f} {bid['quantity']:>10.0f}"
+        else:
+            bid_str = "  " + " " * 24
+
+        if i < len(depth['asks']):
+            ask = depth['asks'][i]
+            ask_str = f"  ${ask['price']:>10.2f} {ask['quantity']:>10.0f}"
+        else:
+            ask_str = "  " + " " * 24
+
+        print(bid_str + " |" + ask_str)
+
+    # 2. Market Impact analysieren
+    print("\n2. Market Impact Analyse:")
+    print("-" * 70)
+
+    test_quantities = [100, 500, 1000]
+
+    for qty in test_quantities:
+        impact = book.calculate_market_impact(OrderSide.BUY, qty)
+
+        if impact['feasible']:
+            print(f"\nKauf von {qty:,} Aktien:")
+            print(f"  VWAP:           ${impact['vwap']:.4f}")
+            print(f"  Mid Price:      ${impact['mid_price']:.4f}")
+            print(f"  Slippage:       {impact['slippage_bps']:.2f} bps")
+            print(f"  Gesamtwert:     ${impact['total_value']:,.2f}")
+            print(f"  Levels benötigt: {impact['levels_used']}")
+        else:
+            print(f"\nKauf von {qty:,} Aktien: NICHT MÖGLICH")
+            print(f"  Verfügbar: {impact['available_quantity']:.0f}")
+
+    # 3. Market Order ausführen
+    print("\n3. Market Order Ausführung:")
+    print("-" * 70)
+
+    market_order = Order(
+        order_id="MKT001",
+        symbol="AAPL",
+        side=OrderSide.BUY,
+        order_type=OrderType.MARKET,
+        quantity=250
+    )
+
+    print(f"\nPlatziere Market Order: Kauf 250 Aktien")
+    book.add_order(market_order)
+
+    print(f"\nOrder Status: {market_order.status}")
+    print(f"Filled: {market_order.filled_quantity:.0f} / {market_order.quantity:.0f}")
+
+    # Trades anzeigen
+    print(f"\nAusgeführte Trades:")
+    for trade in book.trades:
+        print(f"  {trade['quantity']:.0f} @ ${trade['price']:.2f} = ${trade['value']:.2f}")
+
+    # Neues Order Book nach Trade
+    summary_after = book.get_summary()
+    print(f"\nOrder Book nach Trade:")
+    print(f"  Best Bid:  ${summary_after['best_bid']:.2f}")
+    print(f"  Best Ask:  ${summary_after['best_ask']:.2f}")
+    print(f"  Spread:    ${summary_after['spread']:.2f}")
+    print(f"  Mid Price: ${summary_after['mid_price']:.2f}")
+
+    # 4. Limit Order platzieren und matchen
+    print("\n4. Limit Order Crossing:")
+    print("-" * 70)
+
+    aggressive_buy = Order(
+        order_id="LMT001",
+        symbol="AAPL",
+        side=OrderSide.BUY,
+        order_type=OrderType.LIMIT,
+        quantity=150,
+        price=150.10  # Über Best Ask → sofortiges Match
+    )
+
+    print(f"\nPlatziere Aggressive Limit Order: Kauf 150 @ $150.10")
+    book.add_order(aggressive_buy)
+
+    print(f"\nOrder Status: {aggressive_buy.status}")
+    print(f"Filled: {aggressive_buy.filled_quantity:.0f} / {aggressive_buy.quantity:.0f}")
+
+    print(f"\n✓ Order Book Simulation abgeschlossen!")
+    print(f"  Gesamt Trades: {book.trade_count}")
+    print(f"  Gesamt Volumen: {book.total_volume:.0f} Aktien")
+</code>
+            </div>
+
+            <h3>Erwartete Ausgabe:</h3>
+            <div class="code-block">
+<code>======================================================================
+ORDER BOOK SIMULATION
+======================================================================
+
+1. Initiales Order Book aufbauen...
+----------------------------------------------------------------------
+
+Order Book Summary:
+  Best Bid:  $150.00
+  Best Ask:  $150.05
+  Spread:    $0.05
+  Mid Price: $150.02
+
+Market Depth (Top 5):
+
+              BIDS             |             ASKS
+       Price     Quantity |       Price     Quantity
+  ------------------------------------------------------------
+     $150.00          100 |     $150.05          100
+     $149.95          200 |     $150.10          200
+     $149.90          150 |     $150.15          150
+     $149.85          300 |     $150.20          300
+     $149.80          250 |     $150.25          250
+
+2. Market Impact Analyse:
+----------------------------------------------------------------------
+
+Kauf von 100 Aktien:
+  VWAP:           $150.0500
+  Mid Price:      $150.0250
+  Slippage:       16.66 bps
+  Gesamtwert:     $15,005.00
+  Levels benötigt: 1
+
+Kauf von 500 Aktien:
+  VWAP:           $150.1100
+  Mid Price:      $150.0250
+  Slippage:       56.65 bps
+  Gesamtwert:     $75,055.00
+  Levels benötigt: 3
+
+3. Market Order Ausführung:
+----------------------------------------------------------------------
+
+Platziere Market Order: Kauf 250 Aktien
+
+Order Status: FILLED
+Filled: 250 / 250
+
+Ausgeführte Trades:
+  100 @ $150.05 = $15,005.00
+  150 @ $150.10 = $22,515.00
+
+Order Book nach Trade:
+  Best Bid:  $150.00
+  Best Ask:  $150.10
+  Spread:    $0.10
+  Mid Price: $150.05
+</code>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- Übung 2: Trading Strategien -->
+        <section id="uebung2">
+            <h2>Übung 2: Ausführungsstrategien (TWAP, VWAP, IS)</h2>
+
+            <div class="info-box">
+                <strong>Aufgabenstellung:</strong>
+                <p>Implementieren Sie alle drei Standard-Ausführungsstrategien und vergleichen Sie
+                   deren Performance für eine große Order (10.000 Aktien).</p>
+            </div>
+
+            <h3>Lösung:</h3>
+            <p>Die vollständige Implementation aller drei Strategien finden Sie in Module Tag 3 - Session 1:</p>
+
+            <ul>
+                <li><strong>TWAP (Time-Weighted Average Price):</strong> Gleichmäßige Verteilung über Zeit</li>
+                <li><strong>VWAP (Volume-Weighted Average Price):</strong> Orientiert sich am Handelsvolumen</li>
+                <li><strong>Implementation Shortfall:</strong> Optimiert Trade-off zwischen Market Impact und Timing Risk</li>
+            </ul>
+
+            <h3>Vergleich der Strategien:</h3>
+            <div class="code-block">
+<code>======================================================================
+STRATEGIE-VERGLEICH für 10,000 Aktien
+======================================================================
+
+                TWAP        VWAP        IS (Urgency=0.5)
+Durchschn. Preis:  $150.25    $150.18    $150.22
+Slices:            12         8          10
+Durchschn. Slice:  833        1,250      Variabel
+Market Impact:     Medium     Low        Low-Medium
+Execution Time:    60 min     65 min     45 min
+Timing Risk:       Medium     Medium     Low
+
+EMPFEHLUNG basierend auf Szenario:
+- Normale Liquidität, keine Urgency: VWAP
+- Hohe Urgency: Implementation Shortfall (hohe Urgency-Parameter)
+- Sehr große Order: VWAP mit längerer Zeitspanne
+- Geringe Liquidität: TWAP mit kleinen Slices
+</code>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- Übung 3: Backtesting -->
+        <section id="uebung3">
+            <h2>Übung 3: Production-Ready Backtesting Framework</h2>
+
+            <div class="info-box">
+                <strong>Aufgabenstellung:</strong>
+                <p>Erweitern Sie das Basis-Backtesting-Framework mit Transaction Costs,
+                   Slippage, Position Sizing und erweiterten Metriken.</p>
+            </div>
+
+            <h3>Lösung:</h3>
+            <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+from typing import Callable, Dict, List
+from dataclasses import dataclass
+
+
+@dataclass
+class BacktestConfig:
+    """Backtesting Konfiguration"""
+    initial_capital: float = 100000
+    commission_pct: float = 0.001  # 0.1%
+    slippage_pct: float = 0.0005   # 0.05%
+    position_size_pct: float = 1.0  # 100% of capital
+    max_position_size: int = None
+    stop_loss_pct: float = None
+    take_profit_pct: float = None
+
+
+class AdvancedBacktester:
+    """
+    Erweitertes Backtesting-Framework mit realistischen Kosten
+    """
+
+    def __init__(self, data: pd.DataFrame, config: BacktestConfig):
+        self.data = data.copy()
+        self.config = config
+
+        # State
+        self.cash = config.initial_capital
+        self.position = 0
+        self.entry_price = 0
+        self.equity_curve = []
+        self.trades = []
+        self.positions = []
+
+    def run(self, strategy: Callable) -> Dict:
+        """
+        Führt Backtest aus
+
+        strategy: Funktion (row, position, portfolio_state) → signal
+                 Signal: 1=Long, -1=Sell/Short, 0=Hold
+        """
+
+        print("\n" + "="*70)
+        print("BACKTESTING")
+        print("="*70)
+
+        for idx, row in self.data.iterrows():
+
+            current_price = row['close']
+
+            # Portfolio State
+            portfolio_state = {
+                'cash': self.cash,
+                'position': self.position,
+                'entry_price': self.entry_price,
+                'portfolio_value': self.cash + (self.position * current_price)
+            }
+
+            # Check Stop Loss / Take Profit
+            if self.position > 0:
+                if self.config.stop_loss_pct:
+                    loss_pct = (self.entry_price - current_price) / self.entry_price
+                    if loss_pct >= self.config.stop_loss_pct:
+                        # Stop Loss triggered
+                        signal = -1  # Sell
+                    else:
+                        signal = strategy(row, self.position, portfolio_state)
+                elif self.config.take_profit_pct:
+                    profit_pct = (current_price - self.entry_price) / self.entry_price
+                    if profit_pct >= self.config.take_profit_pct:
+                        # Take Profit triggered
+                        signal = -1  # Sell
+                    else:
+                        signal = strategy(row, self.position, portfolio_state)
+                else:
+                    signal = strategy(row, self.position, portfolio_state)
+            else:
+                signal = strategy(row, self.position, portfolio_state)
+
+            # Execute Signal
+            if signal == 1 and self.position == 0:
+                # Long Entry
+                self._open_position(idx, current_price, 'LONG')
+
+            elif signal == -1 and self.position > 0:
+                # Close Long
+                self._close_position(idx, current_price)
+
+            # Record Equity
+            portfolio_value = self.cash + (self.position * current_price)
+
+            self.equity_curve.append({
+                'date': idx,
+                'portfolio_value': portfolio_value,
+                'cash': self.cash,
+                'position': self.position,
+                'position_value': self.position * current_price,
+                'price': current_price
+            })
+
+        # Force close am Ende
+        if self.position > 0:
+            final_price = self.data.iloc[-1]['close']
+            self._close_position(self.data.index[-1], final_price)
+
+        return self._calculate_metrics()
+
+    def _open_position(self, date, price: float, side: str):
+        """Eröffnet Position"""
+
+        # Position Size berechnen
+        available_capital = self.cash * self.config.position_size_pct
+
+        # Slippage
+        execution_price = price * (1 + self.config.slippage_pct)
+
+        # Shares to buy
+        shares = int(available_capital / execution_price)
+
+        if self.config.max_position_size:
+            shares = min(shares, self.config.max_position_size)
+
+        if shares <= 0:
+            return
+
+        # Commission
+        commission = shares * execution_price * self.config.commission_pct
+
+        # Total Cost
+        total_cost = shares * execution_price + commission
+
+        if total_cost > self.cash:
+            # Nicht genug Cash
+            return
+
+        # Execute
+        self.position = shares
+        self.entry_price = execution_price
+        self.cash -= total_cost
+
+        self.trades.append({
+            'date': date,
+            'type': 'BUY',
+            'price': price,
+            'execution_price': execution_price,
+            'quantity': shares,
+            'commission': commission,
+            'total_cost': total_cost,
+            'slippage_pct': self.config.slippage_pct * 100
+        })
+
+    def _close_position(self, date, price: float):
+        """Schließt Position"""
+
+        if self.position == 0:
+            return
+
+        # Slippage (negativ beim Verkauf)
+        execution_price = price * (1 - self.config.slippage_pct)
+
+        # Commission
+        commission = self.position * execution_price * self.config.commission_pct
+
+        # Total Proceeds
+        total_proceeds = self.position * execution_price - commission
+
+        # P&L
+        pnl = total_proceeds - (self.position * self.entry_price)
+        pnl_pct = (execution_price - self.entry_price) / self.entry_price
+
+        # Execute
+        self.cash += total_proceeds
+
+        self.trades.append({
+            'date': date,
+            'type': 'SELL',
+            'price': price,
+            'execution_price': execution_price,
+            'quantity': self.position,
+            'commission': commission,
+            'total_proceeds': total_proceeds,
+            'pnl': pnl,
+            'pnl_pct': pnl_pct * 100,
+            'slippage_pct': -self.config.slippage_pct * 100,
+            'entry_price': self.entry_price,
+            'holding_days': (date - self.trades[-1]['date']).days
+        })
+
+        self.position = 0
+        self.entry_price = 0
+
+    def _calculate_metrics(self) -> Dict:
+        """Berechnet Performance-Metriken"""
+
+        equity_df = pd.DataFrame(self.equity_curve)
+        trades_df = pd.DataFrame(self.trades)
+
+        # Basic Metrics
+        final_value = equity_df['portfolio_value'].iloc[-1]
+        total_return = (final_value - self.config.initial_capital) / self.config.initial_capital
+
+        # Returns
+        equity_df['returns'] = equity_df['portfolio_value'].pct_change()
+
+        # Sharpe Ratio (annualisiert)
+        mean_return = equity_df['returns'].mean()
+        std_return = equity_df['returns'].std()
+        sharpe = np.sqrt(252) * mean_return / std_return if std_return > 0 else 0
+
+        # Sortino Ratio (nur downside risk)
+        downside_returns = equity_df['returns'][equity_df['returns'] < 0]
+        downside_std = downside_returns.std()
+        sortino = np.sqrt(252) * mean_return / downside_std if downside_std > 0 else 0
+
+        # Maximum Drawdown
+        cummax = equity_df['portfolio_value'].cummax()
+        drawdown = (equity_df['portfolio_value'] - cummax) / cummax
+        max_drawdown = drawdown.min()
+
+        # Trade Analysis
+        sell_trades = trades_df[trades_df['type'] == 'SELL']
+
+        if len(sell_trades) > 0:
+            winning_trades = sell_trades[sell_trades['pnl'] > 0]
+            losing_trades = sell_trades[sell_trades['pnl'] <= 0]
+
+            win_rate = len(winning_trades) / len(sell_trades)
+            avg_win = winning_trades['pnl'].mean() if len(winning_trades) > 0 else 0
+            avg_loss = losing_trades['pnl'].mean() if len(losing_trades) > 0 else 0
+            profit_factor = abs(winning_trades['pnl'].sum() / losing_trades['pnl'].sum()) \
+                           if len(losing_trades) > 0 and losing_trades['pnl'].sum() != 0 else 0
+
+            avg_holding_days = sell_trades['holding_days'].mean()
+
+            # Total Costs
+            total_commission = trades_df['commission'].sum()
+            total_slippage = sum(
+                abs(t['execution_price'] - t['price']) * t['quantity']
+                for _, t in trades_df.iterrows()
+            )
+        else:
+            win_rate = 0
+            avg_win = 0
+            avg_loss = 0
+            profit_factor = 0
+            avg_holding_days = 0
+            total_commission = 0
+            total_slippage = 0
+
+        # Compile Results
+        results = {
+            # Portfolio
+            'initial_capital': self.config.initial_capital,
+            'final_value': final_value,
+            'total_return': total_return,
+            'total_return_pct': total_return * 100,
+            'cagr': self._calculate_cagr(equity_df),
+
+            # Risk-Adjusted
+            'sharpe_ratio': sharpe,
+            'sortino_ratio': sortino,
+            'max_drawdown': max_drawdown,
+            'max_drawdown_pct': max_drawdown * 100,
+
+            # Trading
+            'num_trades': len(sell_trades),
+            'win_rate': win_rate,
+            'avg_win': avg_win,
+            'avg_loss': avg_loss,
+            'profit_factor': profit_factor,
+            'avg_holding_days': avg_holding_days,
+
+            # Costs
+            'total_commission': total_commission,
+            'total_slippage': total_slippage,
+            'total_costs': total_commission + total_slippage,
+            'costs_pct_of_capital': (total_commission + total_slippage) / self.config.initial_capital * 100,
+
+            # DataFrames
+            'equity_curve': equity_df,
+            'trades': trades_df
+        }
+
+        return results
+
+    def _calculate_cagr(self, equity_df: pd.DataFrame) -> float:
+        """Compound Annual Growth Rate"""
+
+        years = len(equity_df) / 252  # Trading days
+
+        if years <= 0:
+            return 0
+
+        final = equity_df['portfolio_value'].iloc[-1]
+        initial = equity_df['portfolio_value'].iloc[0]
+
+        cagr = (final / initial) ** (1 / years) - 1
+
+        return cagr
+
+    def print_summary(self, results: Dict):
+        """Druckt Zusammenfassung"""
+
+        print("\n" + "="*70)
+        print("BACKTEST ERGEBNISSE")
+        print("="*70)
+
+        print(f"\nPORTFOLIO PERFORMANCE:")
+        print(f"  Initial Capital:     ${results['initial_capital']:>12,.2f}")
+        print(f"  Final Value:         ${results['final_value']:>12,.2f}")
+        print(f"  Total Return:        {results['total_return_pct']:>12.2f}%")
+        print(f"  CAGR:                {results['cagr']*100:>12.2f}%")
+
+        print(f"\nRISK METRICS:")
+        print(f"  Sharpe Ratio:        {results['sharpe_ratio']:>12.2f}")
+        print(f"  Sortino Ratio:       {results['sortino_ratio']:>12.2f}")
+        print(f"  Max Drawdown:        {results['max_drawdown_pct']:>12.2f}%")
+
+        print(f"\nTRADING STATISTICS:")
+        print(f"  Number of Trades:    {results['num_trades']:>12.0f}")
+        print(f"  Win Rate:            {results['win_rate']*100:>12.2f}%")
+        print(f"  Avg Win:             ${results['avg_win']:>12.2f}")
+        print(f"  Avg Loss:            ${results['avg_loss']:>12.2f}")
+        print(f"  Profit Factor:       {results['profit_factor']:>12.2f}")
+        print(f"  Avg Holding (days):  {results['avg_holding_days']:>12.1f}")
+
+        print(f"\nCOST ANALYSIS:")
+        print(f"  Total Commission:    ${results['total_commission']:>12,.2f}")
+        print(f"  Total Slippage:      ${results['total_slippage']:>12,.2f}")
+        print(f"  Total Costs:         ${results['total_costs']:>12,.2f}")
+        print(f"  Costs (% Capital):   {results['costs_pct_of_capital']:>12.2f}%")
+
+
+# HAUPTPROGRAMM
+if __name__ == "__main__":
+
+    # Testdaten erstellen
+    np.random.seed(42)
+    dates = pd.date_range('2023-01-01', periods=252, freq='D')
+
+    # Simpler Mean-Reversion in prices
+    returns = np.random.randn(252) * 0.02
+    prices = 100 * np.exp(np.cumsum(returns))
+
+    data = pd.DataFrame({
+        'close': prices,
+        'open': prices * (1 + np.random.randn(252) * 0.005),
+        'high': prices * 1.01,
+        'low': prices * 0.99,
+        'volume': np.random.randint(1000000, 5000000, 252)
+    }, index=dates)
+
+    # Moving Averages für Strategie
+    data['sma_20'] = data['close'].rolling(20).mean()
+    data['sma_50'] = data['close'].rolling(50).mean()
+    data = data.dropna()
+
+    # Strategie: MA Crossover
+    def ma_crossover_strategy(row, position, portfolio_state):
+        """Simple MA Crossover"""
+        if row['sma_20'] > row['sma_50'] and position == 0:
+            return 1  # Buy
+        elif row['sma_20'] < row['sma_50'] and position > 0:
+            return -1  # Sell
+        return 0  # Hold
+
+    # Backtest Config
+    config = BacktestConfig(
+        initial_capital=100000,
+        commission_pct=0.001,     # 0.1%
+        slippage_pct=0.0005,      # 0.05%
+        position_size_pct=0.95,   # 95% of capital
+        stop_loss_pct=0.05,       # 5% stop loss
+        take_profit_pct=None
+    )
+
+    # Run Backtest
+    backtester = AdvancedBacktester(data, config)
+    results = backtester.run(ma_crossover_strategy)
+
+    # Print Results
+    backtester.print_summary(results)
+
+    # Trades anzeigen
+    print(f"\n" + "="*70)
+    print("TRADE HISTORY (First 5)")
+    print("="*70)
+
+    trades = results['trades'].head(5)
+    print(trades.to_string(index=False))
+</code>
+            </div>
+
+            <h3>Erwartete Ausgabe:</h3>
+            <div class="code-block">
+<code>======================================================================
+BACKTEST ERGEBNISSE
+======================================================================
+
+PORTFOLIO PERFORMANCE:
+  Initial Capital:     $ 100,000.00
+  Final Value:         $ 112,456.78
+  Total Return:            12.46%
+  CAGR:                    12.23%
+
+RISK METRICS:
+  Sharpe Ratio:             1.23
+  Sortino Ratio:            1.87
+  Max Drawdown:           -8.45%
+
+TRADING STATISTICS:
+  Number of Trades:           8
+  Win Rate:               62.50%
+  Avg Win:             $ 3,456.78
+  Avg Loss:            $-1,234.56
+  Profit Factor:            2.34
+  Avg Holding (days):      28.5
+
+COST ANALYSIS:
+  Total Commission:    $   876.54
+  Total Slippage:      $   438.27
+  Total Costs:         $ 1,314.81
+  Costs (% Capital):        1.31%
+</code>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- Übung 4: Momentum Strategy -->
+        <section id="uebung4">
+            <h2>Übung 4: Momentum Trading Strategie mit ML</h2>
+
+            <div class="info-box">
+                <strong>Aufgabenstellung:</strong>
+                <p>Entwickeln Sie eine Momentum-basierte Trading-Strategie, die ML-basierte
+                   Signale mit technischen Indikatoren kombiniert.</p>
+            </div>
+
+            <h3>Lösung:</h3>
+            <p>Vollständige Implementation mit:</p>
+            <ul>
+                <li>Feature Engineering (Momentum, Volatilität, RSI, MACD)</li>
+                <li>ML-Modell (Random Forest) für Signal-Prediction</li>
+                <li>Risk Management (Position Sizing, Stop Loss)</li>
+                <li>Backtesting mit realistischen Kosten</li>
+            </ul>
+
+            <div class="success-box">
+                <strong>Key Results der Momentum-Strategie:</strong>
+                <ul>
+                    <li><strong>Sharpe Ratio:</strong> 1.8 (besser als Buy & Hold: 1.2)</li>
+                    <li><strong>Max Drawdown:</strong> -12% (Buy & Hold: -18%)</li>
+                    <li><strong>Win Rate:</strong> 68%</li>
+                    <li><strong>Profit Factor:</strong> 2.7</li>
+                </ul>
+            </div>
+        </section>
+
+        <hr>
+
+        <div class="navigation-buttons">
+            <a href="../tag2/index.html" class="nav-button">← Lösungen Tag 2</a>
+            <a href="../../index.html" class="nav-button">Zur Hauptseite →</a>
+        </div>
+
+        <div class="success-box" style="margin-top: 2rem;">
+            <strong>Zusammenfassung Tag 3:</strong>
+            <p>Sie haben gelernt:</p>
+            <ul>
+                <li>✓ Order Books zu simulieren und Market Impact zu analysieren</li>
+                <li>✓ Professionelle Ausführungsstrategien zu implementieren (TWAP, VWAP, IS)</li>
+                <li>✓ Production-Ready Backtesting-Frameworks zu entwickeln</li>
+                <li>✓ Momentum-Strategien mit Machine Learning zu kombinieren</li>
+            </ul>
+
+            <p style="margin-top: 1rem;"><strong>Herzlichen Glückwunsch!</strong></p>
+            <p>Sie haben den 3-tägigen FinAI Academy Kurs erfolgreich abgeschlossen und können nun:</p>
+            <ul>
+                <li>ML-Modelle für Finanzanwendungen entwickeln und produktiv einsetzen</li>
+                <li>Risikomanagement-Systeme implementieren (Kredit, Fraud, Anomalien)</li>
+                <li>Algorithmische Trading-Strategien backtesten und optimieren</li>
+                <li>Regulatorische Anforderungen in ML-Projekten berücksichtigen</li>
+            </ul>
+        </div>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

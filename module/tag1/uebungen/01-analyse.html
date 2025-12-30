@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Übung: AI Opportunity Assessment - FinAI Academy</title>
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .exercise-container {
+            background: var(--card-bg);
+            padding: 2rem;
+            margin: 2rem 0;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .exercise-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .exercise-number {
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .exercise-title {
+            flex: 1;
+        }
+
+        .exercise-title h3 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .exercise-type {
+            background: var(--secondary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .quiz-option {
+            display: block;
+            background: var(--background);
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: #f8f9ff;
+        }
+
+        .quiz-option input[type="radio"] {
+            margin-right: 0.75rem;
+        }
+
+        .check-answer-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: background 0.2s;
+        }
+
+        .check-answer-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .feedback.success {
+            background: #f0fff4;
+            border-left: 4px solid var(--success);
+            color: var(--success);
+        }
+
+        .feedback.error {
+            background: #fff5f5;
+            border-left: 4px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .feedback.warning {
+            background: #fffaf0;
+            border-left: 4px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .solution-container {
+            margin-top: 2rem;
+            border-top: 2px dashed var(--border);
+            padding-top: 1.5rem;
+        }
+
+        .toggle-solution-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle-solution-btn:hover {
+            background: #dd6b20;
+        }
+
+        .solution-content {
+            display: none;
+            margin-top: 1.5rem;
+            background: #f7fafc;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .solution-content.visible {
+            display: block;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            margin: 0.5rem 0;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea.input-field {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .criteria-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .criteria-list li {
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            background: var(--background);
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .criteria-list li::before {
+            content: "✓ ";
+            color: var(--secondary);
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .matrix-table th,
+        .matrix-table td {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .matrix-table th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .matrix-table td {
+            background: var(--card-bg);
+        }
+
+        .matrix-table input[type="text"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .high-impact {
+            background-color: #c6f6d5 !important;
+        }
+
+        .medium-impact {
+            background-color: #fefcbf !important;
+        }
+
+        .low-impact {
+            background-color: #fed7d7 !important;
+        }
+
+        .task-instruction {
+            background: #ebf8ff;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid #4299e1;
+        }
+
+        .task-instruction strong {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+    </nav>
+
+    <header class="module-header">
+        <h1>📝 Übung: AI Opportunity Assessment</h1>
+        <div class="module-meta">
+            <span>📅 Tag 1</span>
+            <span>⏱️ 60 Minuten</span>
+            <span>🎯 Praktische Übung</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <div class="info-box">
+            <strong>🎯 Übungsziel:</strong>
+            In dieser Übung lernen Sie, wie man AI-Potenziale in einer Finanzorganisation systematisch
+            identifiziert und bewertet. Sie werden praktische Methoden anwenden, um Use Cases zu priorisieren
+            und Business Cases zu entwickeln.
+        </div>
+
+        <h2>Überblick</h2>
+        <p>
+            Diese Übung besteht aus 5 Aufgaben, die Sie durch den kompletten AI Opportunity Assessment Prozess führen:
+        </p>
+        <ul>
+            <li><strong>Aufgabe 1:</strong> Wissenstest - AI-Grundlagen im Banking</li>
+            <li><strong>Aufgabe 2:</strong> Use Case Identifikation</li>
+            <li><strong>Aufgabe 3:</strong> Bewertungsmatrix erstellen</li>
+            <li><strong>Aufgabe 4:</strong> ROI-Kalkulation</li>
+            <li><strong>Aufgabe 5:</strong> Business Case entwickeln</li>
+        </ul>
+
+        <!-- AUFGABE 1: Quiz -->
+        <div class="exercise-container">
+            <div class="exercise-header">
+                <div class="exercise-number">1</div>
+                <div class="exercise-title">
+                    <h3>Wissenstest: AI-Grundlagen im Banking</h3>
+                    <p style="margin: 0; color: var(--text-light); font-size: 0.9rem;">
+                        Multiple Choice - 5 Fragen
+                    </p>
+                </div>
+                <span class="exercise-type">Quiz</span>
+            </div>
+
+            <div class="task-instruction">
+                <strong>Anleitung:</strong> Wählen Sie die beste Antwort für jede Frage aus.
+                Klicken Sie auf "Antwort prüfen" nach jeder Frage.
+            </div>
+
+            <!-- Frage 1 -->
+            <div style="margin: 2rem 0;">
+                <h4>Frage 1: Welcher AI-Ansatz eignet sich am besten für Kreditrisikobeurteilung?</h4>
+                <label class="quiz-option">
+                    <input type="radio" name="q1" value="a">
+                    Unüberwachtes Lernen (Clustering)
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q1" value="b">
+                    Überwachtes Lernen (Klassifikation)
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q1" value="c">
+                    Bestärkendes Lernen (Reinforcement Learning)
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q1" value="d">
+                    Generative AI (Large Language Models)
+                </label>
+                <button class="check-answer-btn" onclick="checkQuizAnswer('q1', 'b')">Antwort prüfen</button>
+                <div id="q1-feedback" class="feedback" style="display: none;"></div>
+            </div>
+
+            <!-- Frage 2 -->
+            <div style="margin: 2rem 0;">
+                <h4>Frage 2: Was ist der Hauptvorteil von Explainable AI (XAI) im regulierten Banking?</h4>
+                <label class="quiz-option">
+                    <input type="radio" name="q2" value="a">
+                    Höhere Genauigkeit der Vorhersagen
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q2" value="b">
+                    Schnellere Modellerstellung
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q2" value="c">
+                    Compliance und Transparenz für Regulatoren
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q2" value="d">
+                    Geringere Implementierungskosten
+                </label>
+                <button class="check-answer-btn" onclick="checkQuizAnswer('q2', 'c')">Antwort prüfen</button>
+                <div id="q2-feedback" class="feedback" style="display: none;"></div>
+            </div>
+
+            <!-- Frage 3 -->
+            <div style="margin: 2rem 0;">
+                <h4>Frage 3: Welche Metrik ist am wichtigsten bei der Betrugserkennung (Fraud Detection)?</h4>
+                <label class="quiz-option">
+                    <input type="radio" name="q3" value="a">
+                    Accuracy (Genauigkeit)
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q3" value="b">
+                    Precision und Recall (Präzision und Trefferquote)
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q3" value="c">
+                    R² Score
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q3" value="d">
+                    Mean Absolute Error
+                </label>
+                <button class="check-answer-btn" onclick="checkQuizAnswer('q3', 'b')">Antwort prüfen</button>
+                <div id="q3-feedback" class="feedback" style="display: none;"></div>
+            </div>
+
+            <!-- Frage 4 -->
+            <div style="margin: 2rem 0;">
+                <h4>Frage 4: Was ist "Model Drift" und warum ist es relevant?</h4>
+                <label class="quiz-option">
+                    <input type="radio" name="q4" value="a">
+                    Ein Fehler im Programmcode
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q4" value="b">
+                    Verschlechterung der Modellperformance über Zeit durch veränderte Datenmuster
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q4" value="c">
+                    Eine Methode zur Modelloptimierung
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q4" value="d">
+                    Ein regulatorisches Compliance-Problem
+                </label>
+                <button class="check-answer-btn" onclick="checkQuizAnswer('q4', 'b')">Antwort prüfen</button>
+                <div id="q4-feedback" class="feedback" style="display: none;"></div>
+            </div>
+
+            <!-- Frage 5 -->
+            <div style="margin: 2rem 0;">
+                <h4>Frage 5: Welche AI-Technologie wird primär für Customer Service Chatbots verwendet?</h4>
+                <label class="quiz-option">
+                    <input type="radio" name="q5" value="a">
+                    Computer Vision
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q5" value="b">
+                    Natural Language Processing (NLP)
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q5" value="c">
+                    Time Series Analysis
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="q5" value="d">
+                    Clustering Algorithmen
+                </label>
+                <button class="check-answer-btn" onclick="checkQuizAnswer('q5', 'b')">Antwort prüfen</button>
+                <div id="q5-feedback" class="feedback" style="display: none;"></div>
+            </div>
+
+            <!-- Lösung für Aufgabe 1 -->
+            <div class="solution-container">
+                <button class="toggle-solution-btn" onclick="toggleSolution('solution1')">
+                    <span>💡</span>
+                    Erklärungen anzeigen
+                </button>
+                <div id="solution1" class="solution-content">
+                    <h4>Erklärungen zu den Antworten:</h4>
+
+                    <p><strong>Frage 1: Überwachtes Lernen (Klassifikation)</strong></p>
+                    <p>
+                        Bei der Kreditrisikobeurteilung haben wir historische Daten mit bekannten Outcomes
+                        (Kredit zurückgezahlt / ausgefallen). Dies ist ein klassischer Fall für überwachtes Lernen,
+                        wo wir das Modell mit gelabelten Daten trainieren, um zukünftige Kreditanträge zu klassifizieren.
+                    </p>
+
+                    <p><strong>Frage 2: Compliance und Transparenz</strong></p>
+                    <p>
+                        XAI ermöglicht es, die Entscheidungen eines AI-Modells nachvollziehbar zu machen.
+                        Dies ist besonders wichtig für regulierte Bereiche wie das Banking, wo Entscheidungen
+                        (z.B. Kreditablehnungen) gegenüber Kunden und Regulatoren begründet werden müssen.
+                    </p>
+
+                    <p><strong>Frage 3: Precision und Recall</strong></p>
+                    <p>
+                        Bei Betrugserkennung ist es wichtig, sowohl False Positives (legitime Transaktionen
+                        als Betrug markiert) als auch False Negatives (Betrug nicht erkannt) zu minimieren.
+                        Precision und Recall geben uns ein ausgewogenes Bild beider Fehlerarten.
+                    </p>
+
+                    <p><strong>Frage 4: Verschlechterung durch veränderte Datenmuster</strong></p>
+                    <p>
+                        Model Drift tritt auf, wenn sich die zugrunde liegenden Datenmuster ändern
+                        (z.B. durch Marktveränderungen, neue Betrugsmaschen). Das Modell wurde auf alten
+                        Mustern trainiert und verliert an Genauigkeit. Kontinuierliches Monitoring ist essentiell.
+                    </p>
+
+                    <p><strong>Frage 5: Natural Language Processing (NLP)</strong></p>
+                    <p>
+                        Chatbots müssen natürliche Sprache verstehen und generieren. NLP-Technologien,
+                        insbesondere moderne Large Language Models wie GPT, ermöglichen natürliche
+                        Konversationen mit Kunden.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AUFGABE 2: Use Case Identifikation -->
+        <div class="exercise-container">
+            <div class="exercise-header">
+                <div class="exercise-number">2</div>
+                <div class="exercise-title">
+                    <h3>Use Case Identifikation</h3>
+                    <p style="margin: 0; color: var(--text-light); font-size: 0.9rem;">
+                        Potenziale in Ihrem Geschäftsbereich finden
+                    </p>
+                </div>
+                <span class="exercise-type">Praktisch</span>
+            </div>
+
+            <div class="task-instruction">
+                <strong>Aufgabenstellung:</strong>
+                Sie sind AI Strategy Manager in einer mittelgroßen Regionalbank mit 500 Mitarbeitern.
+                Identifizieren Sie 3 konkrete AI Use Cases in verschiedenen Geschäftsbereichen.
+                Nutzen Sie die Kriterien unten als Leitfaden.
+            </div>
+
+            <div class="info-box">
+                <strong>Bewertungskriterien für Use Cases:</strong>
+                <ul class="criteria-list">
+                    <li>Klares Geschäftsproblem oder Optimierungspotenzial</li>
+                    <li>Verfügbarkeit von Daten (oder realistische Beschaffbarkeit)</li>
+                    <li>Messbare KPIs zur Erfolgsbeurteilung</li>
+                    <li>Umsetzbarkeit innerhalb von 6-12 Monaten</li>
+                    <li>Unterstützung durch Stakeholder</li>
+                </ul>
+            </div>
+
+            <div style="margin: 2rem 0;">
+                <h4>Use Case 1: Kundenservice / Vertrieb</h4>
+                <label style="display: block; margin: 0.5rem 0; font-weight: 600;">
+                    Geschäftsbereich:
+                </label>
+                <input type="text" class="input-field" placeholder="z.B. Retail Banking, Kundenservice, Vertrieb">
+
+                <label style="display: block; margin: 0.5rem 0; font-weight: 600;">
+                    Use Case Beschreibung:
+                </label>
+                <textarea class="input-field" placeholder="Beschreiben Sie das konkrete Problem und wie AI helfen kann..."></textarea>
+
+                <label style="display: block; margin: 0.5rem 0; font-weight: 600;">
+                    Erwarteter Nutzen / KPIs:
+                </label>
+                <textarea class="input-field" placeholder="z.B. 30% Reduktion der Bearbeitungszeit, 20% höhere Conversion Rate..."></textarea>
+            </div>
+
+            <div style="margin: 2rem 0;">
+                <h4>Use Case 2: Risk Management / Compliance</h4>
+                <label style="display: block; margin: 0.5rem 0; font-weight: 600;">
+                    Geschäftsbereich:
+                </label>
+                <input type="text" class="input-field" placeholder="z.B. Kreditrisiko, Fraud Detection, AML">
+
+                <label style="display: block; margin: 0.5rem 0; font-weight: 600;">
+                    Use Case Beschreibung:
+                </label>
+                <textarea class="input-field" placeholder="Beschreiben Sie das konkrete Problem und wie AI helfen kann..."></textarea>
+
+                <label style="display: block; margin: 0.5rem 0; font-weight: 600;">
+                    Erwarteter Nutzen / KPIs:
+                </label>
+                <textarea class="input-field" placeholder="z.B. 50% Reduktion False Positives, 25% schnellere Betrugserkennung..."></textarea>
+            </div>
+
+            <div style="margin: 2rem 0;">
+                <h4>Use Case 3: Operations / Back Office</h4>
+                <label style="display: block; margin: 0.5rem 0; font-weight: 600;">
+                    Geschäftsbereich:
+                </label>
+                <input type="text" class="input-field" placeholder="z.B. Dokumentenverarbeitung, Reporting, Prozessautomatisierung">
+
+                <label style="display: block; margin: 0.5rem 0; font-weight: 600;">
+                    Use Case Beschreibung:
+                </label>
+                <textarea class="input-field" placeholder="Beschreiben Sie das konkrete Problem und wie AI helfen kann..."></textarea>
+
+                <label style="display: block; margin: 0.5rem 0; font-weight: 600;">
+                    Erwarteter Nutzen / KPIs:
+                </label>
+                <textarea class="input-field" placeholder="z.B. 70% Automatisierung manueller Prozesse, 40% Kosteneinsparung..."></textarea>
+            </div>
+
+            <!-- Lösung für Aufgabe 2 -->
+            <div class="solution-container">
+                <button class="toggle-solution-btn" onclick="toggleSolution('solution2')">
+                    <span>💡</span>
+                    Musterbeispiele anzeigen
+                </button>
+                <div id="solution2" class="solution-content">
+                    <h4>Beispiel-Use Cases:</h4>
+
+                    <div style="margin: 1.5rem 0; padding: 1rem; background: white; border-radius: 8px;">
+                        <h5 style="color: var(--primary);">Use Case 1: Intelligent Customer Service Chatbot</h5>
+                        <p><strong>Geschäftsbereich:</strong> Kundenservice Retail Banking</p>
+                        <p><strong>Beschreibung:</strong>
+                            Implementierung eines NLP-basierten Chatbots für häufige Kundenanfragen
+                            (Kontostand, Überweisungen, Produktinformationen). Der Bot ist 24/7 verfügbar
+                            und eskaliert komplexe Anfragen an menschliche Berater.
+                        </p>
+                        <p><strong>KPIs:</strong></p>
+                        <ul>
+                            <li>40% Reduktion einfacher Service-Calls</li>
+                            <li>Kundenzufriedenheit: 4.2/5 für Bot-Interaktionen</li>
+                            <li>Durchschnittliche Response Time: unter 30 Sekunden</li>
+                            <li>Kosteneinsparung: €200.000/Jahr</li>
+                        </ul>
+                    </div>
+
+                    <div style="margin: 1.5rem 0; padding: 1rem; background: white; border-radius: 8px;">
+                        <h5 style="color: var(--primary);">Use Case 2: Real-Time Fraud Detection</h5>
+                        <p><strong>Geschäftsbereich:</strong> Payment Processing & Fraud Prevention</p>
+                        <p><strong>Beschreibung:</strong>
+                            Machine Learning Modell zur Echtzeit-Analyse von Transaktionsmustern.
+                            Nutzt über 50 Features (Betrag, Uhrzeit, Standort, Verhaltenshistorie)
+                            um verdächtige Transaktionen zu identifizieren.
+                        </p>
+                        <p><strong>KPIs:</strong></p>
+                        <ul>
+                            <li>Betrugserkennungsrate: 95% (aktuell 78%)</li>
+                            <li>False Positive Rate: unter 2% (aktuell 8%)</li>
+                            <li>Verhinderter Schaden: €1.5 Mio./Jahr</li>
+                            <li>Durchschnittliche Detection Time: unter 100ms</li>
+                        </ul>
+                    </div>
+
+                    <div style="margin: 1.5rem 0; padding: 1rem; background: white; border-radius: 8px;">
+                        <h5 style="color: var(--primary);">Use Case 3: Automated Document Processing (IDP)</h5>
+                        <p><strong>Geschäftsbereich:</strong> Back Office / Loan Processing</p>
+                        <p><strong>Beschreibung:</strong>
+                            Computer Vision und NLP zur automatischen Extraktion und Validierung
+                            von Daten aus Kreditantragsunterlagen (Gehaltsnachweise, Ausweise, etc.).
+                            Integration mit bestehendem Core Banking System.
+                        </p>
+                        <p><strong>KPIs:</strong></p>
+                        <ul>
+                            <li>Automatisierungsrate: 75% aller Standarddokumente</li>
+                            <li>Processing Time: Reduktion von 4 Tagen auf 4 Stunden</li>
+                            <li>Fehlerrate: unter 1% (manuell: 3-5%)</li>
+                            <li>FTE-Einsparung: 3 Vollzeitkräfte = €150.000/Jahr</li>
+                        </ul>
+                    </div>
+
+                    <div class="warning-box">
+                        <strong>⚠️ Wichtige Hinweise:</strong>
+                        <ul>
+                            <li>Starten Sie mit einem klar definierten, messbaren Problem</li>
+                            <li>Validieren Sie die Datenverfügbarkeit frühzeitig</li>
+                            <li>Holen Sie Buy-In von betroffenen Fachabteilungen ein</li>
+                            <li>Beginnen Sie mit einem MVP (Minimum Viable Product)</li>
+                            <li>Planen Sie kontinuierliches Monitoring und Retraining ein</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AUFGABE 3: Bewertungsmatrix -->
+        <div class="exercise-container">
+            <div class="exercise-header">
+                <div class="exercise-number">3</div>
+                <div class="exercise-title">
+                    <h3>Bewertungsmatrix erstellen</h3>
+                    <p style="margin: 0; color: var(--text-light); font-size: 0.9rem;">
+                        Use Cases nach Impact & Feasibility priorisieren
+                    </p>
+                </div>
+                <span class="exercise-type">Analyse</span>
+            </div>
+
+            <div class="task-instruction">
+                <strong>Aufgabenstellung:</strong>
+                Bewerten Sie Ihre 3 Use Cases aus Aufgabe 2 anhand der Impact-Feasibility-Matrix.
+                Verwenden Sie eine Skala von 1-10 für jede Dimension.
+            </div>
+
+            <h4>Bewertungsdimensionen:</h4>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 8px;">
+                    <h5 style="color: var(--primary);">🎯 Business Impact (1-10)</h5>
+                    <ul style="font-size: 0.9rem; margin-top: 0.5rem;">
+                        <li>Erwarteter ROI</li>
+                        <li>Umsatzpotenzial / Kosteneinsparung</li>
+                        <li>Kundenzufriedenheit</li>
+                        <li>Strategische Bedeutung</li>
+                        <li>Skalierbarkeit</li>
+                    </ul>
+                </div>
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 8px;">
+                    <h5 style="color: var(--primary);">⚙️ Technical Feasibility (1-10)</h5>
+                    <ul style="font-size: 0.9rem; margin-top: 0.5rem;">
+                        <li>Datenverfügbarkeit & -qualität</li>
+                        <li>Technische Komplexität</li>
+                        <li>Vorhandene Expertise</li>
+                        <li>Umsetzungszeit</li>
+                        <li>Integration in bestehende Systeme</li>
+                    </ul>
+                </div>
+            </div>
+
+            <table class="matrix-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">Use Case</th>
+                        <th style="width: 20%;">Business Impact<br>(1-10)</th>
+                        <th style="width: 20%;">Technical Feasibility<br>(1-10)</th>
+                        <th style="width: 25%;">Priorität</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="text-align: left; font-weight: 600;">Use Case 1<br>
+                            <small style="color: var(--text-light); font-weight: normal;">Kundenservice / Vertrieb</small>
+                        </td>
+                        <td><input type="text" placeholder="1-10" maxlength="2"></td>
+                        <td><input type="text" placeholder="1-10" maxlength="2"></td>
+                        <td class="high-impact">
+                            <select style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 4px;">
+                                <option value="">Wählen...</option>
+                                <option value="quick-win">Quick Win (High/High)</option>
+                                <option value="strategic">Strategic (High/Low)</option>
+                                <option value="incremental">Incremental (Low/High)</option>
+                                <option value="avoid">Avoid (Low/Low)</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: left; font-weight: 600;">Use Case 2<br>
+                            <small style="color: var(--text-light); font-weight: normal;">Risk / Compliance</small>
+                        </td>
+                        <td><input type="text" placeholder="1-10" maxlength="2"></td>
+                        <td><input type="text" placeholder="1-10" maxlength="2"></td>
+                        <td class="medium-impact">
+                            <select style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 4px;">
+                                <option value="">Wählen...</option>
+                                <option value="quick-win">Quick Win (High/High)</option>
+                                <option value="strategic">Strategic (High/Low)</option>
+                                <option value="incremental">Incremental (Low/High)</option>
+                                <option value="avoid">Avoid (Low/Low)</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: left; font-weight: 600;">Use Case 3<br>
+                            <small style="color: var(--text-light); font-weight: normal;">Operations / Back Office</small>
+                        </td>
+                        <td><input type="text" placeholder="1-10" maxlength="2"></td>
+                        <td><input type="text" placeholder="1-10" maxlength="2"></td>
+                        <td class="low-impact">
+                            <select style="width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 4px;">
+                                <option value="">Wählen...</option>
+                                <option value="quick-win">Quick Win (High/High)</option>
+                                <option value="strategic">Strategic (High/Low)</option>
+                                <option value="incremental">Incremental (Low/High)</option>
+                                <option value="avoid">Avoid (Low/Low)</option>
+                            </select>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="info-box" style="margin-top: 1.5rem;">
+                <strong>💡 Priorisierungs-Framework:</strong>
+                <ul>
+                    <li><strong>Quick Wins (High Impact, High Feasibility):</strong> Sofort starten - schnelle Erfolge</li>
+                    <li><strong>Strategic Projects (High Impact, Low Feasibility):</strong> Langfristig planen, Ressourcen aufbauen</li>
+                    <li><strong>Incremental Improvements (Low Impact, High Feasibility):</strong> Als Lernprojekte nutzen</li>
+                    <li><strong>Avoid (Low Impact, Low Feasibility):</strong> Nicht verfolgen</li>
+                </ul>
+            </div>
+
+            <!-- Lösung für Aufgabe 3 -->
+            <div class="solution-container">
+                <button class="toggle-solution-btn" onclick="toggleSolution('solution3')">
+                    <span>💡</span>
+                    Muster-Bewertung anzeigen
+                </button>
+                <div id="solution3" class="solution-content">
+                    <h4>Beispiel-Bewertung der Use Cases:</h4>
+
+                    <table class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th>Use Case</th>
+                                <th>Impact</th>
+                                <th>Feasibility</th>
+                                <th>Priorität</th>
+                                <th>Begründung</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="text-align: left;"><strong>Customer Service Chatbot</strong></td>
+                                <td><strong>7/10</strong></td>
+                                <td><strong>8/10</strong></td>
+                                <td class="high-impact"><strong>Quick Win</strong></td>
+                                <td style="text-align: left; font-size: 0.85rem;">
+                                    Gute Cloud-Lösungen verfügbar, klarer ROI, schnelle Implementierung möglich
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="text-align: left;"><strong>Fraud Detection</strong></td>
+                                <td><strong>9/10</strong></td>
+                                <td><strong>6/10</strong></td>
+                                <td class="medium-impact"><strong>Strategic</strong></td>
+                                <td style="text-align: left; font-size: 0.85rem;">
+                                    Sehr hoher Impact, aber benötigt Data Scientists und umfangreiches Modell-Training
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="text-align: left;"><strong>Document Processing</strong></td>
+                                <td><strong>8/10</strong></td>
+                                <td><strong>7/10</strong></td>
+                                <td class="high-impact"><strong>Quick Win</strong></td>
+                                <td style="text-align: left; font-size: 0.85rem;">
+                                    Klarer ROI, viele Vendor-Lösungen, standardisierte Dokumente
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="success-box" style="margin-top: 1.5rem;">
+                        <strong>✅ Empfohlene Reihenfolge:</strong>
+                        <ol>
+                            <li><strong>Start: Document Processing</strong> (Quick Win, höchster Impact)
+                                <ul>
+                                    <li>Pilot mit einer Dokumentenart (z.B. Gehaltsnachweise)</li>
+                                    <li>Timeframe: 3-4 Monate</li>
+                                    <li>Investment: €50.000 - 80.000</li>
+                                </ul>
+                            </li>
+                            <li><strong>Phase 2: Chatbot</strong> (Quick Win, moderate Komplexität)
+                                <ul>
+                                    <li>Begin mit Top 10 FAQs</li>
+                                    <li>Timeframe: 4-6 Monate</li>
+                                    <li>Investment: €40.000 - 60.000</li>
+                                </ul>
+                            </li>
+                            <li><strong>Langfristig: Fraud Detection</strong> (Strategic, hohe Komplexität)
+                                <ul>
+                                    <li>Erst Team aufbauen, dann Pilot starten</li>
+                                    <li>Timeframe: 9-12 Monate</li>
+                                    <li>Investment: €150.000 - 250.000</li>
+                                </ul>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AUFGABE 4: ROI-Kalkulation -->
+        <div class="exercise-container">
+            <div class="exercise-header">
+                <div class="exercise-number">4</div>
+                <div class="exercise-title">
+                    <h3>ROI-Kalkulation durchführen</h3>
+                    <p style="margin: 0; color: var(--text-light); font-size: 0.9rem;">
+                        Business Case quantifizieren
+                    </p>
+                </div>
+                <span class="exercise-type">Kalkulation</span>
+            </div>
+
+            <div class="task-instruction">
+                <strong>Aufgabenstellung:</strong>
+                Berechnen Sie den ROI für Ihren Top-Use Case (aus Aufgabe 3).
+                Nutzen Sie die Vorlage unten für eine 3-Jahres-Betrachtung.
+            </div>
+
+            <h4>Szenario: Automated Document Processing (IDP)</h4>
+            <p>Ihre Regionalbank verarbeitet monatlich ca. 2.000 Kreditanträge mit jeweils 5-8 Dokumenten.</p>
+
+            <div style="background: #f7fafc; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                <h5 style="color: var(--primary); margin-top: 0;">Kosten (Costs)</h5>
+
+                <label style="display: block; margin: 1rem 0; font-weight: 600;">
+                    Initiale Implementierungskosten (einmalig):
+                </label>
+                <div style="margin-left: 1.5rem;">
+                    <div style="margin: 0.5rem 0;">
+                        Software/Lizenz (Jahr 1):
+                        <input type="text" class="input-field" style="width: 200px; display: inline-block; margin-left: 1rem;"
+                               placeholder="z.B. 50.000" value="50000">
+                        <span style="margin-left: 0.5rem;">€</span>
+                    </div>
+                    <div style="margin: 0.5rem 0;">
+                        Implementierung & Integration:
+                        <input type="text" class="input-field" style="width: 200px; display: inline-block; margin-left: 1rem;"
+                               placeholder="z.B. 30.000" value="30000">
+                        <span style="margin-left: 0.5rem;">€</span>
+                    </div>
+                    <div style="margin: 0.5rem 0;">
+                        Training & Change Management:
+                        <input type="text" class="input-field" style="width: 200px; display: inline-block; margin-left: 1rem;"
+                               placeholder="z.B. 15.000" value="15000">
+                        <span style="margin-left: 0.5rem;">€</span>
+                    </div>
+                </div>
+
+                <label style="display: block; margin: 1.5rem 0 1rem 0; font-weight: 600;">
+                    Laufende jährliche Kosten:
+                </label>
+                <div style="margin-left: 1.5rem;">
+                    <div style="margin: 0.5rem 0;">
+                        Software-Wartung & Lizenzen:
+                        <input type="text" class="input-field" style="width: 200px; display: inline-block; margin-left: 1rem;"
+                               placeholder="z.B. 20.000" value="20000">
+                        <span style="margin-left: 0.5rem;">€/Jahr</span>
+                    </div>
+                    <div style="margin: 0.5rem 0;">
+                        Support & Monitoring:
+                        <input type="text" class="input-field" style="width: 200px; display: inline-block; margin-left: 1rem;"
+                               placeholder="z.B. 10.000" value="10000">
+                        <span style="margin-left: 0.5rem;">€/Jahr</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: #f0fff4; padding: 1.5rem; border-radius: 8px; margin: 1rem 0; border-left: 4px solid var(--success);">
+                <h5 style="color: var(--success); margin-top: 0;">Nutzen (Benefits)</h5>
+
+                <label style="display: block; margin: 1rem 0; font-weight: 600;">
+                    Direkte Kosteneinsparungen (jährlich):
+                </label>
+                <div style="margin-left: 1.5rem;">
+                    <div style="margin: 0.5rem 0;">
+                        Personalkosten (3 FTE à €50k):
+                        <input type="text" class="input-field" style="width: 200px; display: inline-block; margin-left: 1rem;"
+                               placeholder="z.B. 150.000" value="150000">
+                        <span style="margin-left: 0.5rem;">€/Jahr</span>
+                    </div>
+                    <div style="margin: 0.5rem 0;">
+                        Reduktion Fehlerkosten:
+                        <input type="text" class="input-field" style="width: 200px; display: inline-block; margin-left: 1rem;"
+                               placeholder="z.B. 25.000" value="25000">
+                        <span style="margin-left: 0.5rem;">€/Jahr</span>
+                    </div>
+                </div>
+
+                <label style="display: block; margin: 1.5rem 0 1rem 0; font-weight: 600;">
+                    Indirekte Vorteile (jährlich):
+                </label>
+                <div style="margin-left: 1.5rem;">
+                    <div style="margin: 0.5rem 0;">
+                        Schnellere Kreditentscheidungen → höhere Conversion:
+                        <input type="text" class="input-field" style="width: 200px; display: inline-block; margin-left: 1rem;"
+                               placeholder="z.B. 40.000" value="40000">
+                        <span style="margin-left: 0.5rem;">€/Jahr</span>
+                    </div>
+                    <div style="margin: 0.5rem 0;">
+                        Verbesserte Compliance & Audit:
+                        <input type="text" class="input-field" style="width: 200px; display: inline-block; margin-left: 1rem;"
+                               placeholder="z.B. 15.000" value="15000">
+                        <span style="margin-left: 0.5rem;">€/Jahr</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: var(--primary); color: white; padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0;">
+                <h5 style="margin-top: 0;">📊 ROI-Berechnung (vereinfacht)</h5>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                    <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 8px;">
+                        <div style="font-size: 0.875rem; opacity: 0.9;">Jahr 1</div>
+                        <div style="font-size: 1.5rem; font-weight: 700;">-€ 95k</div>
+                        <div style="font-size: 0.75rem; opacity: 0.8;">Initiale Investition</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 8px;">
+                        <div style="font-size: 0.875rem; opacity: 0.9;">Jahr 2</div>
+                        <div style="font-size: 1.5rem; font-weight: 700;">+€ 200k</div>
+                        <div style="font-size: 0.75rem; opacity: 0.8;">Kumuliert: +€ 105k</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 8px;">
+                        <div style="font-size: 0.875rem; opacity: 0.9;">Jahr 3</div>
+                        <div style="font-size: 1.5rem; font-weight: 700;">+€ 200k</div>
+                        <div style="font-size: 0.75rem; opacity: 0.8;">Kumuliert: +€ 305k</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.3);">
+                    <div style="font-size: 0.875rem; opacity: 0.9;">3-Jahres ROI</div>
+                    <div style="font-size: 2.5rem; font-weight: 700;">221%</div>
+                    <div style="font-size: 0.875rem; opacity: 0.9;">Payback Period: ~7 Monate</div>
+                </div>
+            </div>
+
+            <div class="task-instruction">
+                <strong>Ihre Aufgabe:</strong>
+                Berechnen Sie selbst den ROI basierend auf Ihren eigenen Zahlen oben.
+                Formel: ROI = (Gesamtnutzen - Gesamtkosten) / Gesamtkosten × 100%
+            </div>
+
+            <label style="display: block; margin: 1rem 0; font-weight: 600;">
+                Ihre ROI-Berechnung (3 Jahre):
+            </label>
+            <textarea class="input-field" style="min-height: 100px;"
+                      placeholder="Berechnen Sie hier Ihren ROI. Beispiel:&#10;Jahr 1: Kosten €95k, Nutzen €230k = Netto €135k&#10;Jahr 2: Kosten €30k, Nutzen €230k = Netto €200k&#10;Jahr 3: Kosten €30k, Nutzen €230k = Netto €200k&#10;&#10;Gesamt 3 Jahre: Nutzen €690k - Kosten €155k = €535k&#10;ROI = (€535k / €155k) × 100 = 345%"></textarea>
+
+            <!-- Lösung für Aufgabe 4 -->
+            <div class="solution-container">
+                <button class="toggle-solution-btn" onclick="toggleSolution('solution4')">
+                    <span>💡</span>
+                    Muster-ROI Kalkulation anzeigen
+                </button>
+                <div id="solution4" class="solution-content">
+                    <h4>Detaillierte ROI-Kalkulation:</h4>
+
+                    <table style="width: 100%; border-collapse: collapse; margin: 1rem 0;">
+                        <thead>
+                            <tr style="background: var(--primary); color: white;">
+                                <th style="padding: 0.75rem; text-align: left;">Kategorie</th>
+                                <th style="padding: 0.75rem; text-align: right;">Jahr 1</th>
+                                <th style="padding: 0.75rem; text-align: right;">Jahr 2</th>
+                                <th style="padding: 0.75rem; text-align: right;">Jahr 3</th>
+                                <th style="padding: 0.75rem; text-align: right;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background: #fff5f5;">
+                                <td style="padding: 0.75rem; font-weight: 600;">KOSTEN</td>
+                                <td style="padding: 0.75rem; text-align: right;"></td>
+                                <td style="padding: 0.75rem; text-align: right;"></td>
+                                <td style="padding: 0.75rem; text-align: right;"></td>
+                                <td style="padding: 0.75rem; text-align: right;"></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0.75rem;">Software-Lizenz</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€50.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€20.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€20.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€90.000</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0.75rem;">Implementierung</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€30.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">-</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">-</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€30.000</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0.75rem;">Training</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€15.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">-</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">-</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€15.000</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0.75rem;">Support & Wartung</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">-</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€10.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€10.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€20.000</td>
+                            </tr>
+                            <tr style="background: #f7fafc; font-weight: 600;">
+                                <td style="padding: 0.75rem;">Gesamt Kosten</td>
+                                <td style="padding: 0.75rem; text-align: right;">€95.000</td>
+                                <td style="padding: 0.75rem; text-align: right;">€30.000</td>
+                                <td style="padding: 0.75rem; text-align: right;">€30.000</td>
+                                <td style="padding: 0.75rem; text-align: right; color: var(--danger);">€155.000</td>
+                            </tr>
+                            <tr style="background: #f0fff4;">
+                                <td style="padding: 0.75rem; font-weight: 600;">NUTZEN</td>
+                                <td style="padding: 0.75rem; text-align: right;"></td>
+                                <td style="padding: 0.75rem; text-align: right;"></td>
+                                <td style="padding: 0.75rem; text-align: right;"></td>
+                                <td style="padding: 0.75rem; text-align: right;"></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0.75rem;">Personaleinsparung (3 FTE)</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€150.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€150.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€150.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€450.000</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0.75rem;">Fehlerreduktion</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€25.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€25.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€25.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€75.000</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0.75rem;">Höhere Conversion Rate</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€40.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€40.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€40.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€120.000</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0.75rem;">Compliance & Audit</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€15.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€15.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€15.000</td>
+                                <td style="padding: 0.5rem 0.75rem; text-align: right;">€45.000</td>
+                            </tr>
+                            <tr style="background: #f7fafc; font-weight: 600;">
+                                <td style="padding: 0.75rem;">Gesamt Nutzen</td>
+                                <td style="padding: 0.75rem; text-align: right;">€230.000</td>
+                                <td style="padding: 0.75rem; text-align: right;">€230.000</td>
+                                <td style="padding: 0.75rem; text-align: right;">€230.000</td>
+                                <td style="padding: 0.75rem; text-align: right; color: var(--success);">€690.000</td>
+                            </tr>
+                            <tr style="background: var(--primary); color: white; font-weight: 700; font-size: 1.1rem;">
+                                <td style="padding: 1rem;">NETTO-NUTZEN</td>
+                                <td style="padding: 1rem; text-align: right;">€135.000</td>
+                                <td style="padding: 1rem; text-align: right;">€200.000</td>
+                                <td style="padding: 1rem; text-align: right;">€200.000</td>
+                                <td style="padding: 1rem; text-align: right;">€535.000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="success-box">
+                        <h5>📈 ROI Metriken:</h5>
+                        <ul>
+                            <li><strong>3-Jahres ROI:</strong> (€535.000 / €155.000) × 100 = <strong>345%</strong></li>
+                            <li><strong>Payback Period:</strong> €95.000 / (€230.000/12) = <strong>~5 Monate</strong></li>
+                            <li><strong>Durchschnittlicher jährlicher Nutzen:</strong> €178.333</li>
+                            <li><strong>Break-Even:</strong> Nach 5 Monaten (Jahr 1)</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>💡 Wichtige Annahmen & Risiken:</strong>
+                        <ul>
+                            <li><strong>Automatisierungsrate:</strong> 75% angenommen (konservativ)</li>
+                            <li><strong>Ramp-Up:</strong> Voller Nutzen ab Monat 6 in Jahr 1</li>
+                            <li><strong>Personalumbau:</strong> 3 FTE können in höherwertige Tätigkeiten verschoben werden</li>
+                            <li><strong>Risiken:</strong> Datenqualität, User Adoption, Integration Challenges</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AUFGABE 5: Business Case -->
+        <div class="exercise-container">
+            <div class="exercise-header">
+                <div class="exercise-number">5</div>
+                <div class="exercise-title">
+                    <h3>Business Case entwickeln</h3>
+                    <p style="margin: 0; color: var(--text-light); font-size: 0.9rem;">
+                        Executive Summary für Entscheider
+                    </p>
+                </div>
+                <span class="exercise-type">Synthesis</span>
+            </div>
+
+            <div class="task-instruction">
+                <strong>Aufgabenstellung:</strong>
+                Erstellen Sie einen 1-seitigen Business Case für Ihren Top-Use Case.
+                Dieser soll dem Management vorgelegt werden. Fokus auf: Problem, Lösung, ROI, Risiken, Roadmap.
+            </div>
+
+            <div style="background: white; padding: 2rem; border-radius: 8px; border: 2px solid var(--border); margin: 1.5rem 0;">
+                <h4 style="text-align: center; color: var(--primary); margin-top: 0;">
+                    Business Case Template
+                </h4>
+
+                <div style="margin: 1.5rem 0;">
+                    <label style="display: block; margin: 0.5rem 0; font-weight: 600; color: var(--primary);">
+                        1. Executive Summary (3-4 Sätze)
+                    </label>
+                    <textarea class="input-field" style="min-height: 80px;"
+                              placeholder="Fassen Sie das Projekt in wenigen Sätzen zusammen: Was, Warum, Erwarteter Nutzen..."></textarea>
+                </div>
+
+                <div style="margin: 1.5rem 0;">
+                    <label style="display: block; margin: 0.5rem 0; font-weight: 600; color: var(--primary);">
+                        2. Geschäftsproblem / Opportunity
+                    </label>
+                    <textarea class="input-field" style="min-height: 100px;"
+                              placeholder="Welches Problem lösen wir? Warum ist es wichtig? Welche Pain Points existieren heute?"></textarea>
+                </div>
+
+                <div style="margin: 1.5rem 0;">
+                    <label style="display: block; margin: 0.5rem 0; font-weight: 600; color: var(--primary);">
+                        3. Vorgeschlagene Lösung
+                    </label>
+                    <textarea class="input-field" style="min-height: 100px;"
+                              placeholder="Welche AI-Technologie? Wie funktioniert die Lösung? Vendor oder in-house?"></textarea>
+                </div>
+
+                <div style="margin: 1.5rem 0;">
+                    <label style="display: block; margin: 0.5rem 0; font-weight: 600; color: var(--primary);">
+                        4. Erwarteter Business Value & ROI
+                    </label>
+                    <textarea class="input-field" style="min-height: 100px;"
+                              placeholder="Quantifizierte Nutzen (€), KPIs, ROI %, Payback Period..."></textarea>
+                </div>
+
+                <div style="margin: 1.5rem 0;">
+                    <label style="display: block; margin: 0.5rem 0; font-weight: 600; color: var(--primary);">
+                        5. Risiken & Mitigation
+                    </label>
+                    <textarea class="input-field" style="min-height: 100px;"
+                              placeholder="Top 3-4 Risiken und wie Sie diese adressieren..."></textarea>
+                </div>
+
+                <div style="margin: 1.5rem 0;">
+                    <label style="display: block; margin: 0.5rem 0; font-weight: 600; color: var(--primary);">
+                        6. Implementierungs-Roadmap
+                    </label>
+                    <textarea class="input-field" style="min-height: 100px;"
+                              placeholder="Phasen (Pilot, Rollout, Scale), Timelines, Meilensteine..."></textarea>
+                </div>
+
+                <div style="margin: 1.5rem 0;">
+                    <label style="display: block; margin: 0.5rem 0; font-weight: 600; color: var(--primary);">
+                        7. Benötigte Ressourcen
+                    </label>
+                    <textarea class="input-field" style="min-height: 80px;"
+                              placeholder="Budget, Team (FTEs), Technologie, externe Partner..."></textarea>
+                </div>
+
+                <div style="margin: 1.5rem 0;">
+                    <label style="display: block; margin: 0.5rem 0; font-weight: 600; color: var(--primary);">
+                        8. Empfehlung & Next Steps
+                    </label>
+                    <textarea class="input-field" style="min-height: 80px;"
+                              placeholder="Klare Empfehlung (Go/No-Go) und konkrete nächste Schritte..."></textarea>
+                </div>
+            </div>
+
+            <!-- Lösung für Aufgabe 5 -->
+            <div class="solution-container">
+                <button class="toggle-solution-btn" onclick="toggleSolution('solution5')">
+                    <span>💡</span>
+                    Beispiel Business Case anzeigen
+                </button>
+                <div id="solution5" class="solution-content">
+                    <h4 style="text-align: center; color: var(--primary);">
+                        Business Case: AI-Powered Document Processing (IDP)
+                    </h4>
+
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                        <h5 style="color: var(--primary);">1. Executive Summary</h5>
+                        <p>
+                            Wir schlagen die Implementierung einer AI-basierten Dokumentenverarbeitungslösung (Intelligent Document Processing)
+                            für unsere Kreditantragsprozesse vor. Die Lösung automatisiert die Extraktion und Validierung von Daten aus
+                            Kundendokumenten (Gehaltsnachweise, Ausweise, etc.), reduziert die manuelle Bearbeitungszeit von 4 Tagen auf 4 Stunden
+                            und generiert einen ROI von 345% über 3 Jahre bei einem initialen Investment von €95.000.
+                        </p>
+                    </div>
+
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                        <h5 style="color: var(--primary);">2. Geschäftsproblem</h5>
+                        <p><strong>Aktueller Schmerzpunkt:</strong></p>
+                        <ul>
+                            <li>2.000 Kreditanträge/Monat mit jeweils 5-8 Dokumenten erfordern manuelle Dateneingabe</li>
+                            <li>3 FTE im Back Office verbringen 80% ihrer Zeit mit repetitiver Datenextraktion</li>
+                            <li>Durchschnittliche Bearbeitungszeit: 4 Tage → Wettbewerbsnachteil</li>
+                            <li>Fehlerrate bei manueller Eingabe: 3-5% → Nachbearbeitungsaufwand und Risiko</li>
+                            <li>Keine Skalierung bei wachsendem Geschäft möglich ohne zusätzliches Personal</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                        <h5 style="color: var(--primary);">3. Vorgeschlagene Lösung</h5>
+                        <p><strong>Technologie:</strong> Cloud-basierte IDP-Plattform (z.B. AWS Textract + Custom ML Models)</p>
+                        <p><strong>Funktionsweise:</strong></p>
+                        <ul>
+                            <li>Automatische Klassifizierung hochgeladener Dokumente (Ausweis, Gehaltsnachweis, etc.)</li>
+                            <li>OCR + NLP zur Extraktion relevanter Datenfelder</li>
+                            <li>Validierung gegen Business Rules und Plausibilitätschecks</li>
+                            <li>Human-in-the-Loop für komplexe Fälle (25% der Dokumente)</li>
+                            <li>Nahtlose Integration in bestehendes Core Banking System via API</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                        <h5 style="color: var(--primary);">4. Business Value & ROI</h5>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <p><strong>Quantitativer Nutzen (p.a.):</strong></p>
+                                <ul>
+                                    <li>Personaleinsparung: €150k</li>
+                                    <li>Fehlerreduktion: €25k</li>
+                                    <li>Höhere Conversion: €40k</li>
+                                    <li>Compliance: €15k</li>
+                                    <li><strong>Gesamt: €230k/Jahr</strong></li>
+                                </ul>
+                            </div>
+                            <div>
+                                <p><strong>ROI-Metriken:</strong></p>
+                                <ul>
+                                    <li>3-Jahres ROI: <strong>345%</strong></li>
+                                    <li>Payback: <strong>5 Monate</strong></li>
+                                    <li>NPV (7% Discount): €420k</li>
+                                    <li>IRR: 189%</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p><strong>Qualitativer Nutzen:</strong> Bessere Customer Experience, Skalierbarkeit, Mitarbeiter-Fokus auf höherwertige Tätigkeiten</p>
+                    </div>
+
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                        <h5 style="color: var(--primary);">5. Risiken & Mitigation</h5>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f7fafc;">
+                                    <th style="padding: 0.5rem; text-align: left; border: 1px solid var(--border);">Risiko</th>
+                                    <th style="padding: 0.5rem; text-align: left; border: 1px solid var(--border);">Mitigation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 0.5rem; border: 1px solid var(--border);">Datenqualität unzureichend</td>
+                                    <td style="padding: 0.5rem; border: 1px solid var(--border);">Pilot mit 200 Dokumenten zur Validierung, iteratives Training</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.5rem; border: 1px solid var(--border);">User Adoption gering</td>
+                                    <td style="padding: 0.5rem; border: 1px solid var(--border);">Frühzeitige Einbindung, Training, Change Management Budget eingeplant</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.5rem; border: 1px solid var(--border);">Integration Challenges</td>
+                                    <td style="padding: 0.5rem; border: 1px solid var(--border);">Vendor mit Banking-Erfahrung wählen, IT frühzeitig einbinden</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.5rem; border: 1px solid var(--border);">Compliance / GDPR</td>
+                                    <td style="padding: 0.5rem; border: 1px solid var(--border);">EU-Cloud-Hosting, Data Privacy Impact Assessment, Legal Review</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                        <h5 style="color: var(--primary);">6. Roadmap</h5>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: var(--primary); color: white;">
+                                    <th style="padding: 0.75rem; text-align: left;">Phase</th>
+                                    <th style="padding: 0.75rem;">Timeline</th>
+                                    <th style="padding: 0.75rem; text-align: left;">Meilensteine</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 0.75rem; border: 1px solid var(--border);"><strong>Phase 1: Pilot</strong></td>
+                                    <td style="padding: 0.75rem; border: 1px solid var(--border);">M1-M3</td>
+                                    <td style="padding: 0.75rem; border: 1px solid var(--border);">
+                                        Vendor Selection, Setup, Training mit 200 Dokumenten, POC
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.75rem; border: 1px solid var(--border);"><strong>Phase 2: Rollout</strong></td>
+                                    <td style="padding: 0.75rem; border: 1px solid var(--border);">M4-M6</td>
+                                    <td style="padding: 0.75rem; border: 1px solid var(--border);">
+                                        Integration, User Training, Go-Live für 1 Dokumententyp
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.75rem; border: 1px solid var(--border);"><strong>Phase 3: Scale</strong></td>
+                                    <td style="padding: 0.75rem; border: 1px solid var(--border);">M7-M12</td>
+                                    <td style="padding: 0.75rem; border: 1px solid var(--border);">
+                                        Expansion auf alle Dokumententypen, Optimierung, Full Production
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                        <h5 style="color: var(--primary);">7. Benötigte Ressourcen</h5>
+                        <p><strong>Budget:</strong> €95k Jahr 1 (einmalig), €30k p.a. laufend</p>
+                        <p><strong>Team:</strong></p>
+                        <ul>
+                            <li>Project Lead (intern, 50% FTE für 6 Monate)</li>
+                            <li>IT Integration Specialist (intern, 30% FTE für 3 Monate)</li>
+                            <li>Vendor Implementation Team (extern, im Budget enthalten)</li>
+                            <li>Change Manager (intern, 20% FTE für 6 Monate)</li>
+                        </ul>
+                        <p><strong>Technologie:</strong> Cloud IDP Platform, API Gateway, Storage</p>
+                    </div>
+
+                    <div style="background: var(--success); color: white; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                        <h5 style="margin-top: 0;">8. Empfehlung & Next Steps</h5>
+                        <p><strong>Empfehlung: GRÜNES LICHT für Pilotphase</strong></p>
+                        <p>
+                            Der Business Case ist überzeugend mit einem ROI von 345% und Payback nach nur 5 Monaten.
+                            Das Risiko ist überschaubar durch schrittweisen Ansatz mit Pilot.
+                        </p>
+                        <p><strong>Nächste Schritte (bei Genehmigung):</strong></p>
+                        <ol>
+                            <li>Budget-Freigabe durch CFO einholen (Q1)</li>
+                            <li>RFP für IDP-Vendor aussenden, 3 Angebote einholen (Woche 1-4)</li>
+                            <li>Vendor Selection & Contracting (Woche 5-6)</li>
+                            <li>Kick-off Pilotprojekt mit 200 Dokumenten (Woche 7)</li>
+                            <li>Go/No-Go Decision nach Pilot (Ende Monat 3)</li>
+                        </ol>
+                    </div>
+
+                    <div class="success-box">
+                        <strong>✅ Best Practices für Business Cases:</strong>
+                        <ul>
+                            <li>Seien Sie konservativ bei Nutzen-Annahmen (Credibility!)</li>
+                            <li>Quantifizieren Sie wo möglich, aber vergessen Sie qualitative Nutzen nicht</li>
+                            <li>Adressieren Sie Risiken proaktiv und zeigen Sie Mitigation</li>
+                            <li>Strukturieren Sie als Phasen mit Go/No-Go Decision Points</li>
+                            <li>Holen Sie frühzeitig Stakeholder-Buy-In ein</li>
+                            <li>Verwenden Sie konkrete Zahlen und Timelines</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Abschluss & Navigation -->
+        <div class="success-box" style="margin: 3rem 0;">
+            <h3 style="margin-top: 0;">🎓 Glückwunsch!</h3>
+            <p>
+                Sie haben den kompletten AI Opportunity Assessment Prozess durchlaufen:
+                von der Use Case Identifikation über die Bewertung und ROI-Kalkulation
+                bis hin zur Erstellung eines Business Cases.
+            </p>
+            <p>
+                <strong>Diese Fähigkeiten sind essentiell für AI Strategy Manager und helfen Ihnen,
+                datenbasierte Entscheidungen für AI-Investitionen zu treffen.</strong>
+            </p>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="../01-einfuehrung.html" class="nav-button">← Zurück zum Modul</a>
+            <a href="../../../index.html#tag1" class="nav-button">Zur Kursübersicht</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag1-uebung-01"
+                style="margin-top: 1rem; width: 100%;">
+            Übung als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../../js/main.js"></script>
+    <script>
+        // Toggle solution visibility
+        function toggleSolution(solutionId) {
+            const solution = document.getElementById(solutionId);
+            const button = event.target.closest('.toggle-solution-btn');
+
+            if (solution.classList.contains('visible')) {
+                solution.classList.remove('visible');
+                button.innerHTML = '<span>💡</span> Lösung anzeigen';
+            } else {
+                solution.classList.add('visible');
+                button.innerHTML = '<span>🔼</span> Lösung verbergen';
+            }
+        }
+
+        // Quiz answer checking - override to show feedback
+        function checkQuizAnswer(questionId, correctAnswer) {
+            const selected = document.querySelector(`input[name="${questionId}"]:checked`);
+            const feedback = document.getElementById(`${questionId}-feedback`);
+
+            feedback.style.display = 'block';
+
+            if (!selected) {
+                feedback.textContent = '⚠️ Bitte wählen Sie eine Antwort aus.';
+                feedback.className = 'feedback warning';
+                return;
+            }
+
+            if (selected.value === correctAnswer) {
+                feedback.textContent = '✅ Richtig! Gut gemacht.';
+                feedback.className = 'feedback success';
+            } else {
+                feedback.textContent = '❌ Leider falsch. Versuchen Sie es noch einmal oder schauen Sie sich die Erklärungen an.';
+                feedback.className = 'feedback error';
+            }
+        }
+    </script>
+</body>
+</html>

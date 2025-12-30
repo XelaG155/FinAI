@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection Grundlagen - Präsentation</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            background: linear-gradient(135deg, #1a365d, #2c5282);
+            color: white;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #90cdf4;
+        }
+        h3 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #63b3ed;
+        }
+        ul {
+            font-size: 1.8rem;
+            line-height: 2.2;
+            max-width: 1200px;
+            text-align: left;
+        }
+        li {
+            margin-bottom: 1rem;
+        }
+        .slide-nav {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .slide-nav button {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .slide-nav button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        .slide-nav button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .hidden {
+            display: none;
+        }
+        .highlight {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+        .slide-number {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.7);
+        }
+        table {
+            font-size: 1.5rem;
+            border-collapse: collapse;
+            max-width: 1200px;
+        }
+        td, th {
+            padding: 1rem;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        th {
+            background: rgba(255,255,255,0.1);
+        }
+        .box {
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 1200px;
+            margin: 1rem 0;
+        }
+        .warning-box {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 4px solid #ef4444;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 1200px;
+            margin: 1rem 0;
+        }
+        code {
+            background: rgba(0,0,0,0.3);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 1.4rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Slide 1: Titel -->
+    <div class="slide">
+        <h1>Fraud Detection<br>Grundlagen</h1>
+        <h2>FinAI Academy - Tag 2</h2>
+        <p style="font-size: 1.8rem; margin-top: 2rem;">Machine Learning für Betrugserkennung im Finanzwesen</p>
+    </div>
+
+    <!-- Slide 2: Agenda -->
+    <div class="slide">
+        <h2>Agenda</h2>
+        <ul>
+            <li>Betrugsarten im Finanzwesen</li>
+            <li>Die Herausforderung bei Fraud Detection</li>
+            <li>Supervised Learning für Fraud Detection</li>
+            <li>Umgang mit unbalancierten Daten</li>
+            <li>Die richtigen Metriken verwenden</li>
+            <li>Feature Engineering für Fraud</li>
+            <li>Threshold-Optimierung</li>
+        </ul>
+    </div>
+
+    <!-- Slide 3: Betrugsarten -->
+    <div class="slide">
+        <h2>Betrugsarten im Finanzwesen</h2>
+        <table>
+            <tr>
+                <th>Betrugsart</th>
+                <th>Typische Signale</th>
+            </tr>
+            <tr>
+                <td>Kartenbetrug</td>
+                <td>Ungewöhnlicher Ort, hoher Betrag</td>
+            </tr>
+            <tr>
+                <td>Account Takeover</td>
+                <td>Neues Gerät, Passwortänderung</td>
+            </tr>
+            <tr>
+                <td>Identitätsbetrug</td>
+                <td>Inkonsistente Daten, Synthetic ID</td>
+            </tr>
+            <tr>
+                <td>Interner Betrug</td>
+                <td>Ungewöhnliche Zugriffsmuster</td>
+            </tr>
+            <tr>
+                <td>Geldwäsche</td>
+                <td>Strukturierung, Smurfing</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Slide 4: Die Herausforderung -->
+    <div class="slide">
+        <h2>Die Herausforderung bei Fraud Detection</h2>
+        <div class="warning-box">
+            <h3>Warum ist Fraud Detection so schwierig?</h3>
+            <ul style="font-size: 1.6rem;">
+                <li><span class="highlight">Extreme Imbalance:</span> Nur 0.1-1% aller Transaktionen sind Betrug</li>
+                <li><span class="highlight">Adaptive Betrüger:</span> Muster ändern sich ständig</li>
+                <li><span class="highlight">Falsch-Positive kosten:</span> Kundenärger, Support-Aufwand</li>
+                <li><span class="highlight">Falsch-Negative kosten mehr:</span> Finanzielle Verluste</li>
+            </ul>
+        </div>
+        <div class="box" style="margin-top: 2rem;">
+            <p style="font-size: 1.8rem; text-align: center;">Balance zwischen Sicherheit und Benutzererfahrung!</p>
+        </div>
+    </div>
+
+    <!-- Slide 5: Supervised Learning Ansatz -->
+    <div class="slide">
+        <h2>Supervised Learning für Fraud Detection</h2>
+        <h3>Klassifikationsproblem: Legitim vs. Betrug</h3>
+        <ul>
+            <li><span class="highlight">Input:</span> Transaktionsmerkmale<br>
+                <span style="font-size: 1.5rem;">Betrag, Ort, Zeit, Gerät, Verhaltensprofil</span></li>
+            <li><span class="highlight">Output:</span> Binäre Klassifikation<br>
+                <span style="font-size: 1.5rem;">0 = Legitim, 1 = Betrug</span></li>
+            <li><span class="highlight">Training:</span> Historische gelabelte Daten<br>
+                <span style="font-size: 1.5rem;">Bekannte Betrugsfälle + legitime Transaktionen</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 6: Feature Engineering -->
+    <div class="slide">
+        <h2>Feature Engineering ist entscheidend!</h2>
+        <ul>
+            <li><span class="highlight">Zeitbasierte Features:</span><br>
+                <span style="font-size: 1.5rem;">Stunde, Wochentag, Nachtzeit, Wochenende</span></li>
+            <li><span class="highlight">Verhaltensprofile:</span><br>
+                <span style="font-size: 1.5rem;">Durchschnittlicher Betrag, Standardabweichung, Max-Betrag</span></li>
+            <li><span class="highlight">Abweichungen:</span><br>
+                <span style="font-size: 1.5rem;">Z-Score vom normalen Verhalten, Unusual Amount</span></li>
+            <li><span class="highlight">Velocity Features:</span><br>
+                <span style="font-size: 1.5rem;">Zeit seit letzter Transaktion, Transaktionen pro Stunde</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 7: Unbalancierte Daten -->
+    <div class="slide">
+        <h2>Umgang mit unbalancierten Daten</h2>
+        <h3>Problem: 99.9% legitim, 0.1% Betrug</h3>
+        <ul>
+            <li><span class="highlight">SMOTE (Oversampling):</span><br>
+                <span style="font-size: 1.5rem;">Synthetische Samples für Minderheitsklasse generieren</span></li>
+            <li><span class="highlight">Undersampling:</span><br>
+                <span style="font-size: 1.5rem;">Zufällige Reduktion der Mehrheitsklasse</span></li>
+            <li><span class="highlight">Class Weights:</span><br>
+                <span style="font-size: 1.5rem;">Betrug-Klasse höher gewichten im Modell</span></li>
+            <li><span class="highlight">Combined Approach:</span><br>
+                <span style="font-size: 1.5rem;">Kombiniere Undersampling + SMOTE</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 8: Accuracy ist irreführend! -->
+    <div class="slide">
+        <h2>Warum Accuracy irreführend ist</h2>
+        <div class="warning-box">
+            <h3 style="color: white;">Beispiel:</h3>
+            <p style="font-size: 1.8rem;">Bei 99.9% legitimen Transaktionen erreicht ein Modell, das ALLES als "legitim" klassifiziert:</p>
+            <p style="font-size: 2.5rem; text-align: center; margin: 2rem 0;">
+                <span class="highlight">99.9% Accuracy</span>
+            </p>
+            <p style="font-size: 1.8rem;">Aber es findet <span class="highlight">KEINEN EINZIGEN BETRUG!</span></p>
+        </div>
+        <div class="box" style="margin-top: 2rem;">
+            <p style="font-size: 1.8rem; text-align: center;">Wir brauchen bessere Metriken!</p>
+        </div>
+    </div>
+
+    <!-- Slide 9: Die richtigen Metriken -->
+    <div class="slide">
+        <h2>Die richtigen Metriken für Fraud</h2>
+        <ul>
+            <li><span class="highlight">Precision (Genauigkeit):</span><br>
+                <span style="font-size: 1.5rem;">Von allen als Betrug markierten, wie viele sind wirklich Betrug?</span></li>
+            <li><span class="highlight">Recall (Detection Rate):</span><br>
+                <span style="font-size: 1.5rem;">Von allen echten Betrugsfällen, wie viele haben wir erkannt?</span></li>
+            <li><span class="highlight">False Positive Rate:</span><br>
+                <span style="font-size: 1.5rem;">Wie viele legitime Transaktionen werden fälschlich blockiert?</span></li>
+            <li><span class="highlight">AUPRC (nicht ROC-AUC!):</span><br>
+                <span style="font-size: 1.5rem;">Area Under Precision-Recall Curve - besser bei Imbalance</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 10: Confusion Matrix -->
+    <div class="slide">
+        <h2>Confusion Matrix verstehen</h2>
+        <table style="font-size: 1.8rem; margin: 2rem auto;">
+            <tr>
+                <th></th>
+                <th>Predicted: Legitim</th>
+                <th>Predicted: Betrug</th>
+            </tr>
+            <tr>
+                <th>Actual: Legitim</th>
+                <td style="background: rgba(34, 197, 94, 0.3);">True Negative (TN)<br>✅ Korrekt</td>
+                <td style="background: rgba(239, 68, 68, 0.3);">False Positive (FP)<br>❌ Fehlalarm</td>
+            </tr>
+            <tr>
+                <th>Actual: Betrug</th>
+                <td style="background: rgba(239, 68, 68, 0.3);">False Negative (FN)<br>❌ Übersehen!</td>
+                <td style="background: rgba(34, 197, 94, 0.3);">True Positive (TP)<br>✅ Erkannt</td>
+            </tr>
+        </table>
+        <p style="font-size: 1.6rem; margin-top: 2rem;">
+            <span class="highlight">Precision</span> = TP / (TP + FP) &nbsp;&nbsp;|&nbsp;&nbsp;
+            <span class="highlight">Recall</span> = TP / (TP + FN)
+        </p>
+    </div>
+
+    <!-- Slide 11: Threshold-Optimierung -->
+    <div class="slide">
+        <h2>Threshold-Optimierung</h2>
+        <h3>Standard ist 0.5 - aber ist das optimal?</h3>
+        <ul>
+            <li><span class="highlight">Niedrigerer Threshold (z.B. 0.2):</span><br>
+                <span style="font-size: 1.5rem;">Höherer Recall (mehr Betrug erkannt) + Mehr False Positives</span></li>
+            <li><span class="highlight">Höherer Threshold (z.B. 0.8):</span><br>
+                <span style="font-size: 1.5rem;">Höhere Precision (weniger Fehlalarme) + Weniger Betrug erkannt</span></li>
+        </ul>
+        <div class="box" style="margin-top: 2rem;">
+            <p style="font-size: 1.8rem;"><span class="highlight">Faustregel für Fraud:</span></p>
+            <p style="font-size: 1.6rem;">Minimiere False Positives bei mindestens 90% Recall</p>
+        </div>
+    </div>
+
+    <!-- Slide 12: Modelle für Fraud Detection -->
+    <div class="slide">
+        <h2>Beliebte Algorithmen</h2>
+        <ul>
+            <li><span class="highlight">Random Forest:</span><br>
+                <span style="font-size: 1.5rem;">Robust, interpretierbar, gut bei Class Imbalance</span></li>
+            <li><span class="highlight">XGBoost:</span><br>
+                <span style="font-size: 1.5rem;">State-of-the-art Performance, scale_pos_weight Parameter</span></li>
+            <li><span class="highlight">Gradient Boosting:</span><br>
+                <span style="font-size: 1.5rem;">Sehr gute Accuracy, etwas langsamer</span></li>
+            <li><span class="highlight">Isolation Forest:</span><br>
+                <span style="font-size: 1.5rem;">Speziell für Anomalieerkennung (Unsupervised)</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 13: Explainability -->
+    <div class="slide">
+        <h2>Explainability ist wichtig!</h2>
+        <div class="box">
+            <h3>Warum wurde diese Transaktion als Betrug markiert?</h3>
+        </div>
+        <ul style="margin-top: 2rem;">
+            <li><span class="highlight">SHAP (SHapley Additive exPlanations):</span><br>
+                <span style="font-size: 1.5rem;">Zeigt Beitrag jedes Features zur Vorhersage</span></li>
+            <li><span class="highlight">Feature Importance:</span><br>
+                <span style="font-size: 1.5rem;">Welche Features sind generell am wichtigsten?</span></li>
+            <li><span class="highlight">Investigation Support:</span><br>
+                <span style="font-size: 1.5rem;">Hilft Analysten bei der Untersuchung</span></li>
+            <li><span class="highlight">Compliance:</span><br>
+                <span style="font-size: 1.5rem;">Regulatoren fordern erklärbare Entscheidungen</span></li>
+        </ul>
+    </div>
+
+    <!-- Slide 14: Real-Time Scoring -->
+    <div class="slide">
+        <h2>Echtzeit-Fraud-Detection</h2>
+        <h3>Der Workflow:</h3>
+        <ul>
+            <li><span class="highlight">1. Transaktion empfangen:</span> API-Endpunkt</li>
+            <li><span class="highlight">2. Features berechnen:</span> In Millisekunden</li>
+            <li><span class="highlight">3. Modell-Prediction:</span> Fraud-Score 0-1</li>
+            <li><span class="highlight">4. Threshold-Entscheidung:</span> Block/Review/Approve</li>
+            <li><span class="highlight">5. Response:</span> < 100ms Latenz erforderlich</li>
+        </ul>
+        <div class="box" style="margin-top: 2rem;">
+            <p style="font-size: 1.6rem;">Geschwindigkeit + Genauigkeit sind beide kritisch!</p>
+        </div>
+    </div>
+
+    <!-- Slide 15: Zusammenfassung -->
+    <div class="slide">
+        <h2>Zusammenfassung</h2>
+        <div class="box">
+            <h3>Key Takeaways:</h3>
+            <ul style="font-size: 1.6rem;">
+                <li>Fraud Detection erfordert spezielle Metriken (AUPRC, nicht Accuracy)</li>
+                <li>Unbalancierte Daten: SMOTE, Class Weights oder kombiniert</li>
+                <li>Feature Engineering: Verhaltensprofile und Velocity-Features sind entscheidend</li>
+                <li>Threshold-Optimierung: Balance zwischen Detection Rate und False Positives</li>
+                <li>Explainability wichtig für Investigation und Compliance</li>
+                <li>Echtzeit-Performance: < 100ms Latenz erforderlich</li>
+                <li>Kontinuierliches Retraining: Betrüger passen sich an!</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="slide-number"></div>
+    <div class="slide-nav">
+        <button onclick="prev()" id="prevBtn">← Zurück</button>
+        <button onclick="next()" id="nextBtn">Weiter →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideNumber = document.querySelector('.slide-number');
+
+        function updateSlideNumber() {
+            slideNumber.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function showSlide(n) {
+            slides.forEach(s => s.classList.add('hidden'));
+            slides[n].classList.remove('hidden');
+            updateSlideNumber();
+            updateButtons();
+        }
+
+        function next() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') next();
+            if (e.key === 'ArrowLeft') prev();
+        });
+
+        showSlide(0);
+    </script>
+</body>
+</html>
