@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anomalieerkennung - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🔮 Anomalieerkennung</h1>
+        <div class="module-meta">
+            <span>📅 Tag 2 - Session 3</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>🔍 Unsupervised</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Unsupervised Anomaly Detection verstehen</li>
+            <li>Verschiedene Algorithmen für Anomalieerkennung anwenden</li>
+            <li>Neue/unbekannte Betrugsmuster erkennen</li>
+            <li>Anomalie-Scores interpretieren und nutzen</li>
+        </ul>
+
+        <h2>1. Warum Unsupervised Learning?</h2>
+
+        <div class="info-box">
+            <strong>💡 Vorteile von Anomaly Detection:</strong>
+            <ul>
+                <li>Findet <strong>unbekannte</strong> Betrugsmuster (Zero-Day)</li>
+                <li>Keine gelabelten Daten erforderlich</li>
+                <li>Passt sich automatisch an Verhaltensänderungen an</li>
+                <li>Ergänzt supervised Modelle (Ensemble-Ansatz)</li>
+            </ul>
+        </div>
+
+        <h3>1.1 Arten von Anomalien</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Typ</th>
+                    <th>Beschreibung</th>
+                    <th>Beispiel</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Point Anomaly</td>
+                    <td>Einzelner auffälliger Datenpunkt</td>
+                    <td>Transaktion über €50.000</td>
+                </tr>
+                <tr>
+                    <td>Contextual Anomaly</td>
+                    <td>Auffällig im Kontext</td>
+                    <td>€500 nachts um 3 Uhr</td>
+                </tr>
+                <tr>
+                    <td>Collective Anomaly</td>
+                    <td>Gruppe zusammen auffällig</td>
+                    <td>10 Transaktionen in 1 Minute</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Isolation Forest</h2>
+
+        <p>
+            <strong>Isolation Forest</strong> isoliert Anomalien durch zufällige Splits.
+            Anomalien benötigen weniger Splits zur Isolation.
+        </p>
+
+        <div class="code-block">
+<code>from sklearn.ensemble import IsolationForest
+import numpy as np
+import pandas as pd
+
+def isolation_forest_detection(X, contamination=0.01):
+    """
+    Anomalieerkennung mit Isolation Forest
+    """
+
+    # Modell initialisieren
+    iso_forest = IsolationForest(
+        n_estimators=200,
+        contamination=contamination,  # Erwartete Anomalie-Rate
+        max_samples='auto',
+        random_state=42,
+        n_jobs=-1
+    )
+
+    # Training und Vorhersage
+    iso_forest.fit(X)
+
+    # Anomalie-Scores (je negativer, desto anomaler)
+    scores = iso_forest.decision_function(X)
+
+    # Labels: -1 = Anomalie, 1 = Normal
+    predictions = iso_forest.predict(X)
+
+    # In 0/1 konvertieren (1 = Anomalie)
+    anomalies = (predictions == -1).astype(int)
+
+    # Scores normalisieren auf [0, 1]
+    scores_normalized = (scores.max() - scores) / (scores.max() - scores.min())
+
+    print(f"ISOLATION FOREST ERGEBNISSE")
+    print(f"{'='*50}")
+    print(f"Gefundene Anomalien: {anomalies.sum():,} ({anomalies.mean()*100:.2f}%)")
+    print(f"Score-Range: [{scores.min():.4f}, {scores.max():.4f}]")
+
+    return anomalies, scores_normalized, iso_forest
+
+
+# Beispiel mit Transaktionsdaten
+def detect_transaction_anomalies(df):
+    """
+    Erkennt anomale Transaktionen
+    """
+
+    # Features für Anomalieerkennung
+    features = [
+        'amount', 'hour', 'day_of_week',
+        'amount_zscore', 'time_since_last',
+        'transaction_count_24h', 'unique_merchants_7d'
+    ]
+
+    X = df[features].fillna(0)
+
+    # Isolation Forest anwenden
+    anomalies, scores, model = isolation_forest_detection(X, contamination=0.01)
+
+    # Ergebnisse zum DataFrame
+    df['anomaly_score'] = scores
+    df['is_anomaly'] = anomalies
+
+    # Top Anomalien analysieren
+    top_anomalies = df.nlargest(10, 'anomaly_score')
+
+    print(f"\nTOP 10 ANOMALIEN:")
+    print(top_anomalies[['transaction_id', 'amount', 'anomaly_score']].to_string())
+
+    return df, model</code>
+        </div>
+
+        <h2>3. Local Outlier Factor (LOF)</h2>
+
+        <div class="code-block">
+<code>from sklearn.neighbors import LocalOutlierFactor
+
+def lof_detection(X, n_neighbors=20, contamination=0.01):
+    """
+    Anomalieerkennung mit Local Outlier Factor
+
+    LOF vergleicht die lokale Dichte eines Punkts mit seinen Nachbarn.
+    Punkte mit deutlich niedrigerer Dichte sind Anomalien.
+    """
+
+    lof = LocalOutlierFactor(
+        n_neighbors=n_neighbors,
+        contamination=contamination,
+        metric='euclidean',
+        n_jobs=-1
+    )
+
+    # LOF gibt direkt Labels zurück
+    predictions = lof.fit_predict(X)
+    anomalies = (predictions == -1).astype(int)
+
+    # Negative Outlier Factor (je negativer, desto anomaler)
+    lof_scores = -lof.negative_outlier_factor_
+
+    # Normalisieren
+    scores_normalized = (lof_scores - lof_scores.min()) / (lof_scores.max() - lof_scores.min())
+
+    print(f"LOCAL OUTLIER FACTOR ERGEBNISSE")
+    print(f"{'='*50}")
+    print(f"Gefundene Anomalien: {anomalies.sum():,} ({anomalies.mean()*100:.2f}%)")
+
+    return anomalies, scores_normalized
+
+
+def compare_anomaly_methods(X, y_true=None):
+    """
+    Vergleicht verschiedene Anomaly Detection Methoden
+    """
+
+    results = {}
+
+    # Isolation Forest
+    iso_anomalies, iso_scores, _ = isolation_forest_detection(X)
+    results['Isolation Forest'] = {'anomalies': iso_anomalies, 'scores': iso_scores}
+
+    # LOF
+    lof_anomalies, lof_scores = lof_detection(X)
+    results['LOF'] = {'anomalies': lof_anomalies, 'scores': lof_scores}
+
+    # One-Class SVM
+    from sklearn.svm import OneClassSVM
+    ocsvm = OneClassSVM(nu=0.01, kernel='rbf', gamma='auto')
+    ocsvm_pred = ocsvm.fit_predict(X)
+    ocsvm_anomalies = (ocsvm_pred == -1).astype(int)
+    ocsvm_scores = -ocsvm.decision_function(X)
+    ocsvm_scores = (ocsvm_scores - ocsvm_scores.min()) / (ocsvm_scores.max() - ocsvm_scores.min())
+    results['One-Class SVM'] = {'anomalies': ocsvm_anomalies, 'scores': ocsvm_scores}
+
+    # Vergleich
+    print(f"\nMETHODEN-VERGLEICH")
+    print(f"{'='*60}")
+    print(f"{'Methode':<20} {'Anomalien':>15} {'Overlap mit IF':>20}")
+
+    for name, data in results.items():
+        overlap = (data['anomalies'] & results['Isolation Forest']['anomalies']).sum()
+        print(f"{name:<20} {data['anomalies'].sum():>15,} {overlap:>20,}")
+
+    return results</code>
+        </div>
+
+        <h2>4. Autoencoder für Anomalieerkennung</h2>
+
+        <div class="code-block">
+<code>import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader, TensorDataset
+
+class TransactionAutoencoder(nn.Module):
+    """
+    Autoencoder für Transaktions-Anomalieerkennung
+
+    Normale Transaktionen werden gut rekonstruiert,
+    Anomalien haben hohen Rekonstruktionsfehler.
+    """
+
+    def __init__(self, input_dim, encoding_dim=8):
+        super().__init__()
+
+        # Encoder
+        self.encoder = nn.Sequential(
+            nn.Linear(input_dim, 32),
+            nn.ReLU(),
+            nn.Dropout(0.2),
+            nn.Linear(32, 16),
+            nn.ReLU(),
+            nn.Linear(16, encoding_dim)
+        )
+
+        # Decoder
+        self.decoder = nn.Sequential(
+            nn.Linear(encoding_dim, 16),
+            nn.ReLU(),
+            nn.Linear(16, 32),
+            nn.ReLU(),
+            nn.Dropout(0.2),
+            nn.Linear(32, input_dim)
+        )
+
+    def forward(self, x):
+        encoded = self.encoder(x)
+        decoded = self.decoder(encoded)
+        return decoded
+
+
+def train_autoencoder(X_train, epochs=50, batch_size=256):
+    """
+    Trainiert Autoencoder nur auf normalen Daten
+    """
+
+    # Daten vorbereiten
+    X_tensor = torch.FloatTensor(X_train)
+    dataset = TensorDataset(X_tensor, X_tensor)
+    dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+
+    # Modell
+    input_dim = X_train.shape[1]
+    model = TransactionAutoencoder(input_dim)
+
+    # Training
+    criterion = nn.MSELoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+
+    model.train()
+    for epoch in range(epochs):
+        total_loss = 0
+        for batch_X, _ in dataloader:
+            optimizer.zero_grad()
+            reconstructed = model(batch_X)
+            loss = criterion(reconstructed, batch_X)
+            loss.backward()
+            optimizer.step()
+            total_loss += loss.item()
+
+        if (epoch + 1) % 10 == 0:
+            print(f"Epoch {epoch+1}/{epochs}, Loss: {total_loss/len(dataloader):.6f}")
+
+    return model
+
+
+def detect_anomalies_autoencoder(model, X, threshold_percentile=99):
+    """
+    Erkennt Anomalien basierend auf Rekonstruktionsfehler
+    """
+
+    model.eval()
+    X_tensor = torch.FloatTensor(X)
+
+    with torch.no_grad():
+        reconstructed = model(X_tensor)
+        # Rekonstruktionsfehler pro Sample
+        reconstruction_error = torch.mean((X_tensor - reconstructed) ** 2, dim=1)
+        reconstruction_error = reconstruction_error.numpy()
+
+    # Threshold basierend auf Percentile
+    threshold = np.percentile(reconstruction_error, threshold_percentile)
+
+    anomalies = (reconstruction_error > threshold).astype(int)
+    scores = reconstruction_error / reconstruction_error.max()
+
+    print(f"AUTOENCODER ANOMALY DETECTION")
+    print(f"{'='*50}")
+    print(f"Threshold (Percentile {threshold_percentile}): {threshold:.6f}")
+    print(f"Gefundene Anomalien: {anomalies.sum():,}")
+
+    return anomalies, scores, reconstruction_error</code>
+        </div>
+
+        <h2>5. Ensemble Anomaly Detection</h2>
+
+        <div class="code-block">
+<code>def ensemble_anomaly_detection(X, methods=['isolation_forest', 'lof', 'autoencoder']):
+    """
+    Kombiniert mehrere Anomaly Detection Methoden
+
+    Voting: Anomalie wenn mehrere Methoden übereinstimmen
+    """
+
+    all_scores = {}
+    all_predictions = {}
+
+    # Isolation Forest
+    if 'isolation_forest' in methods:
+        anomalies, scores, _ = isolation_forest_detection(X)
+        all_scores['isolation_forest'] = scores
+        all_predictions['isolation_forest'] = anomalies
+
+    # LOF
+    if 'lof' in methods:
+        anomalies, scores = lof_detection(X)
+        all_scores['lof'] = scores
+        all_predictions['lof'] = anomalies
+
+    # Autoencoder (vereinfacht)
+    if 'autoencoder' in methods:
+        model = train_autoencoder(X, epochs=30)
+        anomalies, scores, _ = detect_anomalies_autoencoder(model, X)
+        all_scores['autoencoder'] = scores
+        all_predictions['autoencoder'] = anomalies
+
+    # Ensemble Score: Durchschnitt der normalisierten Scores
+    ensemble_score = np.mean([all_scores[m] for m in all_scores], axis=0)
+
+    # Voting: Anomalie wenn >= 2 Methoden zustimmen
+    votes = np.sum([all_predictions[m] for m in all_predictions], axis=0)
+    ensemble_prediction = (votes >= 2).astype(int)
+
+    print(f"\nENSEMBLE ERGEBNISSE")
+    print(f"{'='*50}")
+    print(f"Methoden: {', '.join(methods)}")
+    print(f"Ensemble Anomalien (>=2 Votes): {ensemble_prediction.sum():,}")
+
+    # Übereinstimmung
+    print(f"\nÜBEREINSTIMMUNG:")
+    for m in all_predictions:
+        overlap = (all_predictions[m] & ensemble_prediction).sum()
+        print(f"  {m}: {overlap}/{all_predictions[m].sum()} stimmen mit Ensemble überein")
+
+    return ensemble_prediction, ensemble_score, all_scores</code>
+        </div>
+
+        <h2>6. Praktische Tipps</h2>
+
+        <div class="warning-box">
+            <strong>⚠️ Herausforderungen bei Anomaly Detection:</strong>
+            <ul>
+                <li><strong>Threshold-Wahl:</strong> Zu niedrig = viele False Positives, zu hoch = übersieht Betrug</li>
+                <li><strong>Feature Engineering:</strong> Entscheidend für Modell-Performance</li>
+                <li><strong>Concept Drift:</strong> Normales Verhalten ändert sich über Zeit</li>
+                <li><strong>Evaluation:</strong> Schwierig ohne gelabelte Daten</li>
+            </ul>
+        </div>
+
+        <div class="code-block">
+<code>def production_anomaly_pipeline(transaction):
+    """
+    Production Pipeline für Echtzeit-Anomalieerkennung
+    """
+
+    # 1. Feature Engineering
+    features = extract_transaction_features(transaction)
+
+    # 2. Multiple Scores berechnen
+    scores = {
+        'isolation_forest': iso_model.decision_function([features])[0],
+        'autoencoder': autoencoder_score(features),
+        'rule_based': rule_based_score(transaction)
+    }
+
+    # 3. Ensemble Score
+    final_score = weighted_ensemble(scores)
+
+    # 4. Decision mit dynamischem Threshold
+    threshold = get_current_threshold()  # Kann sich anpassen
+    is_anomaly = final_score > threshold
+
+    # 5. Logging für späteres Labeling
+    log_prediction(transaction, scores, is_anomaly)
+
+    return {
+        'transaction_id': transaction['id'],
+        'is_anomaly': is_anomaly,
+        'score': final_score,
+        'confidence': calculate_confidence(scores),
+        'top_features': explain_anomaly(features) if is_anomaly else None
+    }</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Anomaly Detection findet unbekannte Betrugsmuster ohne Labels</li>
+                <li>Isolation Forest: Schnell, skalierbar, gut für hochdimensionale Daten</li>
+                <li>LOF: Gut für lokale Anomalien, braucht mehr Rechenzeit</li>
+                <li>Autoencoder: Flexibel, lernt komplexe Muster, braucht mehr Daten</li>
+                <li>Ensemble-Ansätze reduzieren False Positives erheblich</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="02-fraud-basics.html" class="nav-button">← Vorherige Session</a>
+            <a href="04-realtime.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag2-03" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

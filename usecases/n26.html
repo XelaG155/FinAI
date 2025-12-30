@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Study: N26 KYC - FinAI Academy</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../index.html">Übersicht</a></li>
+            <li><a href="../index.html#usecases">Use Cases</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🤖 Case Study: N26 Automatisches KYC</h1>
+        <div class="module-meta">
+            <span>📱 Mobile Banking</span>
+            <span>🔐 Identitätsprüfung</span>
+            <span>⏱️ 5 Minuten</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Überblick</h2>
+        <p>
+            N26, eine der führenden europäischen Neobanken, hat einen vollautomatischen
+            KYC-Prozess (Know Your Customer) entwickelt, der die Kontoeröffnung in
+            unter 5 Minuten ermöglicht.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Key Facts:</strong>
+            <ul>
+                <li><strong>Kontoeröffnung:</strong> &lt;5 Minuten mobil</li>
+                <li><strong>Automatisierungsgrad:</strong> 85% vollautomatisch</li>
+                <li><strong>Verfügbarkeit:</strong> 24/7, keine Öffnungszeiten</li>
+                <li><strong>Kunden:</strong> 8+ Millionen in Europa</li>
+            </ul>
+        </div>
+
+        <h2>Herausforderung</h2>
+        <ul>
+            <li>Traditionelle Banken benötigen Tage für Kontoeröffnung</li>
+            <li>Regulatorische Anforderungen (KYC, AML, DSGVO)</li>
+            <li>Betrüger versuchen mit gefälschten Dokumenten Konten zu eröffnen</li>
+            <li>Skalierung auf Millionen von Kunden in verschiedenen Ländern</li>
+            <li>Verschiedene Dokumententypen und Sprachen</li>
+        </ul>
+
+        <h2>Lösung: AI-Powered KYC</h2>
+
+        <h3>KYC-Prozess</h3>
+        <div class="code-block">
+<code>N26 AUTOMATED KYC FLOW
+
+1. DOKUMENT-UPLOAD (30 Sekunden)
+   ├── Benutzer fotografiert Ausweis (Vorder- & Rückseite)
+   ├── OCR extrahiert Daten
+   └── Dokumenten-Klassifikation (Reisepass, Personalausweis, etc.)
+
+2. DOKUMENTEN-VERIFIKATION (15 Sekunden)
+   ├── Echtheitsprüfung (Hologramme, Sicherheitsmerkmale)
+   ├── MRZ-Code Validierung
+   ├── Ablaufdatum-Check
+   └── Fraud Detection (Manipulation, Fälschung)
+
+3. BIOMETRISCHE VERIFIKATION (45 Sekunden)
+   ├── Selfie-Aufnahme
+   ├── Liveness Detection (Blinzeln, Kopfbewegung)
+   ├── Face Matching (Foto vs. Dokument)
+   └── Anti-Spoofing (gegen Fotos von Fotos)
+
+4. DATEN-VALIDIERUNG (10 Sekunden)
+   ├── Sanktionslisten-Check
+   ├── PEP-Check (Politically Exposed Persons)
+   ├── Adressvalidierung
+   └── Duplikat-Check (bereits existierendes Konto)
+
+5. ENTSCHEIDUNG
+   ├── Automatische Genehmigung (85%)
+   ├── Manual Review (12%)
+   └── Automatische Ablehnung (3%)</code>
+        </div>
+
+        <h3>AI-Technologien</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Komponente</th>
+                    <th>Technologie</th>
+                    <th>Genauigkeit</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>OCR</td>
+                    <td>Deep Learning (CNN)</td>
+                    <td>99.5%</td>
+                </tr>
+                <tr>
+                    <td>Face Recognition</td>
+                    <td>FaceNet, ArcFace</td>
+                    <td>99.9%</td>
+                </tr>
+                <tr>
+                    <td>Liveness Detection</td>
+                    <td>3D Depth + Motion</td>
+                    <td>99.7%</td>
+                </tr>
+                <tr>
+                    <td>Document Authenticity</td>
+                    <td>Ensemble Models</td>
+                    <td>99.2%</td>
+                </tr>
+                <tr>
+                    <td>Fraud Detection</td>
+                    <td>XGBoost + Rules</td>
+                    <td>98.5%</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Liveness Detection</h3>
+        <div class="code-block">
+<code># Konzept: Liveness Detection
+
+class LivenessDetector:
+    """
+    Erkennt ob eine echte Person vor der Kamera ist
+    vs. ein Foto oder Video-Replay
+    """
+
+    def detect(self, video_frames):
+        # 1. Texture Analysis (2D vs 3D Gesicht)
+        texture_score = self.analyze_texture(video_frames)
+
+        # 2. Motion Detection (natürliche Bewegung)
+        motion_score = self.analyze_motion(video_frames)
+
+        # 3. Challenge-Response (Blinzeln, Kopf drehen)
+        challenge_score = self.verify_challenge(video_frames)
+
+        # 4. Depth Estimation (wenn verfügbar)
+        depth_score = self.estimate_depth(video_frames)
+
+        # Ensemble Score
+        liveness_score = (
+            texture_score * 0.3 +
+            motion_score * 0.2 +
+            challenge_score * 0.35 +
+            depth_score * 0.15
+        )
+
+        return liveness_score > 0.7</code>
+        </div>
+
+        <h2>Ergebnisse</h2>
+        <div class="success-box">
+            <strong>✅ Messbare Verbesserungen:</strong>
+            <ul>
+                <li><strong>Conversion Rate:</strong> +40% mehr Kontoeröffnungen abgeschlossen</li>
+                <li><strong>Bearbeitungszeit:</strong> Von 3-5 Tagen auf 5 Minuten</li>
+                <li><strong>Kosten:</strong> -80% pro Kontoeröffnung</li>
+                <li><strong>Fraud Rate:</strong> &lt;0.1% erfolgreiche Betrugsfälle</li>
+                <li><strong>Kundenzufriedenheit:</strong> 4.7/5 App Store Rating</li>
+            </ul>
+        </div>
+
+        <h2>Compliance & Regulierung</h2>
+        <div class="info-box">
+            <strong>🔒 Regulatorische Konformität:</strong>
+            <ul>
+                <li><strong>BaFin:</strong> Vollständig lizenzierte Bank in Deutschland</li>
+                <li><strong>DSGVO:</strong> Datenschutzkonforme Verarbeitung</li>
+                <li><strong>eIDAS:</strong> Qualifizierte elektronische Signaturen</li>
+                <li><strong>AML 5/6:</strong> Anti-Geldwäsche-Compliance</li>
+            </ul>
+        </div>
+
+        <h2>Lessons Learned</h2>
+        <div class="warning-box">
+            <strong>⚠️ Wichtige Erkenntnisse:</strong>
+            <ul>
+                <li>User Experience und Compliance müssen zusammen gedacht werden</li>
+                <li>Edge Cases (schlechte Lichtverhältnisse, alte Dokumente) erfordern Fallbacks</li>
+                <li>Kontinuierliches Training gegen neue Betrugsmethoden</li>
+                <li>Multi-Faktor-Ansatz ist robuster als einzelne Checks</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="blackrock.html" class="nav-button">← BlackRock</a>
+            <a href="../index.html#usecases" class="nav-button">Alle Use Cases →</a>
+        </div>
+    </main>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

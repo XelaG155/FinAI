@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYC/AML mit AI - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🔍 KYC/AML mit Künstlicher Intelligenz</h1>
+        <div class="module-meta">
+            <span>📅 Tag 4 - Session 2</span>
+            <span>⏱️ 120 Minuten</span>
+            <span>📊 RegTech & Compliance</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>KYC (Know Your Customer) und AML (Anti-Money Laundering) Grundlagen verstehen</li>
+            <li>AI-gestützte Identitätsprüfung und Dokumentenverifikation implementieren</li>
+            <li>Transaction Monitoring Systeme mit Machine Learning entwickeln</li>
+            <li>Anomalieerkennung für verdächtige Transaktionen anwenden</li>
+            <li>Network Analysis für Geldwäsche-Netzwerke durchführen</li>
+        </ul>
+
+        <h2>1. KYC - Know Your Customer</h2>
+        <p>
+            KYC ist ein regulatorischer Prozess zur Identifizierung und Überprüfung der Identität von Kunden.
+            Ziel ist es, Geldwäsche, Terrorismusfinanzierung und andere Finanzkriminalität zu verhindern.
+        </p>
+
+        <h3>1.1 KYC-Prozess</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Phase</th>
+                    <th>Traditionell</th>
+                    <th>AI-gestützt</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Identifizierung</td>
+                    <td>Manuelle Dokumentenprüfung</td>
+                    <td>OCR + Computer Vision + Biometrie</td>
+                </tr>
+                <tr>
+                    <td>Verifizierung</td>
+                    <td>Datenbankabgleich</td>
+                    <td>AI-gestützter Multi-Source Verification</td>
+                </tr>
+                <tr>
+                    <td>Risikobewertung</td>
+                    <td>Regelbasierte Scores</td>
+                    <td>Machine Learning Risk Scoring</td>
+                </tr>
+                <tr>
+                    <td>Monitoring</td>
+                    <td>Periodische Reviews</td>
+                    <td>Continuous AI Monitoring</td>
+                </tr>
+                <tr>
+                    <td>Update</td>
+                    <td>Jährlich</td>
+                    <td>Event-triggered Updates</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <strong>💡 Vorteil AI:</strong> AI-Systeme können KYC-Prozesse von Stunden auf Minuten reduzieren,
+            bei gleichzeitig höherer Genauigkeit und besserer Fraud Detection.
+        </div>
+
+        <h3>1.2 Automatisierte Identitätsprüfung mit Computer Vision</h3>
+        <div class="code-block">
+<code># AI-gestützte Dokumentenverifikation für KYC
+import cv2
+import numpy as np
+from PIL import Image
+import pytesseract
+from datetime import datetime, timedelta
+import re
+
+class AIKYCSystem:
+    """
+    KI-gestütztes KYC-System mit Dokumentenverifikation
+    """
+
+    def __init__(self):
+        self.supported_documents = ['passport', 'id_card', 'drivers_license']
+        self.verification_results = {}
+
+    def extract_text_from_document(self, image_path):
+        """
+        OCR (Optical Character Recognition) für Dokumenten-Extraktion
+        """
+        try:
+            image = Image.open(image_path)
+            # Bildvorverarbeitung für bessere OCR-Qualität
+            image = image.convert('L')  # Grayscale
+
+            # OCR durchführen
+            extracted_text = pytesseract.image_to_string(image)
+            return extracted_text
+        except Exception as e:
+            print(f"Error extracting text: {e}")
+            return None
+
+    def verify_document_authenticity(self, image_path):
+        """
+        Authentizitätsprüfung mittels Computer Vision
+        """
+        image = cv2.imread(image_path)
+
+        authenticity_score = 0
+        checks = {}
+
+        # 1. Prüfung auf digitale Manipulation
+        # Simplified: Noise Analysis
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        laplacian_var = cv2.Laplacian(gray, cv2.CV_64F).var()
+
+        checks['sharpness'] = laplacian_var > 100  # Dokument scharf genug
+        if checks['sharpness']:
+            authenticity_score += 25
+
+        # 2. Prüfung auf Hologramme/Sicherheitsmerkmale
+        # Simplified: Color distribution check
+        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+        color_variance = np.std(hsv)
+
+        checks['security_features'] = color_variance > 30
+        if checks['security_features']:
+            authenticity_score += 25
+
+        # 3. Dimensionen prüfen
+        height, width = image.shape[:2]
+        aspect_ratio = width / height
+
+        # Typische Ausweis-Dimensionen (ID-1 Format: 85.6 × 53.98 mm)
+        checks['dimensions'] = 1.4 < aspect_ratio < 1.7
+        if checks['dimensions']:
+            authenticity_score += 25
+
+        # 4. Bildqualität
+        checks['quality'] = image.shape[0] > 500 and image.shape[1] > 500
+        if checks['quality']:
+            authenticity_score += 25
+
+        return {
+            'authenticity_score': authenticity_score,
+            'checks': checks,
+            'authentic': authenticity_score >= 75
+        }
+
+    def extract_structured_data(self, text, document_type='id_card'):
+        """
+        Strukturierte Datenextraktion aus OCR-Text
+        Named Entity Recognition (NER) für KYC-Daten
+        """
+        data = {}
+
+        # Patterns für verschiedene Datenfelder
+        patterns = {
+            'document_number': r'[A-Z0-9]{9,12}',
+            'date_of_birth': r'\d{2}[./]\d{2}[./]\d{4}',
+            'expiry_date': r'(?:VALID UNTIL|EXPIRES|GÜLTIG BIS).*?(\d{2}[./]\d{2}[./]\d{4})',
+            'name': r'(?:NAME|SURNAME).*?([A-ZÄÖÜß\s]+)',
+        }
+
+        for field, pattern in patterns.items():
+            match = re.search(pattern, text, re.IGNORECASE)
+            if match:
+                data[field] = match.group(1) if match.lastindex else match.group(0)
+
+        return data
+
+    def check_sanctions_watchlists(self, name, date_of_birth):
+        """
+        Abgleich mit Sanktionslisten und PEP (Politically Exposed Persons)
+        In Realität: API-Calls zu offiziellen Datenbanken
+        """
+        # Simuliert: Abgleich mit verschiedenen Listen
+        watchlists = {
+            'OFAC': False,  # Office of Foreign Assets Control
+            'UN': False,    # UN Security Council
+            'EU': False,    # EU Sanctions List
+            'PEP': False    # Politically Exposed Persons
+        }
+
+        # Simplified: In Produktion würde hier ein echter API-Call erfolgen
+        # zu Datenbanken wie World-Check, Dow Jones, etc.
+
+        risk_level = 'low'
+        if any(watchlists.values()):
+            risk_level = 'high'
+
+        return {
+            'watchlist_matches': watchlists,
+            'risk_level': risk_level,
+            'pep_status': watchlists['PEP']
+        }
+
+    def calculate_risk_score(self, customer_data, transaction_history=None):
+        """
+        ML-basierte Risikobewertung
+        """
+        risk_score = 0
+        risk_factors = []
+
+        # 1. Geografisches Risiko
+        high_risk_countries = ['XX', 'YY', 'ZZ']  # Simplified
+        if customer_data.get('country') in high_risk_countries:
+            risk_score += 30
+            risk_factors.append('High-risk country')
+
+        # 2. Dokumenten-Authentizität
+        if customer_data.get('document_authenticity_score', 100) < 75:
+            risk_score += 25
+            risk_factors.append('Document authenticity concerns')
+
+        # 3. Watchlist-Status
+        if customer_data.get('watchlist_risk') == 'high':
+            risk_score += 40
+            risk_factors.append('Watchlist match')
+
+        # 4. Transaktionsverhalten (wenn vorhanden)
+        if transaction_history:
+            avg_transaction = np.mean([t['amount'] for t in transaction_history])
+            if avg_transaction > 50000:
+                risk_score += 15
+                risk_factors.append('High transaction volume')
+
+        # Risikokategorie bestimmen
+        if risk_score < 30:
+            risk_category = 'LOW'
+        elif risk_score < 60:
+            risk_category = 'MEDIUM'
+        else:
+            risk_category = 'HIGH'
+
+        return {
+            'risk_score': risk_score,
+            'risk_category': risk_category,
+            'risk_factors': risk_factors,
+            'requires_enhanced_dd': risk_score >= 60  # Enhanced Due Diligence
+        }
+
+    def perform_kyc(self, document_path, customer_info):
+        """
+        Vollständiger KYC-Prozess
+        """
+        print("🔍 Starting AI-powered KYC verification...")
+
+        # 1. Dokumenten-Extraktion
+        extracted_text = self.extract_text_from_document(document_path)
+
+        # 2. Authentizitätsprüfung
+        authenticity = self.verify_document_authenticity(document_path)
+
+        # 3. Strukturierte Daten extrahieren
+        structured_data = self.extract_structured_data(extracted_text)
+
+        # 4. Watchlist-Check
+        watchlist_check = self.check_sanctions_watchlists(
+            customer_info.get('name', ''),
+            customer_info.get('dob', '')
+        )
+
+        # 5. Risikobewertung
+        customer_data = {
+            **customer_info,
+            'document_authenticity_score': authenticity['authenticity_score'],
+            'watchlist_risk': watchlist_check['risk_level']
+        }
+        risk_assessment = self.calculate_risk_score(customer_data)
+
+        # Ergebnis zusammenstellen
+        kyc_result = {
+            'timestamp': datetime.now().isoformat(),
+            'document_authentic': authenticity['authentic'],
+            'authenticity_details': authenticity,
+            'extracted_data': structured_data,
+            'watchlist_check': watchlist_check,
+            'risk_assessment': risk_assessment,
+            'kyc_approved': (
+                authenticity['authentic'] and
+                risk_assessment['risk_category'] != 'HIGH'
+            )
+        }
+
+        if kyc_result['kyc_approved']:
+            print("✅ KYC verification PASSED")
+        else:
+            print("❌ KYC verification FAILED - Manual review required")
+
+        return kyc_result
+
+# Beispiel-Verwendung
+kyc_system = AIKYCSystem()
+
+# Simulierter KYC-Prozess
+customer_info = {
+    'name': 'Max Mustermann',
+    'dob': '01.01.1985',
+    'country': 'DE'
+}
+
+# In Realität würde hier ein echtes Dokument übergeben werden
+# kyc_result = kyc_system.perform_kyc('path/to/id_card.jpg', customer_info)
+print("KYC System initialized successfully")</code>
+        </div>
+
+        <h2>2. AML - Anti-Money Laundering</h2>
+        <p>
+            Anti-Money Laundering (AML) umfasst Maßnahmen zur Verhinderung von Geldwäsche.
+            AI kann verdächtige Transaktionsmuster in Echtzeit erkennen.
+        </p>
+
+        <h3>2.1 Die 3 Phasen der Geldwäsche</h3>
+        <ul>
+            <li><strong>Placement:</strong> Einbringung illegaler Gelder in das Finanzsystem</li>
+            <li><strong>Layering:</strong> Verschleierung durch komplexe Transaktionsketten</li>
+            <li><strong>Integration:</strong> Rückführung als "sauberes" Geld</li>
+        </ul>
+
+        <h3>2.2 AI-basiertes Transaction Monitoring</h3>
+        <div class="code-block">
+<code># AI Transaction Monitoring System für AML
+import pandas as pd
+import numpy as np
+from sklearn.ensemble import IsolationForest
+from sklearn.preprocessing import StandardScaler
+from datetime import datetime, timedelta
+import networkx as nx
+
+class AMLTransactionMonitoring:
+    """
+    KI-gestütztes Transaction Monitoring für AML
+    """
+
+    def __init__(self):
+        self.scaler = StandardScaler()
+        self.anomaly_detector = IsolationForest(
+            contamination=0.01,  # 1% expected anomalies
+            random_state=42
+        )
+        self.alert_threshold = -0.5
+        self.transaction_graph = nx.DiGraph()
+
+    def extract_transaction_features(self, transactions_df):
+        """
+        Feature Engineering für Transaction Monitoring
+        """
+        features_df = transactions_df.copy()
+
+        # 1. Zeitbasierte Features
+        features_df['hour'] = pd.to_datetime(features_df['timestamp']).dt.hour
+        features_df['day_of_week'] = pd.to_datetime(features_df['timestamp']).dt.dayofweek
+        features_df['is_weekend'] = features_df['day_of_week'].isin([5, 6]).astype(int)
+        features_df['is_night'] = features_df['hour'].between(22, 6).astype(int)
+
+        # 2. Betragsbasierte Features
+        features_df['log_amount'] = np.log1p(features_df['amount'])
+        features_df['amount_rounded'] = (
+            features_df['amount'] % 1000 < 10
+        ).astype(int)  # Verdächtig: runde Beträge
+
+        # 3. Verhaltensbasierte Features (je Konto)
+        for account in ['sender_id', 'receiver_id']:
+            # Durchschnittlicher Transaktionsbetrag
+            features_df[f'{account}_avg_amount'] = features_df.groupby(account)['amount'].transform('mean')
+
+            # Anzahl Transaktionen
+            features_df[f'{account}_tx_count'] = features_df.groupby(account).cumcount() + 1
+
+            # Velocity: Transaktionen pro Tag
+            features_df[f'{account}_daily_velocity'] = features_df.groupby(
+                [account, pd.to_datetime(features_df['timestamp']).dt.date]
+            )['amount'].transform('count')
+
+        # 4. Abweichung vom Normalverhalten
+        features_df['amount_deviation'] = (
+            features_df['amount'] - features_df['sender_id_avg_amount']
+        ) / (features_df['sender_id_avg_amount'] + 1)
+
+        # 5. Geografische Features
+        features_df['cross_border'] = (
+            features_df['sender_country'] != features_df['receiver_country']
+        ).astype(int)
+
+        high_risk_countries = ['XX', 'YY']  # Simplified
+        features_df['high_risk_destination'] = features_df['receiver_country'].isin(
+            high_risk_countries
+        ).astype(int)
+
+        return features_df
+
+    def detect_structuring(self, transactions_df, threshold=10000, window_days=1):
+        """
+        Strukturierung / Smurfing Detection
+        Viele kleine Transaktionen unter Meldeschwelle
+        """
+        alerts = []
+
+        # Gruppiere nach Sender und Zeitfenster
+        transactions_df['date'] = pd.to_datetime(transactions_df['timestamp']).dt.date
+
+        daily_summary = transactions_df.groupby(['sender_id', 'date']).agg({
+            'amount': ['sum', 'count', 'mean']
+        }).reset_index()
+
+        daily_summary.columns = ['sender_id', 'date', 'total_amount', 'tx_count', 'avg_amount']
+
+        # Verdächtig: Viele Transaktionen knapp unter Schwelle
+        structuring_pattern = (
+            (daily_summary['tx_count'] >= 5) &
+            (daily_summary['avg_amount'] < threshold) &
+            (daily_summary['total_amount'] > threshold * 0.8)
+        )
+
+        if structuring_pattern.any():
+            for _, row in daily_summary[structuring_pattern].iterrows():
+                alerts.append({
+                    'alert_type': 'STRUCTURING',
+                    'sender_id': row['sender_id'],
+                    'date': row['date'],
+                    'total_amount': row['total_amount'],
+                    'tx_count': row['tx_count'],
+                    'severity': 'HIGH'
+                })
+
+        return alerts
+
+    def detect_rapid_movement(self, transactions_df, time_window_hours=24):
+        """
+        Rapid Movement Detection
+        Geld wird schnell durch mehrere Konten bewegt (Layering)
+        """
+        alerts = []
+
+        # Erstelle Transaktionsgraph
+        for _, tx in transactions_df.iterrows():
+            self.transaction_graph.add_edge(
+                tx['sender_id'],
+                tx['receiver_id'],
+                amount=tx['amount'],
+                timestamp=tx['timestamp']
+            )
+
+        # Finde Pfade mit schneller Geld-Bewegung
+        # Simplified: Prüfe auf Chains
+        for node in self.transaction_graph.nodes():
+            # Finde ausgehende und eingehende Transaktionen
+            out_edges = list(self.transaction_graph.out_edges(node, data=True))
+            in_edges = list(self.transaction_graph.in_edges(node, data=True))
+
+            if len(out_edges) > 0 and len(in_edges) > 0:
+                # Prüfe zeitliche Nähe
+                for in_edge in in_edges:
+                    in_time = pd.to_datetime(in_edge[2]['timestamp'])
+                    for out_edge in out_edges:
+                        out_time = pd.to_datetime(out_edge[2]['timestamp'])
+                        time_diff = (out_time - in_time).total_seconds() / 3600
+
+                        if 0 < time_diff < time_window_hours:
+                            alerts.append({
+                                'alert_type': 'RAPID_MOVEMENT',
+                                'account': node,
+                                'time_diff_hours': time_diff,
+                                'in_amount': in_edge[2]['amount'],
+                                'out_amount': out_edge[2]['amount'],
+                                'severity': 'MEDIUM'
+                            })
+
+        return alerts
+
+    def detect_round_tripping(self, transactions_df, max_steps=5):
+        """
+        Round-Tripping Detection
+        Geld kehrt zum Ursprungskonto zurück
+        """
+        alerts = []
+
+        # Finde Zyklen im Transaktionsgraph
+        try:
+            cycles = list(nx.simple_cycles(self.transaction_graph))
+
+            for cycle in cycles:
+                if 2 <= len(cycle) <= max_steps:
+                    # Berechne Gesamtbetrag im Zyklus
+                    cycle_amount = sum(
+                        self.transaction_graph[cycle[i]][cycle[(i+1) % len(cycle)]]['amount']
+                        for i in range(len(cycle))
+                    )
+
+                    alerts.append({
+                        'alert_type': 'ROUND_TRIPPING',
+                        'cycle': cycle,
+                        'cycle_length': len(cycle),
+                        'total_amount': cycle_amount,
+                        'severity': 'HIGH'
+                    })
+        except:
+            pass  # Graph ist nicht zyklisch
+
+        return alerts
+
+    def train_anomaly_detector(self, historical_transactions):
+        """
+        Training des Anomalie-Detektors auf historischen Daten
+        """
+        features = self.extract_transaction_features(historical_transactions)
+
+        # Features für ML auswählen
+        ml_features = [
+            'amount', 'log_amount', 'hour', 'day_of_week', 'is_weekend',
+            'is_night', 'amount_rounded', 'sender_id_tx_count',
+            'sender_id_daily_velocity', 'amount_deviation',
+            'cross_border', 'high_risk_destination'
+        ]
+
+        X = features[ml_features].fillna(0)
+        X_scaled = self.scaler.fit_transform(X)
+
+        # Training
+        self.anomaly_detector.fit(X_scaled)
+
+        print("✅ Anomaly detector trained on historical data")
+
+    def score_transaction(self, transaction_df):
+        """
+        Echtzeit-Scoring einer Transaktion
+        """
+        features = self.extract_transaction_features(transaction_df)
+
+        ml_features = [
+            'amount', 'log_amount', 'hour', 'day_of_week', 'is_weekend',
+            'is_night', 'amount_rounded', 'sender_id_tx_count',
+            'sender_id_daily_velocity', 'amount_deviation',
+            'cross_border', 'high_risk_destination'
+        ]
+
+        X = features[ml_features].fillna(0)
+        X_scaled = self.scaler.transform(X)
+
+        # Anomalie-Score
+        anomaly_score = self.anomaly_detector.score_samples(X_scaled)[0]
+        is_anomaly = anomaly_score < self.alert_threshold
+
+        return {
+            'anomaly_score': anomaly_score,
+            'is_suspicious': is_anomaly,
+            'risk_level': 'HIGH' if is_anomaly else 'NORMAL'
+        }
+
+    def generate_sar(self, alert, transaction_details):
+        """
+        SAR (Suspicious Activity Report) Generierung
+        """
+        sar = {
+            'report_id': f"SAR-{datetime.now().strftime('%Y%m%d-%H%M%S')}",
+            'report_date': datetime.now().isoformat(),
+            'alert_type': alert['alert_type'],
+            'severity': alert['severity'],
+            'transaction_details': transaction_details,
+            'narrative': self.generate_narrative(alert),
+            'requires_filing': alert['severity'] == 'HIGH'
+        }
+
+        return sar
+
+    def generate_narrative(self, alert):
+        """
+        Automatische Narrative-Generierung für SAR
+        """
+        narratives = {
+            'STRUCTURING': f"Detected potential structuring activity with {alert.get('tx_count', 'N/A')} transactions totaling {alert.get('total_amount', 'N/A')}",
+            'RAPID_MOVEMENT': f"Rapid movement of funds detected with {alert.get('time_diff_hours', 'N/A')} hours between transactions",
+            'ROUND_TRIPPING': f"Round-tripping pattern detected involving {alert.get('cycle_length', 'N/A')} accounts"
+        }
+
+        return narratives.get(alert['alert_type'], 'Suspicious activity detected')
+
+# Beispiel-Verwendung
+aml_system = AMLTransactionMonitoring()
+
+# Simulierte Transaktionsdaten
+transactions = pd.DataFrame({
+    'transaction_id': range(1, 101),
+    'timestamp': pd.date_range(start='2025-01-01', periods=100, freq='H'),
+    'sender_id': np.random.randint(1, 20, 100),
+    'receiver_id': np.random.randint(1, 20, 100),
+    'amount': np.random.lognormal(8, 2, 100),
+    'sender_country': np.random.choice(['DE', 'US', 'GB', 'XX'], 100),
+    'receiver_country': np.random.choice(['DE', 'US', 'GB', 'YY'], 100)
+})
+
+# Training
+aml_system.train_anomaly_detector(transactions)
+
+# Strukturierungs-Detection
+structuring_alerts = aml_system.detect_structuring(transactions)
+print(f"\n📊 Structuring alerts: {len(structuring_alerts)}")
+
+# Neue Transaktion bewerten
+new_transaction = transactions.iloc[[0]]
+score = aml_system.score_transaction(new_transaction)
+print(f"\n🔍 Transaction score: {score}")</code>
+        </div>
+
+        <h2>3. Network Analysis für Geldwäsche-Erkennung</h2>
+        <p>
+            Graph-basierte Analyse kann komplexe Geldwäsche-Netzwerke aufdecken,
+            die mit traditionellen Methoden schwer zu erkennen sind.
+        </p>
+
+        <div class="code-block">
+<code># Graph-basierte Geldwäsche-Erkennung
+import networkx as nx
+import matplotlib.pyplot as plt
+from collections import defaultdict
+
+class MoneyLaunderingNetworkAnalysis:
+    """
+    Netzwerkanalyse für komplexe Geldwäsche-Muster
+    """
+
+    def __init__(self):
+        self.transaction_network = nx.DiGraph()
+        self.suspicious_clusters = []
+
+    def build_network(self, transactions_df):
+        """
+        Aufbau des Transaktionsnetzwerks
+        """
+        for _, tx in transactions_df.iterrows():
+            self.transaction_network.add_edge(
+                tx['sender_id'],
+                tx['receiver_id'],
+                weight=tx['amount'],
+                timestamp=tx['timestamp'],
+                tx_id=tx['transaction_id']
+            )
+
+    def identify_hubs(self, top_n=10):
+        """
+        Identifiziere Hub-Konten (hohe Zentralität)
+        Häufig genutzt für Layering
+        """
+        # Degree Centrality
+        in_degree = dict(self.transaction_network.in_degree())
+        out_degree = dict(self.transaction_network.out_degree())
+
+        # Betweenness Centrality
+        betweenness = nx.betweenness_centrality(self.transaction_network)
+
+        hubs = []
+        for node in self.transaction_network.nodes():
+            hub_score = (
+                in_degree.get(node, 0) * 0.3 +
+                out_degree.get(node, 0) * 0.3 +
+                betweenness.get(node, 0) * 100 * 0.4
+            )
+
+            hubs.append({
+                'account': node,
+                'hub_score': hub_score,
+                'in_degree': in_degree.get(node, 0),
+                'out_degree': out_degree.get(node, 0),
+                'betweenness': betweenness.get(node, 0)
+            })
+
+        # Top N Hubs
+        hubs = sorted(hubs, key=lambda x: x['hub_score'], reverse=True)[:top_n]
+        return hubs
+
+    def detect_layering_chains(self, min_length=3, max_length=10):
+        """
+        Erkennung von Layering-Ketten
+        Lange Ketten von Transaktionen zur Verschleierung
+        """
+        chains = []
+
+        for source in self.transaction_network.nodes():
+            for target in self.transaction_network.nodes():
+                if source != target:
+                    try:
+                        # Alle einfachen Pfade finden
+                        paths = nx.all_simple_paths(
+                            self.transaction_network,
+                            source,
+                            target,
+                            cutoff=max_length
+                        )
+
+                        for path in paths:
+                            if len(path) >= min_length:
+                                # Berechne Gesamtbetrag
+                                total_amount = sum(
+                                    self.transaction_network[path[i]][path[i+1]]['weight']
+                                    for i in range(len(path)-1)
+                                )
+
+                                chains.append({
+                                    'path': path,
+                                    'length': len(path),
+                                    'total_amount': total_amount,
+                                    'suspicion_score': len(path) * 10
+                                })
+                    except:
+                        continue
+
+        # Sortiere nach Verdachtsscore
+        chains = sorted(chains, key=lambda x: x['suspicion_score'], reverse=True)
+        return chains[:20]  # Top 20
+
+    def detect_fan_patterns(self):
+        """
+        Fan-Out/Fan-In Muster
+        Ein Konto verteilt/sammelt Geld von/zu vielen Konten
+        """
+        fan_patterns = []
+
+        for node in self.transaction_network.nodes():
+            out_neighbors = list(self.transaction_network.successors(node))
+            in_neighbors = list(self.transaction_network.predecessors(node))
+
+            # Fan-Out: Ein Konto → Viele Konten
+            if len(out_neighbors) > 5:
+                total_out = sum(
+                    self.transaction_network[node][neighbor]['weight']
+                    for neighbor in out_neighbors
+                )
+
+                fan_patterns.append({
+                    'type': 'FAN_OUT',
+                    'center_account': node,
+                    'connected_accounts': len(out_neighbors),
+                    'total_amount': total_out,
+                    'risk_score': len(out_neighbors) * 5
+                })
+
+            # Fan-In: Viele Konten → Ein Konto
+            if len(in_neighbors) > 5:
+                total_in = sum(
+                    self.transaction_network[neighbor][node]['weight']
+                    for neighbor in in_neighbors
+                )
+
+                fan_patterns.append({
+                    'type': 'FAN_IN',
+                    'center_account': node,
+                    'connected_accounts': len(in_neighbors),
+                    'total_amount': total_in,
+                    'risk_score': len(in_neighbors) * 5
+                })
+
+        return fan_patterns
+
+    def community_detection(self):
+        """
+        Community Detection für organisierte Geldwäsche-Ringe
+        """
+        # Konvertiere zu undirected für Community Detection
+        undirected = self.transaction_network.to_undirected()
+
+        # Greedy Modularity Communities
+        communities = nx.community.greedy_modularity_communities(undirected)
+
+        suspicious_communities = []
+        for i, community in enumerate(communities):
+            # Analysiere jede Community
+            subgraph = self.transaction_network.subgraph(community)
+
+            # Metriken
+            total_internal_transactions = subgraph.number_of_edges()
+            total_volume = sum(
+                data['weight']
+                for _, _, data in subgraph.edges(data=True)
+            )
+
+            # Verdächtig wenn: hohe Transaktionsdichte + hohes Volumen
+            density = nx.density(subgraph)
+
+            if density > 0.3 and len(community) > 3:
+                suspicious_communities.append({
+                    'community_id': i,
+                    'size': len(community),
+                    'members': list(community),
+                    'density': density,
+                    'total_transactions': total_internal_transactions,
+                    'total_volume': total_volume,
+                    'risk_score': density * len(community) * 10
+                })
+
+        return suspicious_communities
+
+    def generate_network_report(self):
+        """
+        Umfassender Netzwerk-Analyse-Report
+        """
+        report = {
+            'network_stats': {
+                'total_nodes': self.transaction_network.number_of_nodes(),
+                'total_edges': self.transaction_network.number_of_edges(),
+                'density': nx.density(self.transaction_network),
+                'is_connected': nx.is_weakly_connected(self.transaction_network)
+            },
+            'hubs': self.identify_hubs(top_n=5),
+            'layering_chains': self.detect_layering_chains()[:5],
+            'fan_patterns': self.detect_fan_patterns(),
+            'suspicious_communities': self.community_detection()
+        }
+
+        return report
+
+# Beispiel-Verwendung
+network_analyzer = MoneyLaunderingNetworkAnalysis()
+
+# Netzwerk aufbauen
+network_analyzer.build_network(transactions)
+
+# Analyse durchführen
+hubs = network_analyzer.identify_hubs(top_n=5)
+print(f"\n🎯 Top 5 Hub Accounts: {hubs}")
+
+fan_patterns = network_analyzer.detect_fan_patterns()
+print(f"\n📡 Fan patterns detected: {len(fan_patterns)}")
+
+# Vollständiger Report
+report = network_analyzer.generate_network_report()
+print(f"\n📋 Network Analysis Report generated")</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li><strong>KYC mit AI:</strong> OCR, Computer Vision und Biometrie für automatisierte Identitätsprüfung</li>
+                <li><strong>Dokumentenverifikation:</strong> Authentizitätsprüfung und strukturierte Datenextraktion</li>
+                <li><strong>AML Transaction Monitoring:</strong> Echtzeit-Erkennung verdächtiger Transaktionsmuster</li>
+                <li><strong>Strukturierungserkennung:</strong> Identifikation von Smurfing und anderen Verschleierungstechniken</li>
+                <li><strong>Network Analysis:</strong> Graph-basierte Erkennung komplexer Geldwäsche-Netzwerke</li>
+                <li><strong>Anomalie-Detection:</strong> ML-Modelle für unbekannte Betrugsmuster</li>
+            </ul>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Best Practices:</strong>
+            <ul>
+                <li>Kombination mehrerer Erkennungsmethoden (Regelbasiert + ML + Network Analysis)</li>
+                <li>Regelmäßiges Retraining der Modelle auf neuen Betrugsmustern</li>
+                <li>Human-in-the-loop für finale Entscheidungen bei SAR-Filing</li>
+                <li>Datenschutz beachten bei Speicherung von Transaktionsdaten</li>
+                <li>Explainable AI für regulatorische Nachweise</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="01-regulierung.html" class="nav-button">← Vorherige Session</a>
+            <a href="03-dokumente.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag4-02" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

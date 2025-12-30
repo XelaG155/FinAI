@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abschlussprojekt - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🎯 Abschlussprojekt: End-to-End AI-Lösung</h1>
+        <div class="module-meta">
+            <span>📅 Tag 6 - Session 4</span>
+            <span>⏱️ 180 Minuten</span>
+            <span>🚀 Capstone Project</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Projektübersicht</h2>
+        <p>
+            In diesem Abschlussprojekt entwickeln Sie eine vollständige, produktionsreife
+            AI-Lösung für ein realistisches Finanzproblem. Sie integrieren alle gelernten
+            Konzepte aus den 6 Trainingstagen.
+        </p>
+
+        <div class="info-box">
+            <strong>🎓 Lernziele:</strong>
+            <ul>
+                <li>End-to-End ML-Pipeline entwickeln (von Daten bis Deployment)</li>
+                <li>MLOps Best Practices anwenden</li>
+                <li>Fairness und Compliance sicherstellen</li>
+                <li>API-basierte Lösung mit Monitoring deployen</li>
+                <li>Umfassende Dokumentation erstellen</li>
+            </ul>
+        </div>
+
+        <h2>1. Projekt-Szenarien</h2>
+
+        <h3>Option 1: Intelligent Credit Risk Assessment System</h3>
+        <p>
+            Entwickeln Sie ein KI-gestütztes Kreditrisiko-Bewertungssystem, das:
+        </p>
+        <ul>
+            <li>Kreditanträge in Echtzeit bewertet</li>
+            <li>Risikoscores mit Erklärungen liefert</li>
+            <li>Fairness über demografische Gruppen sicherstellt</li>
+            <li>Automatisches Retraining bei Drift implementiert</li>
+            <li>EU AI Act konform ist</li>
+        </ul>
+
+        <h3>Option 2: Fraud Detection System</h3>
+        <p>
+            Entwickeln Sie ein Echtzeit-Betrugserkennung-System, das:
+        </p>
+        <ul>
+            <li>Verdächtige Transaktionen in <100ms erkennt</li>
+            <li>Anomaly Detection mit ML kombiniert</li>
+            <li>False Positive Rate minimiert</li>
+            <li>Explainable AI für Fraud Investigators bietet</li>
+            <li>Continuous Learning implementiert</li>
+        </ul>
+
+        <h3>Option 3: Customer Churn Prediction & Prevention</h3>
+        <p>
+            Entwickeln Sie ein System zur Vorhersage und Prävention von Kundenabwanderung:
+        </p>
+        <ul>
+            <li>Identifiziert Kunden mit hohem Churn-Risiko</li>
+            <li>Empfiehlt personalisierte Retention-Maßnahmen</li>
+            <li>ROI der Interventionen berechnet</li>
+            <li>A/B Testing Framework für Maßnahmen</li>
+            <li>Dashboard für Business Stakeholder</li>
+        </ul>
+
+        <h2>2. Projekt-Struktur</h2>
+
+        <div class="code-block">
+<code># Empfohlene Projektstruktur
+
+credit-risk-system/
+│
+├── data/
+│   ├── raw/                    # Originale Daten
+│   ├── processed/              # Verarbeitete Daten
+│   └── features/               # Feature Store
+│
+├── notebooks/
+│   ├── 01_eda.ipynb           # Explorative Datenanalyse
+│   ├── 02_feature_engineering.ipynb
+│   ├── 03_modeling.ipynb
+│   └── 04_evaluation.ipynb
+│
+├── src/
+│   ├── __init__.py
+│   ├── data/
+│   │   ├── __init__.py
+│   │   ├── load.py            # Daten laden
+│   │   ├── validate.py        # Datenvalidierung
+│   │   └── preprocess.py      # Preprocessing
+│   │
+│   ├── features/
+│   │   ├── __init__.py
+│   │   ├── engineering.py     # Feature Engineering
+│   │   └── store.py           # Feature Store
+│   │
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── train.py           # Model Training
+│   │   ├── evaluate.py        # Model Evaluation
+│   │   └── predict.py         # Predictions
+│   │
+│   ├── fairness/
+│   │   ├── __init__.py
+│   │   ├── metrics.py         # Fairness Metriken
+│   │   └── mitigation.py      # Bias Mitigation
+│   │
+│   └── monitoring/
+│       ├── __init__.py
+│       ├── drift.py           # Drift Detection
+│       └── performance.py     # Performance Monitoring
+│
+├── api/
+│   ├── __init__.py
+│   ├── app.py                 # FastAPI Application
+│   ├── schemas.py             # Pydantic Schemas
+│   └── middleware.py          # Logging, Auth, etc.
+│
+├── tests/
+│   ├── test_data.py
+│   ├── test_features.py
+│   ├── test_models.py
+│   └── test_api.py
+│
+├── deployment/
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   └── kubernetes/
+│       ├── deployment.yaml
+│       └── service.yaml
+│
+├── monitoring/
+│   ├── prometheus/
+│   │   └── config.yml
+│   └── grafana/
+│       └── dashboards/
+│
+├── docs/
+│   ├── model_card.md          # Model Documentation
+│   ├── api_docs.md            # API Documentation
+│   └── compliance.md          # Compliance Documentation
+│
+├── .github/
+│   └── workflows/
+│       └── ml-pipeline.yml    # CI/CD Pipeline
+│
+├── requirements.txt
+├── setup.py
+├── README.md
+└── .gitignore</code>
+        </div>
+
+        <h2>3. Implementierungs-Leitfaden</h2>
+
+        <h3>Phase 1: Setup & Data (Tag 1)</h3>
+
+        <div class="code-block">
+<code># 1. Projekt Setup
+"""
+Erstellen Sie die Grundstruktur und installieren Sie Dependencies
+"""
+
+# requirements.txt
+# Core ML
+numpy==1.26.2
+pandas==2.1.3
+scikit-learn==1.3.2
+xgboost==2.0.3
+
+# Deep Learning (optional)
+torch==2.1.1
+tensorflow==2.15.0
+
+# API
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# Monitoring
+prometheus-client==0.19.0
+evidently==0.4.11
+
+# Fairness
+fairlearn==0.10.0
+aif360==0.5.0
+
+# Explainability
+shap==0.44.0
+lime==0.2.0.1
+
+# MLOps
+mlflow==2.9.2
+dvc==3.35.0
+
+# Testing
+pytest==7.4.3
+pytest-cov==4.1.0
+great-expectations==0.18.8
+
+# Utilities
+python-dotenv==1.0.0
+loguru==0.7.2</code>
+        </div>
+
+        <div class="code-block">
+<code># 2. Daten laden und validieren
+
+# src/data/load.py
+import pandas as pd
+from loguru import logger
+
+def load_credit_data(path: str) -> pd.DataFrame:
+    """
+    Lädt Kreditdaten und führt initiale Validierung durch
+    """
+    logger.info(f"Loading data from {path}")
+
+    df = pd.read_csv(path)
+
+    logger.info(f"Loaded {len(df):,} rows, {len(df.columns)} columns")
+
+    return df
+
+# src/data/validate.py
+from great_expectations.dataset import PandasDataset
+
+def validate_credit_data(df: pd.DataFrame) -> dict:
+    """
+    Validiert Daten mit Great Expectations
+    """
+    ge_df = PandasDataset(df)
+
+    # Schema Validation
+    ge_df.expect_table_columns_to_match_ordered_list(
+        column_list=['customer_id', 'age', 'income', 'credit_score', ...]
+    )
+
+    # Data Quality Checks
+    ge_df.expect_column_values_to_not_be_null('customer_id')
+    ge_df.expect_column_values_to_be_between('age', min_value=18, max_value=100)
+    ge_df.expect_column_values_to_be_between('credit_score', min_value=300, max_value=850)
+
+    # Ergebnisse
+    validation_results = ge_df.validate()
+
+    return validation_results</code>
+        </div>
+
+        <h3>Phase 2: Feature Engineering (Tag 2)</h3>
+
+        <div class="code-block">
+<code># src/features/engineering.py
+import pandas as pd
+import numpy as np
+from sklearn.base import BaseEstimator, TransformerMixin
+
+class CreditFeatureEngineer(BaseEstimator, TransformerMixin):
+    """
+    Feature Engineering für Kreditrisiko-Bewertung
+    """
+
+    def __init__(self):
+        self.feature_names_ = []
+
+    def fit(self, X, y=None):
+        return self
+
+    def transform(self, X):
+        X = X.copy()
+
+        # Ratio Features
+        X['debt_to_income'] = X['total_debt'] / X['annual_income'].replace(0, 1)
+        X['loan_to_income'] = X['loan_amount'] / X['annual_income'].replace(0, 1)
+
+        # Credit Utilization
+        X['credit_utilization'] = X['credit_balance'] / X['credit_limit'].replace(0, 1)
+
+        # Payment Burden
+        monthly_payment = X['loan_amount'] / X['loan_term']
+        monthly_income = X['annual_income'] / 12
+        X['payment_to_income'] = monthly_payment / monthly_income.replace(0, 1)
+
+        # Stability Indicators
+        X['employment_stability'] = (X['employment_years'] > 2).astype(int)
+        X['address_stability'] = (X['years_at_address'] > 1).astype(int)
+
+        # Risk Indicators
+        X['high_utilization'] = (X['credit_utilization'] > 0.7).astype(int)
+        X['low_credit_score'] = (X['credit_score'] < 650).astype(int)
+        X['high_debt_burden'] = (X['debt_to_income'] > 0.4).astype(int)
+
+        # Composite Risk Score
+        X['risk_flags'] = (
+            X['high_utilization'] +
+            X['low_credit_score'] +
+            X['high_debt_burden']
+        )
+
+        # Age Groups
+        X['age_group'] = pd.cut(
+            X['age'],
+            bins=[0, 25, 35, 45, 55, 65, 100],
+            labels=['18-25', '26-35', '36-45', '46-55', '56-65', '65+']
+        )
+
+        # Income Tiers
+        X['income_tier'] = pd.qcut(
+            X['annual_income'],
+            q=5,
+            labels=['Very Low', 'Low', 'Medium', 'High', 'Very High'],
+            duplicates='drop'
+        )
+
+        self.feature_names_ = X.columns.tolist()
+
+        return X
+
+    def get_feature_names_out(self, input_features=None):
+        return self.feature_names_</code>
+        </div>
+
+        <h3>Phase 3: Model Training & Evaluation (Tag 3)</h3>
+
+        <div class="code-block">
+<code># src/models/train.py
+import mlflow
+import mlflow.sklearn
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.ensemble import RandomForestClassifier
+import xgboost as xgb
+from loguru import logger
+
+def train_credit_model(X_train, y_train, model_type='xgboost'):
+    """
+    Trainiert Kreditrisiko-Modell mit MLflow Tracking
+    """
+    mlflow.set_experiment("credit-risk-models")
+
+    with mlflow.start_run(run_name=f"{model_type}_experiment"):
+
+        # Hyperparameter
+        if model_type == 'xgboost':
+            params = {
+                'max_depth': 6,
+                'learning_rate': 0.1,
+                'n_estimators': 100,
+                'objective': 'binary:logistic',
+                'eval_metric': 'auc',
+                'scale_pos_weight': 10  # Für imbalanced data
+            }
+            model = xgb.XGBClassifier(**params)
+
+        elif model_type == 'random_forest':
+            params = {
+                'n_estimators': 100,
+                'max_depth': 10,
+                'min_samples_split': 10,
+                'class_weight': 'balanced'
+            }
+            model = RandomForestClassifier(**params)
+
+        # Log parameters
+        mlflow.log_params(params)
+
+        # Cross-Validation
+        cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+        cv_scores = cross_val_score(
+            model, X_train, y_train,
+            cv=cv, scoring='roc_auc'
+        )
+
+        logger.info(f"CV ROC-AUC: {cv_scores.mean():.4f} (+/- {cv_scores.std()*2:.4f})")
+        mlflow.log_metric("cv_auc_mean", cv_scores.mean())
+        mlflow.log_metric("cv_auc_std", cv_scores.std())
+
+        # Final Training
+        model.fit(X_train, y_train)
+
+        # Log model
+        mlflow.sklearn.log_model(
+            model,
+            artifact_path="model",
+            registered_model_name="credit_risk_classifier"
+        )
+
+        logger.info("Model training completed and logged to MLflow")
+
+        return model
+
+# src/models/evaluate.py
+from sklearn.metrics import (
+    roc_auc_score, accuracy_score, precision_score,
+    recall_score, f1_score, confusion_matrix
+)
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+def evaluate_model(model, X_test, y_test):
+    """
+    Umfassende Model Evaluation
+    """
+    # Predictions
+    y_pred = model.predict(X_test)
+    y_prob = model.predict_proba(X_test)[:, 1]
+
+    # Metriken
+    metrics = {
+        'accuracy': accuracy_score(y_test, y_pred),
+        'precision': precision_score(y_test, y_pred),
+        'recall': recall_score(y_test, y_pred),
+        'f1': f1_score(y_test, y_pred),
+        'roc_auc': roc_auc_score(y_test, y_prob)
+    }
+
+    # Log to MLflow
+    for name, value in metrics.items():
+        mlflow.log_metric(name, value)
+
+    # Confusion Matrix
+    cm = confusion_matrix(y_test, y_pred)
+
+    # Business Metrics
+    tn, fp, fn, tp = cm.ravel()
+    business_metrics = calculate_business_impact(tn, fp, fn, tp)
+
+    for name, value in business_metrics.items():
+        mlflow.log_metric(f"business_{name}", value)
+
+    logger.info("Model Evaluation:")
+    logger.info(f"  ROC-AUC: {metrics['roc_auc']:.4f}")
+    logger.info(f"  Recall: {metrics['recall']:.4f}")
+    logger.info(f"  Precision: {metrics['precision']:.4f}")
+
+    return metrics, business_metrics
+
+def calculate_business_impact(tn, fp, fn, tp, loan_amount=10000):
+    """Berechnet Business Impact"""
+    loss_rate = 0.7
+    profit_margin = 0.08
+
+    avoided_loss = tp * loan_amount * loss_rate
+    revenue = tn * loan_amount * profit_margin
+    actual_loss = fn * loan_amount * loss_rate
+    opportunity_cost = fp * loan_amount * profit_margin
+
+    net_benefit = avoided_loss + revenue - actual_loss - opportunity_cost
+
+    return {
+        'avoided_loss': avoided_loss,
+        'revenue': revenue,
+        'actual_loss': actual_loss,
+        'opportunity_cost': opportunity_cost,
+        'net_benefit': net_benefit
+    }</code>
+        </div>
+
+        <h3>Phase 4: Fairness & Compliance (Tag 4)</h3>
+
+        <div class="code-block">
+<code># src/fairness/metrics.py
+from fairlearn.metrics import (
+    demographic_parity_difference,
+    equalized_odds_difference
+)
+
+def evaluate_fairness(y_true, y_pred, protected_attrs):
+    """
+    Evaluiert Fairness über geschützte Attribute
+    """
+    results = {}
+
+    for attr_name, attr_values in protected_attrs.items():
+
+        # Demographic Parity
+        dp_diff = demographic_parity_difference(
+            y_true, y_pred,
+            sensitive_features=attr_values
+        )
+
+        # Equalized Odds
+        eo_diff = equalized_odds_difference(
+            y_true, y_pred,
+            sensitive_features=attr_values
+        )
+
+        results[attr_name] = {
+            'demographic_parity_diff': dp_diff,
+            'equalized_odds_diff': eo_diff,
+            'passed': dp_diff < 0.1 and eo_diff < 0.1
+        }
+
+        # Log to MLflow
+        mlflow.log_metric(f"fairness_{attr_name}_dp", dp_diff)
+        mlflow.log_metric(f"fairness_{attr_name}_eo", eo_diff)
+
+        logger.info(f"Fairness - {attr_name}:")
+        logger.info(f"  Demographic Parity: {dp_diff:.3f}")
+        logger.info(f"  Equalized Odds: {eo_diff:.3f}")
+        logger.info(f"  Status: {'✓ PASSED' if results[attr_name]['passed'] else '✗ FAILED'}")
+
+    return results
+
+# src/fairness/mitigation.py
+from fairlearn.reductions import ExponentiatedGradient, DemographicParity
+
+def train_fair_model(X_train, y_train, protected_attr):
+    """
+    Trainiert fairness-aware Modell
+    """
+    from sklearn.linear_model import LogisticRegression
+
+    base_model = LogisticRegression(max_iter=1000)
+
+    mitigator = ExponentiatedGradient(
+        estimator=base_model,
+        constraints=DemographicParity()
+    )
+
+    mitigator.fit(X_train, y_train, sensitive_features=protected_attr)
+
+    return mitigator</code>
+        </div>
+
+        <h3>Phase 5: API Development (Tag 5)</h3>
+
+        <div class="code-block">
+<code># api/app.py
+from fastapi import FastAPI, HTTPException, Depends
+from pydantic import BaseModel, Field
+import joblib
+import numpy as np
+from prometheus_client import Counter, Histogram, make_asgi_app
+from loguru import logger
+
+# FastAPI App
+app = FastAPI(
+    title="Credit Risk Assessment API",
+    version="1.0",
+    description="Production-ready credit risk scoring API"
+)
+
+# Prometheus Metrics
+prediction_counter = Counter(
+    'credit_predictions_total',
+    'Total credit predictions',
+    ['decision']
+)
+prediction_latency = Histogram(
+    'credit_prediction_latency_seconds',
+    'Prediction latency'
+)
+
+# Load Model
+model = joblib.load('models/credit_model.pkl')
+scaler = joblib.load('models/scaler.pkl')
+feature_engineer = joblib.load('models/feature_engineer.pkl')
+
+# Request Schema
+class CreditApplication(BaseModel):
+    customer_id: str
+    age: int = Field(..., ge=18, le=100)
+    annual_income: float = Field(..., gt=0)
+    employment_years: float = Field(..., ge=0)
+    credit_score: int = Field(..., ge=300, le=850)
+    existing_loans: int = Field(..., ge=0)
+    loan_amount: float = Field(..., gt=0)
+    loan_term: int = Field(..., ge=12, le=360)
+    total_debt: float = Field(..., ge=0)
+    credit_balance: float = Field(..., ge=0)
+    credit_limit: float = Field(..., gt=0)
+    years_at_address: float = Field(..., ge=0)
+
+# Response Schema
+class CreditDecision(BaseModel):
+    customer_id: str
+    risk_score: float
+    decision: str
+    decision_reason: str
+    model_version: str
+    explanation: dict
+
+@app.get("/")
+def root():
+    return {
+        "service": "Credit Risk Assessment API",
+        "version": "1.0",
+        "status": "operational"
+    }
+
+@app.get("/health")
+def health_check():
+    """Health check endpoint"""
+    return {
+        "status": "healthy",
+        "model_loaded": model is not None
+    }
+
+@app.post("/predict", response_model=CreditDecision)
+@prediction_latency.time()
+def predict(application: CreditApplication):
+    """
+    Credit risk prediction endpoint
+    """
+    try:
+        # Prepare features
+        features_dict = application.dict()
+        features_dict.pop('customer_id')
+
+        features_df = pd.DataFrame([features_dict])
+
+        # Feature Engineering
+        features_engineered = feature_engineer.transform(features_df)
+
+        # Scaling
+        features_scaled = scaler.transform(features_engineered)
+
+        # Prediction
+        risk_score = model.predict_proba(features_scaled)[0][1]
+        prediction = model.predict(features_scaled)[0]
+
+        # Decision Logic
+        if risk_score < 0.3:
+            decision = "APPROVED"
+            reason = "Low risk profile"
+        elif risk_score < 0.7:
+            decision = "MANUAL_REVIEW"
+            reason = "Medium risk - requires manual review"
+        else:
+            decision = "REJECTED"
+            reason = "High risk profile"
+
+        # Explanation (SHAP)
+        explanation = generate_explanation(features_scaled)
+
+        # Log metrics
+        prediction_counter.labels(decision=decision).inc()
+
+        # Log prediction
+        logger.info(
+            f"Prediction for {application.customer_id}: "
+            f"Score={risk_score:.3f}, Decision={decision}"
+        )
+
+        return CreditDecision(
+            customer_id=application.customer_id,
+            risk_score=float(risk_score),
+            decision=decision,
+            decision_reason=reason,
+            model_version="1.0",
+            explanation=explanation
+        )
+
+    except Exception as e:
+        logger.error(f"Prediction failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+def generate_explanation(features):
+    """Generiert SHAP Explanation"""
+    # Implementierung mit SHAP
+    # ...
+    return {"top_features": [...]}
+
+# Prometheus metrics endpoint
+metrics_app = make_asgi_app()
+app.mount("/metrics", metrics_app)
+
+# Start with: uvicorn api.app:app --host 0.0.0.0 --port 8000</code>
+        </div>
+
+        <h3>Phase 6: Deployment & Monitoring (Tag 6)</h3>
+
+        <div class="code-block">
+<code># deployment/Dockerfile
+FROM python:3.9-slim
+
+WORKDIR /app
+
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application
+COPY api/ ./api/
+COPY models/ ./models/
+COPY src/ ./src/
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:8000/health || exit 1
+
+# Expose port
+EXPOSE 8000
+
+# Start application
+CMD ["uvicorn", "api.app:app", "--host", "0.0.0.0", "--port", "8000"]</code>
+        </div>
+
+        <div class="code-block">
+<code># deployment/docker-compose.yml
+version: '3.8'
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_PATH=/app/models/credit_model.pkl
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./models:/app/models
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/config.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+
+# Start with: docker-compose up -d</code>
+        </div>
+
+        <div class="code-block">
+<code># src/monitoring/drift.py
+from evidently.test_suite import TestSuite
+from evidently.tests import (
+    TestNumberOfColumnsWithMissingValues,
+    TestNumberOfRowsWithMissingValues,
+    TestNumberOfConstantColumns,
+    TestNumberOfDuplicatedRows,
+    TestNumberOfDuplicatedColumns,
+    TestColumnsType,
+    TestNumberOfDriftedColumns
+)
+
+def detect_data_drift(reference_data, current_data):
+    """
+    Erkennt Data Drift mit Evidently
+    """
+    tests = TestSuite(tests=[
+        TestNumberOfColumnsWithMissingValues(),
+        TestNumberOfRowsWithMissingValues(),
+        TestNumberOfConstantColumns(),
+        TestNumberOfDuplicatedRows(),
+        TestNumberOfDriftedColumns()
+    ])
+
+    tests.run(
+        reference_data=reference_data,
+        current_data=current_data
+    )
+
+    # Ergebnisse
+    results = tests.as_dict()
+
+    drift_detected = any(
+        test['status'] == 'FAIL'
+        for test in results['tests']
+    )
+
+    if drift_detected:
+        logger.warning("Data drift detected!")
+        # Trigger retraining
+        trigger_retraining()
+
+    return drift_detected, results</code>
+        </div>
+
+        <h2>4. Testing-Strategie</h2>
+
+        <div class="code-block">
+<code># tests/test_features.py
+import pytest
+import pandas as pd
+import numpy as np
+from src.features.engineering import CreditFeatureEngineer
+
+def test_feature_engineer_creates_ratio_features():
+    """Test: Ratio Features werden korrekt erstellt"""
+    # Arrange
+    data = pd.DataFrame({
+        'total_debt': [5000, 10000],
+        'annual_income': [50000, 100000],
+        'loan_amount': [10000, 20000],
+        'credit_balance': [1000, 2000],
+        'credit_limit': [5000, 10000],
+        'loan_term': [12, 24],
+        'employment_years': [5, 10],
+        'years_at_address': [2, 3],
+        'credit_score': [700, 750],
+        'age': [30, 40]
+    })
+
+    engineer = CreditFeatureEngineer()
+
+    # Act
+    result = engineer.fit_transform(data)
+
+    # Assert
+    assert 'debt_to_income' in result.columns
+    assert result['debt_to_income'].iloc[0] == pytest.approx(0.1)
+    assert result['credit_utilization'].iloc[0] == pytest.approx(0.2)
+
+def test_feature_engineer_handles_zero_division():
+    """Test: Zero Division wird behandelt"""
+    data = pd.DataFrame({
+        'total_debt': [5000],
+        'annual_income': [0],  # Zero!
+        'loan_amount': [10000],
+        'credit_balance': [1000],
+        'credit_limit': [5000],
+        'loan_term': [12],
+        'employment_years': [5],
+        'years_at_address': [2],
+        'credit_score': [700],
+        'age': [30]
+    })
+
+    engineer = CreditFeatureEngineer()
+    result = engineer.fit_transform(data)
+
+    # Sollte nicht NaN sein
+    assert not result['debt_to_income'].isna().any()
+
+# tests/test_api.py
+from fastapi.testclient import TestClient
+from api.app import app
+
+client = TestClient(app)
+
+def test_health_check():
+    """Test: Health Check Endpoint"""
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "healthy"
+
+def test_predict_valid_application():
+    """Test: Prediction mit valider Application"""
+    application = {
+        "customer_id": "TEST001",
+        "age": 35,
+        "annual_income": 75000,
+        "employment_years": 10,
+        "credit_score": 720,
+        "existing_loans": 1,
+        "loan_amount": 15000,
+        "loan_term": 36,
+        "total_debt": 20000,
+        "credit_balance": 3000,
+        "credit_limit": 10000,
+        "years_at_address": 3
+    }
+
+    response = client.post("/predict", json=application)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "risk_score" in data
+    assert "decision" in data
+    assert data["decision"] in ["APPROVED", "MANUAL_REVIEW", "REJECTED"]
+
+def test_predict_invalid_age():
+    """Test: Prediction mit invalider Age"""
+    application = {
+        "customer_id": "TEST002",
+        "age": 150,  # Invalid!
+        # ... rest of fields
+    }
+
+    response = client.post("/predict", json=application)
+    assert response.status_code == 422  # Validation Error
+
+# Run tests with: pytest tests/ -v --cov=src</code>
+        </div>
+
+        <h2>5. Dokumentations-Templates</h2>
+
+        <h3>5.1 Model Card</h3>
+
+        <div class="code-block">
+<code># docs/model_card.md
+
+# Model Card: Credit Risk Classifier v1.0
+
+## Model Details
+- **Model Type:** XGBoost Binary Classifier
+- **Version:** 1.0
+- **Date:** 2025-01-15
+- **Developers:** FinAI Team
+- **License:** Proprietary
+
+## Intended Use
+- **Primary Use Case:** Credit risk assessment for personal loans
+- **Primary Users:** Credit risk analysts, loan officers
+- **Out-of-Scope:** Corporate loans, mortgages
+
+## Training Data
+- **Source:** Internal loan database 2020-2024
+- **Size:** 500,000 loan applications
+- **Positive Rate:** 8.5% (defaults)
+- **Features:** 25 features (demographics, financial, behavioral)
+- **Limitations:** Limited data for edge cases (very high/low income)
+
+## Evaluation Data
+- **Source:** Hold-out test set (2024)
+- **Size:** 100,000 applications
+- **Temporal Split:** Training on 2020-2023, Test on 2024
+
+## Performance Metrics
+- **ROC-AUC:** 0.87
+- **Recall:** 0.82
+- **Precision:** 0.45
+- **F1-Score:** 0.58
+
+### Business Metrics
+- **Net Benefit:** €12.5M per year
+- **Avoided Losses:** €8.2M
+- **Opportunity Cost:** €1.3M
+
+## Fairness Evaluation
+- **Protected Attributes:** Gender, Age Group
+- **Demographic Parity Difference:** 0.08 (✓ < 0.1)
+- **Equal Opportunity Difference:** 0.09 (✓ < 0.1)
+- **Status:** Passes all fairness checks
+
+## Ethical Considerations
+- Model is transparent and explainable (SHAP)
+- Regular fairness audits conducted
+- Human oversight for all decisions
+- Compliant with EU AI Act
+
+## Caveats and Recommendations
+- Performance may degrade for edge cases
+- Requires retraining every 3 months
+- Not suitable for customers without credit history
+- Manual review recommended for Medium risk cases</code>
+        </div>
+
+        <h3>5.2 API Documentation</h3>
+
+        <div class="code-block">
+<code># docs/api_docs.md
+
+# Credit Risk API Documentation
+
+## Base URL
+```
+https://api.credit-risk.example.com/v1
+```
+
+## Authentication
+```
+Authorization: Bearer <API_KEY>
+```
+
+## Endpoints
+
+### POST /predict
+Predicts credit risk for a loan application.
+
+**Request:**
+```json
+{
+  "customer_id": "CUST12345",
+  "age": 35,
+  "annual_income": 75000,
+  "employment_years": 10,
+  "credit_score": 720,
+  "existing_loans": 1,
+  "loan_amount": 15000,
+  "loan_term": 36,
+  "total_debt": 20000,
+  "credit_balance": 3000,
+  "credit_limit": 10000,
+  "years_at_address": 3
+}
+```
+
+**Response:**
+```json
+{
+  "customer_id": "CUST12345",
+  "risk_score": 0.25,
+  "decision": "APPROVED",
+  "decision_reason": "Low risk profile",
+  "model_version": "1.0",
+  "explanation": {
+    "top_features": [
+      {"feature": "credit_score", "contribution": 0.15},
+      {"feature": "debt_to_income", "contribution": -0.08}
+    ]
+  }
+}
+```
+
+**Decisions:**
+- `APPROVED`: risk_score < 0.3
+- `MANUAL_REVIEW`: 0.3 ≤ risk_score < 0.7
+- `REJECTED`: risk_score ≥ 0.7
+
+**Rate Limits:**
+- 1000 requests per minute
+- 50000 requests per day
+
+**SLA:**
+- Availability: 99.9%
+- Latency: p95 < 100ms</code>
+        </div>
+
+        <h2>6. Bewertungskriterien</h2>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Kriterium</th>
+                    <th>Gewichtung</th>
+                    <th>Beschreibung</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Code Quality</strong></td>
+                    <td>15%</td>
+                    <td>
+                        • Clean Code (PEP8)<br>
+                        • Dokumentation<br>
+                        • Modularer Aufbau<br>
+                        • Error Handling
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Model Performance</strong></td>
+                    <td>25%</td>
+                    <td>
+                        • ROC-AUC > 0.80<br>
+                        • Business Metrics positiv<br>
+                        • Robustheit<br>
+                        • Generalisierung
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Fairness & Ethics</strong></td>
+                    <td>20%</td>
+                    <td>
+                        • Fairness-Tests bestanden<br>
+                        • Bias Mitigation<br>
+                        • Explainability<br>
+                        • Compliance Dokumentation
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>MLOps</strong></td>
+                    <td>20%</td>
+                    <td>
+                        • CI/CD Pipeline<br>
+                        • Monitoring<br>
+                        • Logging<br>
+                        • Deployment-Strategie
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>API & Integration</strong></td>
+                    <td>10%</td>
+                    <td>
+                        • Funktionale API<br>
+                        • Input Validation<br>
+                        • Error Handling<br>
+                        • Documentation
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Testing</strong></td>
+                    <td>10%</td>
+                    <td>
+                        • Unit Tests<br>
+                        • Integration Tests<br>
+                        • Test Coverage > 80%<br>
+                        • Edge Cases
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>7. Abgabe-Checkliste</h2>
+
+        <div class="success-box">
+            <strong>✅ Vor der Abgabe prüfen:</strong>
+
+            <h4>Code & Dokumentation</h4>
+            <ul>
+                <li>☐ README.md mit Setup-Anleitung</li>
+                <li>☐ requirements.txt vollständig</li>
+                <li>☐ Code ist PEP8-konform</li>
+                <li>☐ Alle Funktionen haben Docstrings</li>
+                <li>☐ .gitignore vorhanden (keine Secrets committed!)</li>
+            </ul>
+
+            <h4>Model</h4>
+            <ul>
+                <li>☐ Model Card erstellt</li>
+                <li>☐ Training-Notebook vorhanden</li>
+                <li>☐ Evaluation-Report generiert</li>
+                <li>☐ Modell-Artefakte gespeichert</li>
+            </ul>
+
+            <h4>Fairness</h4>
+            <ul>
+                <li>☐ Fairness-Tests durchgeführt</li>
+                <li>☐ Alle Tests bestanden (oder begründet)</li>
+                <li>☐ Bias Mitigation dokumentiert</li>
+                <li>☐ Explainability implementiert</li>
+            </ul>
+
+            <h4>API</h4>
+            <ul>
+                <li>☐ API läuft und ist erreichbar</li>
+                <li>☐ /health Endpoint funktioniert</li>
+                <li>☐ API-Dokumentation vorhanden</li>
+                <li>☐ Beispiel-Requests dokumentiert</li>
+            </ul>
+
+            <h4>Testing</h4>
+            <ul>
+                <li>☐ pytest Tests vorhanden</li>
+                <li>☐ Alle Tests laufen durch</li>
+                <li>☐ Test Coverage > 80%</li>
+            </ul>
+
+            <h4>Deployment</h4>
+            <ul>
+                <li>☐ Dockerfile funktioniert</li>
+                <li>☐ docker-compose.yml vorhanden</li>
+                <li>☐ Monitoring konfiguriert</li>
+                <li>☐ Logging implementiert</li>
+            </ul>
+
+            <h4>Compliance</h4>
+            <ul>
+                <li>☐ EU AI Act Checkliste ausgefüllt</li>
+                <li>☐ Risiko-Assessment dokumentiert</li>
+                <li>☐ Audit Trail vorhanden</li>
+            </ul>
+        </div>
+
+        <h2>8. Bonus-Aufgaben (Optional)</h2>
+
+        <div class="info-box">
+            <strong>🌟 Zusätzliche Herausforderungen:</strong>
+            <ul>
+                <li><strong>A/B Testing Framework:</strong> Implementiere Champion/Challenger Setup</li>
+                <li><strong>AutoML:</strong> Nutze FLAML oder AutoGluon für Auto-Tuning</li>
+                <li><strong>Feature Store:</strong> Implementiere Feast oder selbstgebauten Feature Store</li>
+                <li><strong>Real-time Monitoring Dashboard:</strong> Baue Grafana Dashboard mit Live-Metriken</li>
+                <li><strong>Model Explainability UI:</strong> Web-Interface für SHAP Explanations</li>
+                <li><strong>Kubernetes Deployment:</strong> Deploy auf K8s mit Helm Charts</li>
+                <li><strong>Multi-Model Serving:</strong> Serve mehrere Modelle parallel</li>
+                <li><strong>Automated Retraining:</strong> Trigger-basiertes Auto-Retraining</li>
+            </ul>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>🎓 Glückwunsch zum Abschluss!</strong>
+            <p>
+                Sie haben eine vollständige, produktionsreife AI-Lösung entwickelt, die:
+            </p>
+            <ul>
+                <li>✓ Hochperformant ist (ROC-AUC > 0.80)</li>
+                <li>✓ Fair und ethisch verantwortungsvoll arbeitet</li>
+                <li>✓ EU AI Act konform ist</li>
+                <li>✓ MLOps Best Practices umsetzt</li>
+                <li>✓ Produktionsreif und skalierbar ist</li>
+            </ul>
+            <p>
+                <strong>Nächste Schritte:</strong> Nutzen Sie dieses Template als Basis für
+                reale Projekte in Ihrer Organisation!
+            </p>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="03-ethik.html" class="nav-button">← Vorherige Session</a>
+            <a href="../../index.html" class="nav-button">Zurück zur Übersicht →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag6-04" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

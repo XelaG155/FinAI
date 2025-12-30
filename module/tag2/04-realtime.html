@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Fraud Detection - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>⚡ Real-Time Fraud Detection</h1>
+        <div class="module-meta">
+            <span>📅 Tag 2 - Session 4</span>
+            <span>⏱️ 105 Minuten</span>
+            <span>🚀 Production</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Anforderungen an Echtzeit-Fraud-Systeme verstehen</li>
+            <li>Stream Processing Architekturen kennen</li>
+            <li>Feature Stores für Echtzeit-Features nutzen</li>
+            <li>Low-Latency ML Inference implementieren</li>
+        </ul>
+
+        <h2>1. Anforderungen an Echtzeit-Systeme</h2>
+
+        <div class="info-box">
+            <strong>💡 Real-Time Fraud Detection Anforderungen:</strong>
+            <ul>
+                <li><strong>Latenz:</strong> &lt;100ms für Kartentransaktionen</li>
+                <li><strong>Throughput:</strong> Tausende Transaktionen pro Sekunde</li>
+                <li><strong>Verfügbarkeit:</strong> 99.99% Uptime</li>
+                <li><strong>Konsistenz:</strong> Aktuelle Kundendaten für jede Entscheidung</li>
+            </ul>
+        </div>
+
+        <h3>1.1 Architektur-Überblick</h3>
+        <div class="code-block">
+<code>REAL-TIME FRAUD DETECTION ARCHITEKTUR
+======================================
+
+                    ┌─────────────────┐
+                    │  Transaction    │
+                    │    Source       │
+                    └────────┬────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────┐
+│              MESSAGE QUEUE (Kafka)               │
+│  - Transaktionen als Events                      │
+│  - Partitioniert nach Customer ID                │
+│  - Garantierte Reihenfolge                       │
+└────────────────────┬────────────────────────────┘
+                     │
+                     ▼
+┌─────────────────────────────────────────────────┐
+│           STREAM PROCESSOR (Flink/Spark)         │
+│  ┌──────────────┐  ┌──────────────┐              │
+│  │ Feature      │  │ Rule         │              │
+│  │ Engineering  │  │ Engine       │              │
+│  └──────────────┘  └──────────────┘              │
+│           │                │                     │
+│           ▼                │                     │
+│  ┌──────────────┐         │                     │
+│  │ ML Model     │◄────────┘                     │
+│  │ Inference    │                               │
+│  └──────────────┘                               │
+└────────────────────┬────────────────────────────┘
+                     │
+          ┌──────────┴──────────┐
+          ▼                     ▼
+   ┌─────────────┐       ┌─────────────┐
+   │  APPROVE    │       │  DECLINE /  │
+   │             │       │  REVIEW     │
+   └─────────────┘       └─────────────┘</code>
+        </div>
+
+        <h2>2. Feature Engineering in Echtzeit</h2>
+
+        <h3>2.1 Feature Store Konzept</h3>
+        <div class="code-block">
+<code>from datetime import datetime, timedelta
+import redis
+import json
+
+class RealTimeFeatureStore:
+    """
+    Feature Store für Echtzeit-Fraud-Detection
+
+    Speichert:
+    - Aggregierte Features (letzte 24h, 7d, 30d)
+    - Letzte Transaktionen pro Kunde
+    - Velocity Counters
+    """
+
+    def __init__(self, redis_host='localhost', redis_port=6379):
+        self.redis = redis.Redis(host=redis_host, port=redis_port)
+        self.ttl_24h = 86400
+        self.ttl_7d = 604800
+        self.ttl_30d = 2592000
+
+    def get_customer_features(self, customer_id):
+        """Holt alle Features für einen Kunden"""
+
+        features = {}
+
+        # Basis-Features aus Cache
+        cached = self.redis.hgetall(f"customer:{customer_id}:features")
+        if cached:
+            features.update({k.decode(): float(v) for k, v in cached.items()})
+
+        # Velocity Features (Counter)
+        features['tx_count_1h'] = int(self.redis.get(f"velocity:{customer_id}:1h") or 0)
+        features['tx_count_24h'] = int(self.redis.get(f"velocity:{customer_id}:24h") or 0)
+        features['tx_amount_24h'] = float(self.redis.get(f"amount:{customer_id}:24h") or 0)
+
+        # Letzte Transaktion
+        last_tx = self.redis.get(f"customer:{customer_id}:last_tx")
+        if last_tx:
+            last_tx_data = json.loads(last_tx)
+            features['seconds_since_last_tx'] = (
+                datetime.now() - datetime.fromisoformat(last_tx_data['timestamp'])
+            ).total_seconds()
+            features['last_amount'] = last_tx_data['amount']
+            features['last_merchant_category'] = last_tx_data['merchant_category']
+
+        return features
+
+    def update_on_transaction(self, transaction):
+        """Aktualisiert Features nach jeder Transaktion"""
+
+        customer_id = transaction['customer_id']
+        amount = transaction['amount']
+
+        # Velocity Counter inkrementieren
+        pipe = self.redis.pipeline()
+
+        # 1h Counter (TTL 1 Stunde)
+        pipe.incr(f"velocity:{customer_id}:1h")
+        pipe.expire(f"velocity:{customer_id}:1h", 3600)
+
+        # 24h Counter
+        pipe.incr(f"velocity:{customer_id}:24h")
+        pipe.expire(f"velocity:{customer_id}:24h", self.ttl_24h)
+
+        # Amount Summe 24h
+        pipe.incrbyfloat(f"amount:{customer_id}:24h", amount)
+        pipe.expire(f"amount:{customer_id}:24h", self.ttl_24h)
+
+        # Letzte Transaktion speichern
+        pipe.set(
+            f"customer:{customer_id}:last_tx",
+            json.dumps({
+                'timestamp': transaction['timestamp'].isoformat(),
+                'amount': amount,
+                'merchant_category': transaction.get('merchant_category', 'unknown')
+            }),
+            ex=self.ttl_7d
+        )
+
+        pipe.execute()
+
+    def compute_batch_features(self, customer_id, historical_transactions):
+        """Berechnet aggregierte Features aus historischen Daten"""
+
+        # Diese werden periodisch im Batch aktualisiert
+        features = {
+            'avg_amount_30d': historical_transactions['amount'].mean(),
+            'std_amount_30d': historical_transactions['amount'].std(),
+            'max_amount_30d': historical_transactions['amount'].max(),
+            'tx_count_30d': len(historical_transactions),
+            'unique_merchants_30d': historical_transactions['merchant_id'].nunique(),
+            'avg_daily_tx': len(historical_transactions) / 30
+        }
+
+        # In Redis speichern
+        self.redis.hset(
+            f"customer:{customer_id}:features",
+            mapping={k: str(v) for k, v in features.items()}
+        )
+        self.redis.expire(f"customer:{customer_id}:features", self.ttl_30d)
+
+        return features</code>
+        </div>
+
+        <h2>3. Stream Processing mit Apache Kafka</h2>
+
+        <div class="code-block">
+<code>from confluent_kafka import Consumer, Producer
+import json
+
+class FraudDetectionConsumer:
+    """
+    Kafka Consumer für Fraud Detection Pipeline
+    """
+
+    def __init__(self, bootstrap_servers, group_id, topics):
+        self.consumer = Consumer({
+            'bootstrap.servers': bootstrap_servers,
+            'group.id': group_id,
+            'auto.offset.reset': 'latest',
+            'enable.auto.commit': False
+        })
+        self.consumer.subscribe(topics)
+
+        self.producer = Producer({
+            'bootstrap.servers': bootstrap_servers
+        })
+
+        self.feature_store = RealTimeFeatureStore()
+        self.model = load_fraud_model()
+
+    def process_transaction(self, transaction):
+        """Verarbeitet eine einzelne Transaktion"""
+
+        start_time = time.time()
+
+        # 1. Features aus Feature Store holen
+        customer_features = self.feature_store.get_customer_features(
+            transaction['customer_id']
+        )
+
+        # 2. Transaktions-Features berechnen
+        tx_features = {
+            'amount': transaction['amount'],
+            'hour': datetime.fromisoformat(transaction['timestamp']).hour,
+            'is_international': transaction.get('is_international', 0),
+            'merchant_category': transaction['merchant_category']
+        }
+
+        # 3. Features kombinieren
+        all_features = {**customer_features, **tx_features}
+        feature_vector = self.prepare_features(all_features)
+
+        # 4. ML Model Inference
+        fraud_probability = self.model.predict_proba([feature_vector])[0, 1]
+
+        # 5. Entscheidung
+        decision = self.make_decision(fraud_probability, transaction)
+
+        # 6. Feature Store aktualisieren
+        self.feature_store.update_on_transaction(transaction)
+
+        # 7. Ergebnis publishen
+        result = {
+            'transaction_id': transaction['transaction_id'],
+            'fraud_score': fraud_probability,
+            'decision': decision,
+            'latency_ms': (time.time() - start_time) * 1000
+        }
+
+        self.producer.produce(
+            'fraud-decisions',
+            key=transaction['transaction_id'],
+            value=json.dumps(result)
+        )
+
+        return result
+
+    def make_decision(self, fraud_probability, transaction):
+        """Entscheidungslogik mit dynamischen Thresholds"""
+
+        # Basis-Threshold
+        threshold = 0.7
+
+        # Anpassung basierend auf Betrag
+        if transaction['amount'] > 5000:
+            threshold = 0.5  # Strenger bei hohen Beträgen
+
+        # Anpassung basierend auf Kundenhistorie
+        if transaction.get('is_new_customer'):
+            threshold = 0.6  # Strenger bei neuen Kunden
+
+        if fraud_probability >= threshold:
+            return 'DECLINE'
+        elif fraud_probability >= threshold - 0.2:
+            return 'REVIEW'
+        else:
+            return 'APPROVE'
+
+    def run(self):
+        """Hauptschleife"""
+        while True:
+            msg = self.consumer.poll(timeout=0.1)
+            if msg is None:
+                continue
+            if msg.error():
+                print(f"Error: {msg.error()}")
+                continue
+
+            transaction = json.loads(msg.value().decode())
+            result = self.process_transaction(transaction)
+
+            print(f"Processed {transaction['transaction_id']}: "
+                  f"{result['decision']} (score: {result['fraud_score']:.3f}, "
+                  f"latency: {result['latency_ms']:.1f}ms)")
+
+            self.consumer.commit(msg)</code>
+        </div>
+
+        <h2>4. Low-Latency Model Serving</h2>
+
+        <div class="code-block">
+<code>import onnxruntime as ort
+import numpy as np
+
+class OptimizedFraudModel:
+    """
+    Optimiertes Fraud Model für Low-Latency Inference
+
+    Verwendet ONNX Runtime für schnelle Inferenz
+    """
+
+    def __init__(self, model_path):
+        # ONNX Runtime Session mit Optimierungen
+        sess_options = ort.SessionOptions()
+        sess_options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        sess_options.intra_op_num_threads = 2
+
+        self.session = ort.InferenceSession(
+            model_path,
+            sess_options,
+            providers=['CPUExecutionProvider']
+        )
+
+        self.input_name = self.session.get_inputs()[0].name
+        self.output_name = self.session.get_outputs()[0].name
+
+    def predict(self, features):
+        """Schnelle Vorhersage"""
+
+        # Feature Array vorbereiten
+        X = np.array(features, dtype=np.float32).reshape(1, -1)
+
+        # Inference
+        outputs = self.session.run(
+            [self.output_name],
+            {self.input_name: X}
+        )
+
+        return outputs[0][0]
+
+
+# Model Export zu ONNX
+def export_to_onnx(sklearn_model, input_dim, output_path):
+    """Exportiert sklearn Model zu ONNX"""
+
+    from skl2onnx import convert_sklearn
+    from skl2onnx.common.data_types import FloatTensorType
+
+    initial_type = [('float_input', FloatTensorType([None, input_dim]))]
+    onnx_model = convert_sklearn(sklearn_model, initial_types=initial_type)
+
+    with open(output_path, 'wb') as f:
+        f.write(onnx_model.SerializeToString())
+
+    print(f"Model exported to {output_path}")
+
+
+# Benchmark
+def benchmark_inference(model, n_iterations=10000):
+    """Misst Inferenz-Latenz"""
+
+    import time
+    import statistics
+
+    # Dummy-Features
+    features = np.random.randn(20).astype(np.float32)
+
+    # Warmup
+    for _ in range(100):
+        model.predict(features)
+
+    # Benchmark
+    latencies = []
+    for _ in range(n_iterations):
+        start = time.perf_counter()
+        model.predict(features)
+        latency = (time.perf_counter() - start) * 1000  # ms
+
+        latencies.append(latency)
+
+    print(f"INFERENCE BENCHMARK ({n_iterations} iterations)")
+    print(f"{'='*50}")
+    print(f"Mean:   {statistics.mean(latencies):.3f} ms")
+    print(f"Median: {statistics.median(latencies):.3f} ms")
+    print(f"P95:    {np.percentile(latencies, 95):.3f} ms")
+    print(f"P99:    {np.percentile(latencies, 99):.3f} ms")
+    print(f"Max:    {max(latencies):.3f} ms")</code>
+        </div>
+
+        <h2>5. Monitoring und Alerting</h2>
+
+        <div class="code-block">
+<code>from prometheus_client import Counter, Histogram, Gauge
+import logging
+
+# Metriken
+TRANSACTIONS_PROCESSED = Counter(
+    'fraud_transactions_processed_total',
+    'Total processed transactions',
+    ['decision']
+)
+
+PROCESSING_LATENCY = Histogram(
+    'fraud_processing_latency_seconds',
+    'Transaction processing latency',
+    buckets=[0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 1.0]
+)
+
+FRAUD_SCORE = Histogram(
+    'fraud_score',
+    'Distribution of fraud scores',
+    buckets=[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+)
+
+MODEL_DRIFT_SCORE = Gauge(
+    'fraud_model_drift_score',
+    'Current model drift score'
+)
+
+
+class FraudMonitoring:
+    """Monitoring für Fraud Detection System"""
+
+    def __init__(self):
+        self.logger = logging.getLogger('fraud_detection')
+        self.recent_scores = []
+        self.baseline_distribution = None
+
+    def record_prediction(self, transaction_id, fraud_score, decision, latency):
+        """Zeichnet eine Vorhersage auf"""
+
+        # Prometheus Metriken
+        TRANSACTIONS_PROCESSED.labels(decision=decision).inc()
+        PROCESSING_LATENCY.observe(latency)
+        FRAUD_SCORE.observe(fraud_score)
+
+        # Score für Drift Detection speichern
+        self.recent_scores.append(fraud_score)
+        if len(self.recent_scores) > 10000:
+            self.recent_scores.pop(0)
+
+        # Alert bei hohem Score
+        if fraud_score > 0.95:
+            self.logger.warning(
+                f"High fraud score: {transaction_id} - {fraud_score:.4f}"
+            )
+
+    def check_model_drift(self):
+        """Prüft ob Model Drift vorliegt"""
+
+        if len(self.recent_scores) < 1000:
+            return None
+
+        current_mean = np.mean(self.recent_scores[-1000:])
+        current_std = np.std(self.recent_scores[-1000:])
+
+        if self.baseline_distribution:
+            baseline_mean, baseline_std = self.baseline_distribution
+
+            # PSI (Population Stability Index)
+            drift_score = abs(current_mean - baseline_mean) / baseline_std
+
+            MODEL_DRIFT_SCORE.set(drift_score)
+
+            if drift_score > 0.25:
+                self.logger.error(
+                    f"Model drift detected! Score: {drift_score:.4f}"
+                )
+                return True
+
+        return False
+
+    def set_baseline(self):
+        """Setzt aktuelle Verteilung als Baseline"""
+        if len(self.recent_scores) >= 1000:
+            self.baseline_distribution = (
+                np.mean(self.recent_scores),
+                np.std(self.recent_scores)
+            )
+            self.logger.info("Baseline distribution set")</code>
+        </div>
+
+        <h2>6. A/B Testing für Fraud Models</h2>
+
+        <div class="code-block">
+<code>import hashlib
+
+class FraudModelRouter:
+    """
+    Router für A/B Testing verschiedener Fraud Models
+    """
+
+    def __init__(self):
+        self.models = {
+            'production': load_model('production'),
+            'challenger': load_model('challenger')
+        }
+        self.traffic_split = 0.1  # 10% zum Challenger
+
+    def route_transaction(self, transaction):
+        """Routet Transaktion zum passenden Model"""
+
+        # Deterministisches Routing basierend auf Transaction ID
+        hash_value = int(hashlib.md5(
+            transaction['transaction_id'].encode()
+        ).hexdigest(), 16)
+
+        use_challenger = (hash_value % 100) < (self.traffic_split * 100)
+
+        model_name = 'challenger' if use_challenger else 'production'
+        model = self.models[model_name]
+
+        return model, model_name
+
+    def evaluate_ab_test(self, results_df):
+        """Evaluiert A/B Test Ergebnisse"""
+
+        production_results = results_df[results_df['model'] == 'production']
+        challenger_results = results_df[results_df['model'] == 'challenger']
+
+        print("A/B TEST ERGEBNISSE")
+        print("=" * 60)
+
+        for metric in ['precision', 'recall', 'f1', 'latency_ms']:
+            prod_value = production_results[metric].mean()
+            chal_value = challenger_results[metric].mean()
+            diff = ((chal_value - prod_value) / prod_value) * 100
+
+            print(f"{metric:15s}: Production={prod_value:.4f}, "
+                  f"Challenger={chal_value:.4f} ({diff:+.1f}%)")
+
+        # Statistical Significance
+        from scipy import stats
+        _, p_value = stats.ttest_ind(
+            production_results['f1'],
+            challenger_results['f1']
+        )
+
+        print(f"\nStatistical Significance: p-value = {p_value:.4f}")
+        if p_value < 0.05:
+            print("→ Ergebnis ist statistisch signifikant")</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Real-Time Fraud erfordert &lt;100ms Latenz bei hohem Throughput</li>
+                <li>Feature Stores ermöglichen Echtzeit-Aggregationen</li>
+                <li>Stream Processing (Kafka + Flink) für skalierbare Pipelines</li>
+                <li>ONNX Runtime für Low-Latency Model Serving</li>
+                <li>Kontinuierliches Monitoring und A/B Testing sind essentiell</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="03-anomalie.html" class="nav-button">← Vorherige Session</a>
+            <a href="../tag3/01-algo-intro.html" class="nav-button">Tag 3 starten →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag2-04" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

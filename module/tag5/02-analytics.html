@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Analytics - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>📊 Customer Analytics mit AI</h1>
+        <div class="module-meta">
+            <span>📅 Tag 5 - Session 2</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>👥 Kundenanalyse</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Kundensegmentierung mit Clustering-Algorithmen durchführen</li>
+            <li>Churn Prediction Modelle entwickeln und interpretieren</li>
+            <li>Customer Lifetime Value (CLV) berechnen und vorhersagen</li>
+            <li>RFM-Analyse für Marketing-Kampagnen einsetzen</li>
+            <li>Predictive Analytics für Cross-Selling nutzen</li>
+        </ul>
+
+        <h2>1. Einführung in Customer Analytics</h2>
+        <p>
+            <strong>Customer Analytics</strong> nutzt Daten und Machine Learning, um Kundenverhalten
+            zu verstehen, vorherzusagen und zu beeinflussen. Im Banking-Kontext ermöglicht dies
+            personalisierte Services, Risikominimierung und Umsatzsteigerung.
+        </p>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Analysetyp</th>
+                    <th>Ziel</th>
+                    <th>Business Impact</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Segmentierung</td>
+                    <td>Kunden in homogene Gruppen einteilen</td>
+                    <td>Personalisierte Kampagnen, +25% Conversion</td>
+                </tr>
+                <tr>
+                    <td>Churn Prediction</td>
+                    <td>Kündigungsrisiko vorhersagen</td>
+                    <td>Retention-Maßnahmen, 5x günstiger als Neuakquise</td>
+                </tr>
+                <tr>
+                    <td>CLV Prediction</td>
+                    <td>Kundenwert über Lifetime schätzen</td>
+                    <td>Ressourcenallokation, ROI-Optimierung</td>
+                </tr>
+                <tr>
+                    <td>Next Best Action</td>
+                    <td>Optimale nächste Produktempfehlung</td>
+                    <td>Cross-Selling, +40% Umsatz</td>
+                </tr>
+                <tr>
+                    <td>Sentiment Analysis</td>
+                    <td>Kundenzufriedenheit messen</td>
+                    <td>Frühwarnsystem, Service-Verbesserung</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Kundensegmentierung mit Clustering</h2>
+        <p>
+            <strong>Clustering</strong> gruppiert Kunden anhand ähnlicher Eigenschaften ohne
+            vordefinierte Labels. Die häufigsten Algorithmen sind K-Means, DBSCAN und
+            Hierarchisches Clustering.
+        </p>
+
+        <h3>2.1 K-Means Clustering</h3>
+        <div class="code-block">
+<code># Kundensegmentierung mit K-Means
+import pandas as pd
+import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Beispiel-Kundendaten generieren
+np.random.seed(42)
+n_customers = 1000
+
+customer_data = pd.DataFrame({
+    'customer_id': range(1, n_customers + 1),
+    'age': np.random.normal(45, 15, n_customers).clip(18, 80),
+    'income': np.random.lognormal(10.5, 0.5, n_customers),
+    'account_balance': np.random.lognormal(9, 1.5, n_customers),
+    'num_products': np.random.poisson(2.5, n_customers),
+    'transaction_frequency': np.random.gamma(5, 10, n_customers),
+    'digital_engagement': np.random.beta(2, 5, n_customers) * 100,
+    'tenure_months': np.random.gamma(3, 20, n_customers).clip(1, 300)
+})
+
+# Features für Clustering auswählen
+features = ['age', 'income', 'account_balance', 'num_products',
+            'transaction_frequency', 'digital_engagement', 'tenure_months']
+
+X = customer_data[features]
+
+# Standardisierung (wichtig für K-Means!)
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Optimale Anzahl Cluster finden (Elbow Method)
+inertias = []
+silhouette_scores = []
+K_range = range(2, 11)
+
+from sklearn.metrics import silhouette_score
+
+for k in K_range:
+    kmeans = KMeans(n_clusters=k, random_state=42, n_init=10)
+    kmeans.fit(X_scaled)
+    inertias.append(kmeans.inertia_)
+    silhouette_scores.append(silhouette_score(X_scaled, kmeans.labels_))
+
+print("Silhouette Scores:", silhouette_scores)
+
+# K-Means mit optimaler Cluster-Anzahl
+optimal_k = 5
+kmeans = KMeans(n_clusters=optimal_k, random_state=42, n_init=10)
+customer_data['segment'] = kmeans.fit_predict(X_scaled)
+
+# Segment-Profile analysieren
+segment_profiles = customer_data.groupby('segment')[features].mean()
+print("\nSegment-Profile:")
+print(segment_profiles.round(2))
+
+# Segmente benennen basierend auf Charakteristiken
+def name_segment(row):
+    if row['income'] > 80000 and row['num_products'] > 3:
+        return "Premium Kunden"
+    elif row['digital_engagement'] > 70:
+        return "Digital Natives"
+    elif row['age'] > 60:
+        return "Silver Generation"
+    elif row['tenure_months'] < 12:
+        return "Neue Kunden"
+    else:
+        return "Standard Kunden"
+
+segment_names = segment_profiles.apply(name_segment, axis=1)
+print("\nSegment-Namen:")
+for idx, name in segment_names.items():
+    print(f"Segment {idx}: {name}")</code>
+        </div>
+
+        <h3>2.2 Hierarchisches Clustering</h3>
+        <div class="code-block">
+<code># Hierarchisches Clustering für detaillierte Segmentierung
+from sklearn.cluster import AgglomerativeClustering
+from scipy.cluster.hierarchy import dendrogram, linkage
+
+# Hierarchisches Clustering
+hierarchical = AgglomerativeClustering(n_clusters=5, linkage='ward')
+customer_data['hierarchical_segment'] = hierarchical.fit_predict(X_scaled)
+
+# Dendrogram erstellen (nur für Sample)
+sample_data = X_scaled[:100]  # Nur 100 Kunden für Visualisierung
+linkage_matrix = linkage(sample_data, method='ward')
+
+# Segment-Größen
+print("\nSegment-Größen:")
+print(customer_data['segment'].value_counts().sort_index())</code>
+        </div>
+
+        <h2>3. Churn Prediction - Kündigungsprognose</h2>
+        <p>
+            <strong>Churn Prediction</strong> identifiziert Kunden mit hohem Kündigungsrisiko,
+            sodass präventive Maßnahmen ergriffen werden können.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Business Impact:</strong> Die Kosten für Kundenakquise sind 5-25x höher
+            als für Kundenbindung. Ein 5%iger Anstieg der Retention kann Profite um 25-95% steigern.
+        </div>
+
+        <div class="code-block">
+<code># Churn Prediction Modell
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.metrics import classification_report, roc_auc_score, confusion_matrix
+import xgboost as xgb
+
+# Churn-Label generieren (simuliert)
+# In Realität: Kunden, die in den nächsten 3 Monaten kündigen
+customer_data['churn'] = (
+    (customer_data['digital_engagement'] < 20) &
+    (customer_data['transaction_frequency'] < 10) &
+    (customer_data['num_products'] <= 1)
+).astype(int)
+
+# Zusätzliche Features engineeren
+customer_data['balance_per_product'] = (
+    customer_data['account_balance'] / (customer_data['num_products'] + 1)
+)
+customer_data['engagement_score'] = (
+    customer_data['digital_engagement'] * customer_data['transaction_frequency'] / 100
+)
+customer_data['age_tenure_ratio'] = (
+    customer_data['age'] / (customer_data['tenure_months'] + 1)
+)
+
+# Features und Target
+feature_cols = [
+    'age', 'income', 'account_balance', 'num_products',
+    'transaction_frequency', 'digital_engagement', 'tenure_months',
+    'balance_per_product', 'engagement_score', 'age_tenure_ratio'
+]
+
+X = customer_data[feature_cols]
+y = customer_data['churn']
+
+print(f"Churn Rate: {y.mean():.2%}")
+
+# Train-Test-Split mit Stratification
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# Random Forest Modell
+rf_model = RandomForestClassifier(
+    n_estimators=200,
+    max_depth=10,
+    min_samples_split=20,
+    class_weight='balanced',  # Wichtig bei unbalancierten Daten
+    random_state=42
+)
+
+rf_model.fit(X_train, y_train)
+
+# Predictions
+y_pred = rf_model.predict(X_test)
+y_pred_proba = rf_model.predict_proba(X_test)[:, 1]
+
+# Evaluation
+print("\n=== Random Forest Performance ===")
+print(classification_report(y_test, y_pred))
+print(f"ROC-AUC Score: {roc_auc_score(y_test, y_pred_proba):.4f}")
+
+# Feature Importance
+feature_importance = pd.DataFrame({
+    'feature': feature_cols,
+    'importance': rf_model.feature_importances_
+}).sort_values('importance', ascending=False)
+
+print("\nTop 5 wichtigste Features:")
+print(feature_importance.head())
+
+# XGBoost für bessere Performance
+xgb_model = xgb.XGBClassifier(
+    n_estimators=200,
+    max_depth=6,
+    learning_rate=0.1,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    scale_pos_weight=(len(y_train) - y_train.sum()) / y_train.sum(),  # Class balance
+    random_state=42
+)
+
+xgb_model.fit(X_train, y_train)
+y_pred_xgb = xgb_model.predict_proba(X_test)[:, 1]
+
+print(f"\nXGBoost ROC-AUC Score: {roc_auc_score(y_test, y_pred_xgb):.4f}")
+
+# Churn-Wahrscheinlichkeit für alle Kunden
+customer_data['churn_probability'] = rf_model.predict_proba(X)[:, 1]
+customer_data['churn_risk'] = pd.cut(
+    customer_data['churn_probability'],
+    bins=[0, 0.3, 0.7, 1.0],
+    labels=['Low', 'Medium', 'High']
+)
+
+print("\nRisiko-Verteilung:")
+print(customer_data['churn_risk'].value_counts())</code>
+        </div>
+
+        <h3>3.1 Churn Prevention Strategie</h3>
+        <div class="code-block">
+<code># Automatisierte Retention-Strategien
+class ChurnPreventionEngine:
+    def __init__(self, churn_model, threshold=0.5):
+        self.model = churn_model
+        self.threshold = threshold
+
+    def identify_at_risk_customers(self, customer_data, features):
+        """Identifiziert gefährdete Kunden"""
+        probabilities = self.model.predict_proba(customer_data[features])[:, 1]
+        at_risk = customer_data[probabilities >= self.threshold].copy()
+        at_risk['churn_prob'] = probabilities[probabilities >= self.threshold]
+        return at_risk.sort_values('churn_prob', ascending=False)
+
+    def recommend_action(self, customer_row):
+        """Empfiehlt Retention-Maßnahme basierend auf Kundenprofil"""
+        if customer_row['digital_engagement'] < 30:
+            return {
+                'action': 'Digital Onboarding',
+                'description': 'Mobile App Tutorial + 50€ Bonus',
+                'expected_retention': 0.65
+            }
+        elif customer_row['num_products'] <= 1:
+            return {
+                'action': 'Cross-Sell Campaign',
+                'description': 'Kreditkarte mit Cashback anbieten',
+                'expected_retention': 0.70
+            }
+        elif customer_row['transaction_frequency'] < 10:
+            return {
+                'action': 'Re-Engagement',
+                'description': 'Persönlicher Anruf + Benefit-Review',
+                'expected_retention': 0.60
+            }
+        else:
+            return {
+                'action': 'VIP Treatment',
+                'description': 'Premium-Service Upgrade',
+                'expected_retention': 0.75
+            }
+
+    def calculate_intervention_roi(self, customer_clv, intervention_cost,
+                                   retention_lift):
+        """Berechnet ROI der Intervention"""
+        expected_value = customer_clv * retention_lift - intervention_cost
+        return expected_value
+
+# Verwendung
+prevention_engine = ChurnPreventionEngine(rf_model, threshold=0.6)
+at_risk = prevention_engine.identify_at_risk_customers(customer_data, feature_cols)
+
+print(f"\n{len(at_risk)} Kunden mit hohem Churn-Risiko identifiziert")
+print("\nTop 5 gefährdete Kunden:")
+print(at_risk[['customer_id', 'churn_prob', 'income', 'num_products']].head())</code>
+        </div>
+
+        <h2>4. Customer Lifetime Value (CLV)</h2>
+        <p>
+            <strong>CLV</strong> misst den Gesamtwert eines Kunden über die gesamte
+            Geschäftsbeziehung. Dies ermöglicht optimale Ressourcenallokation und
+            Kundenpriorisierung.
+        </p>
+
+        <h3>4.1 Historischer CLV</h3>
+        <div class="code-block">
+<code># Customer Lifetime Value Berechnung
+import numpy as np
+
+class CLVCalculator:
+    def __init__(self, discount_rate=0.10):
+        self.discount_rate = discount_rate
+
+    def calculate_historical_clv(self, customer_transactions):
+        """Berechnet historischen CLV aus Transaktionsdaten"""
+        # Annahme: customer_transactions hat columns: date, revenue, cost
+        total_revenue = customer_transactions['revenue'].sum()
+        total_cost = customer_transactions['cost'].sum()
+        return total_revenue - total_cost
+
+    def calculate_predictive_clv(self, avg_monthly_revenue, avg_monthly_cost,
+                                 churn_rate, months=36):
+        """Berechnet voraussichtlichen CLV"""
+        clv = 0
+        retention_rate = 1 - churn_rate
+
+        for month in range(1, months + 1):
+            # Wahrscheinlichkeit, dass Kunde noch aktiv ist
+            survival_prob = retention_rate ** month
+
+            # Monatlicher Profit mit Diskontierung
+            monthly_profit = (avg_monthly_revenue - avg_monthly_cost)
+            discounted_profit = monthly_profit / ((1 + self.discount_rate) ** (month/12))
+
+            clv += discounted_profit * survival_prob
+
+        return clv
+
+    def segment_by_clv(self, customers_df):
+        """Segmentiert Kunden nach CLV"""
+        # Quartile für Segmentierung
+        quartiles = customers_df['clv'].quantile([0.25, 0.50, 0.75])
+
+        def clv_segment(clv):
+            if clv >= quartiles[0.75]:
+                return "Platinum"
+            elif clv >= quartiles[0.50]:
+                return "Gold"
+            elif clv >= quartiles[0.25]:
+                return "Silver"
+            else:
+                return "Bronze"
+
+        customers_df['clv_segment'] = customers_df['clv'].apply(clv_segment)
+        return customers_df
+
+# CLV für Kundendaten berechnen
+clv_calc = CLVCalculator(discount_rate=0.10)
+
+# Simuliere monatliche Revenues und Kosten
+customer_data['avg_monthly_revenue'] = (
+    customer_data['account_balance'] * 0.01 +  # 1% Zinsmarge
+    customer_data['num_products'] * 5 +         # Produktgebühren
+    customer_data['transaction_frequency'] * 0.5  # Transaktionsgebühren
+)
+
+customer_data['avg_monthly_cost'] = (
+    customer_data['num_products'] * 2 +  # Produktkosten
+    10  # Basische Servicekosten
+)
+
+# CLV berechnen
+customer_data['clv'] = customer_data.apply(
+    lambda row: clv_calc.calculate_predictive_clv(
+        row['avg_monthly_revenue'],
+        row['avg_monthly_cost'],
+        row['churn_probability'],
+        months=36
+    ),
+    axis=1
+)
+
+# Segmentierung
+customer_data = clv_calc.segment_by_clv(customer_data)
+
+print("\nCLV-Segmente:")
+print(customer_data.groupby('clv_segment')['clv'].agg(['count', 'mean', 'sum']))
+
+# Top 10 wertvollste Kunden
+print("\nTop 10 wertvollste Kunden:")
+print(customer_data.nlargest(10, 'clv')[
+    ['customer_id', 'clv', 'income', 'num_products', 'churn_probability']
+])</code>
+        </div>
+
+        <h3>4.2 ML-basierte CLV Prediction</h3>
+        <div class="code-block">
+<code># Machine Learning für CLV-Vorhersage
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, r2_score
+
+# Features für CLV-Prediction
+clv_features = [
+    'age', 'income', 'account_balance', 'num_products',
+    'transaction_frequency', 'digital_engagement', 'tenure_months',
+    'avg_monthly_revenue', 'avg_monthly_cost'
+]
+
+X_clv = customer_data[clv_features]
+y_clv = customer_data['clv']
+
+# Train-Test-Split
+X_train_clv, X_test_clv, y_train_clv, y_test_clv = train_test_split(
+    X_clv, y_clv, test_size=0.2, random_state=42
+)
+
+# Random Forest Regressor
+rf_clv_model = RandomForestRegressor(
+    n_estimators=200,
+    max_depth=15,
+    min_samples_split=10,
+    random_state=42
+)
+
+rf_clv_model.fit(X_train_clv, y_train_clv)
+
+# Predictions
+y_pred_clv = rf_clv_model.predict(X_test_clv)
+
+print("\n=== CLV Prediction Performance ===")
+print(f"MAE: ${mean_absolute_error(y_test_clv, y_pred_clv):.2f}")
+print(f"R² Score: {r2_score(y_test_clv, y_pred_clv):.4f}")
+
+# Feature Importance für CLV
+clv_importance = pd.DataFrame({
+    'feature': clv_features,
+    'importance': rf_clv_model.feature_importances_
+}).sort_values('importance', ascending=False)
+
+print("\nWichtigste CLV-Treiber:")
+print(clv_importance)</code>
+        </div>
+
+        <h2>5. RFM-Analyse</h2>
+        <p>
+            <strong>RFM-Analyse</strong> (Recency, Frequency, Monetary) ist eine bewährte Methode
+            zur Kundensegmentierung basierend auf Transaktionsverhalten.
+        </p>
+
+        <div class="code-block">
+<code># RFM-Analyse für Banking
+from datetime import datetime, timedelta
+
+class RFMAnalyzer:
+    def __init__(self, reference_date=None):
+        self.reference_date = reference_date or datetime.now()
+
+    def calculate_rfm(self, transactions_df):
+        """
+        Berechnet RFM-Scores
+        transactions_df benötigt: customer_id, transaction_date, amount
+        """
+        rfm = transactions_df.groupby('customer_id').agg({
+            'transaction_date': lambda x: (self.reference_date - x.max()).days,
+            'customer_id': 'count',
+            'amount': 'sum'
+        })
+
+        rfm.columns = ['recency', 'frequency', 'monetary']
+
+        # RFM-Scores (1-5, wobei 5 am besten)
+        rfm['R_score'] = pd.qcut(rfm['recency'], 5, labels=[5, 4, 3, 2, 1])
+        rfm['F_score'] = pd.qcut(rfm['frequency'].rank(method='first'), 5,
+                                 labels=[1, 2, 3, 4, 5])
+        rfm['M_score'] = pd.qcut(rfm['monetary'], 5, labels=[1, 2, 3, 4, 5])
+
+        # Kombinierter RFM-Score
+        rfm['RFM_score'] = (
+            rfm['R_score'].astype(str) +
+            rfm['F_score'].astype(str) +
+            rfm['M_score'].astype(str)
+        )
+
+        return rfm
+
+    def segment_customers(self, rfm_df):
+        """Erstellt Kundensegmente basierend auf RFM"""
+        def rfm_segment(row):
+            r, f, m = int(row['R_score']), int(row['F_score']), int(row['M_score'])
+
+            # Champions: Beste Kunden
+            if r >= 4 and f >= 4 and m >= 4:
+                return "Champions"
+
+            # Loyal Customers
+            elif r >= 3 and f >= 4:
+                return "Loyal Customers"
+
+            # Potential Loyalists
+            elif r >= 4 and f >= 2 and f <= 3:
+                return "Potential Loyalists"
+
+            # Recent Customers
+            elif r >= 4 and f <= 2:
+                return "Recent Customers"
+
+            # Promising
+            elif r >= 3 and f <= 2 and m >= 3:
+                return "Promising"
+
+            # Need Attention
+            elif r == 3 and f >= 3:
+                return "Need Attention"
+
+            # About to Sleep
+            elif r == 2:
+                return "About to Sleep"
+
+            # At Risk
+            elif r <= 2 and f >= 3:
+                return "At Risk"
+
+            # Hibernating
+            elif r <= 2 and f <= 2:
+                return "Hibernating"
+
+            else:
+                return "Other"
+
+        rfm_df['segment'] = rfm_df.apply(rfm_segment, axis=1)
+        return rfm_df
+
+# Beispiel: Transaktionsdaten generieren
+n_transactions = 5000
+reference_date = datetime(2025, 1, 1)
+
+transactions = pd.DataFrame({
+    'customer_id': np.random.choice(customer_data['customer_id'], n_transactions),
+    'transaction_date': [
+        reference_date - timedelta(days=int(np.random.exponential(30)))
+        for _ in range(n_transactions)
+    ],
+    'amount': np.random.lognormal(4, 1, n_transactions)
+})
+
+# RFM berechnen
+rfm_analyzer = RFMAnalyzer(reference_date=reference_date)
+rfm_scores = rfm_analyzer.calculate_rfm(transactions)
+rfm_scores = rfm_analyzer.segment_customers(rfm_scores)
+
+print("\nRFM-Segmente:")
+segment_summary = rfm_scores.groupby('segment').agg({
+    'recency': 'mean',
+    'frequency': 'mean',
+    'monetary': 'mean'
+}).round(2)
+
+segment_counts = rfm_scores['segment'].value_counts()
+print(segment_counts)
+print("\n" + str(segment_summary))</code>
+        </div>
+
+        <h2>6. Next Best Action (NBA)</h2>
+        <p>
+            <strong>Next Best Action</strong> kombiniert verschiedene Analytics-Erkenntnisse,
+            um die optimale nächste Aktion für jeden Kunden zu empfehlen.
+        </p>
+
+        <div class="code-block">
+<code># Next Best Action Engine
+class NextBestActionEngine:
+    def __init__(self, clv_model, churn_model, product_catalog):
+        self.clv_model = clv_model
+        self.churn_model = churn_model
+        self.product_catalog = product_catalog
+
+    def calculate_propensity(self, customer_features, product):
+        """Berechnet Kaufwahrscheinlichkeit für Produkt"""
+        # In Realität: Trainiertes Propensity-Modell
+        # Hier: Vereinfachte Logik
+
+        base_propensity = 0.3
+
+        # Anpassungen basierend auf Kundenprofil
+        if product['name'] == 'Premium Credit Card':
+            if customer_features['income'] > 80000:
+                base_propensity += 0.3
+            if customer_features['digital_engagement'] > 60:
+                base_propensity += 0.2
+
+        elif product['name'] == 'Investment Account':
+            if customer_features['account_balance'] > 50000:
+                base_propensity += 0.4
+            if customer_features['age'] > 40:
+                base_propensity += 0.2
+
+        elif product['name'] == 'Personal Loan':
+            if customer_features['tenure_months'] > 24:
+                base_propensity += 0.3
+
+        return min(base_propensity, 0.95)
+
+    def recommend_action(self, customer_row, top_n=3):
+        """Empfiehlt beste Aktionen für Kunden"""
+        recommendations = []
+
+        # Churn-Prävention hat höchste Priorität
+        if customer_row['churn_probability'] > 0.6:
+            recommendations.append({
+                'action': 'Retention Campaign',
+                'priority': 1,
+                'expected_value': customer_row['clv'] * 0.5,
+                'description': 'Sofortige Retention-Maßnahmen erforderlich'
+            })
+
+        # Cross-Sell Opportunities
+        for product in self.product_catalog:
+            if product['name'] not in customer_row.get('current_products', []):
+                propensity = self.calculate_propensity(customer_row, product)
+
+                if propensity > 0.4:
+                    expected_value = (
+                        propensity *
+                        product['expected_revenue'] *
+                        (1 - customer_row['churn_probability'])
+                    )
+
+                    recommendations.append({
+                        'action': f'Cross-Sell: {product["name"]}',
+                        'priority': 2,
+                        'propensity': propensity,
+                        'expected_value': expected_value,
+                        'description': product['description']
+                    })
+
+        # Up-Sell für hochwertige Kunden
+        if customer_row['clv_segment'] == 'Platinum':
+            recommendations.append({
+                'action': 'Premium Service Upgrade',
+                'priority': 2,
+                'expected_value': customer_row['clv'] * 0.1,
+                'description': 'VIP-Status mit persönlichem Berater'
+            })
+
+        # Sortiere nach Expected Value
+        recommendations.sort(key=lambda x: x['expected_value'], reverse=True)
+
+        return recommendations[:top_n]
+
+# Produktkatalog
+product_catalog = [
+    {
+        'name': 'Premium Credit Card',
+        'expected_revenue': 500,
+        'description': 'Kreditkarte mit Cashback und Versicherungen'
+    },
+    {
+        'name': 'Investment Account',
+        'expected_revenue': 1200,
+        'description': 'Wertpapierdepot mit Robo-Advisor'
+    },
+    {
+        'name': 'Personal Loan',
+        'expected_revenue': 800,
+        'description': 'Privatkredit zu günstigen Konditionen'
+    },
+    {
+        'name': 'Savings Account',
+        'expected_revenue': 300,
+        'description': 'Sparkonto mit attraktiver Verzinsung'
+    }
+]
+
+# NBA Engine initialisieren
+nba_engine = NextBestActionEngine(rf_clv_model, rf_model, product_catalog)
+
+# Empfehlungen für Top 5 Kunden
+print("\n=== Next Best Actions ===")
+for idx in customer_data.head(5).index:
+    customer = customer_data.loc[idx]
+    actions = nba_engine.recommend_action(customer)
+
+    print(f"\nKunde {customer['customer_id']} - CLV: ${customer['clv']:.2f}")
+    for i, action in enumerate(actions, 1):
+        print(f"  {i}. {action['action']}")
+        print(f"     Expected Value: ${action['expected_value']:.2f}")
+        print(f"     {action['description']}")</code>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Ethische Überlegungen:</strong>
+            <ul>
+                <li>Fairness: Diskriminierung vermeiden (Alter, Geschlecht, Herkunft)</li>
+                <li>Transparenz: Kunden über Datennutzung informieren</li>
+                <li>Privacy: DSGVO-Compliance bei Kundendaten</li>
+                <li>Verantwortung: Vulnerable Kunden schützen (z.B. bei Kreditangeboten)</li>
+            </ul>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Clustering segmentiert Kunden in homogene Gruppen für personalisierte Ansprache</li>
+                <li>Churn Prediction ermöglicht proaktive Retention mit 5x besserem ROI</li>
+                <li>CLV misst Kundenwert über Lifetime für optimale Ressourcenallokation</li>
+                <li>RFM-Analyse identifiziert Champions, At-Risk und Hibernating Customers</li>
+                <li>Next Best Action kombiniert alle Insights für optimale Empfehlungen</li>
+                <li>Ethik und Fairness sind bei Customer Analytics essentiell</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="01-chatbots.html" class="nav-button">← Vorherige Session</a>
+            <a href="03-empfehlungen.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag5-02" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

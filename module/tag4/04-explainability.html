@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explainable AI für Compliance - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🔍 Explainable AI für Compliance & Transparenz</h1>
+        <div class="module-meta">
+            <span>📅 Tag 4 - Session 4</span>
+            <span>⏱️ 120 Minuten</span>
+            <span>📊 RegTech & Compliance</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Die Notwendigkeit von Explainable AI (XAI) im Finanzwesen verstehen</li>
+            <li>SHAP (SHapley Additive exPlanations) für Feature Importance implementieren</li>
+            <li>LIME (Local Interpretable Model-agnostic Explanations) anwenden</li>
+            <li>Model Cards für Dokumentation und Transparenz erstellen</li>
+            <li>Audit Trails und Entscheidungsprotokollierung umsetzen</li>
+            <li>Fairness und Bias-Erkennung in AI-Modellen durchführen</li>
+        </ul>
+
+        <h2>1. Warum Explainable AI?</h2>
+        <p>
+            Im Finanzsektor ist Transparenz nicht nur regulatorisch erforderlich, sondern auch
+            essentiell für Vertrauen und Akzeptanz. Explainable AI (XAI) macht die Entscheidungen
+            von KI-Systemen nachvollziehbar und erklärbar.
+        </p>
+
+        <h3>1.1 Regulatorische Anforderungen</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Regulierung</th>
+                    <th>Anforderung</th>
+                    <th>XAI-Lösung</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>DSGVO Art. 22</td>
+                    <td>Recht auf Erklärung</td>
+                    <td>SHAP/LIME für individuelle Entscheidungen</td>
+                </tr>
+                <tr>
+                    <td>EU AI Act</td>
+                    <td>Transparenz bei Hochrisiko-AI</td>
+                    <td>Model Cards, Technische Dokumentation</td>
+                </tr>
+                <tr>
+                    <td>Basel III/IV</td>
+                    <td>Model Risk Management</td>
+                    <td>Feature Importance, Audit Trails</td>
+                </tr>
+                <tr>
+                    <td>MiFID II</td>
+                    <td>Best Execution Reporting</td>
+                    <td>Decision Logs, Counterfactual Explanations</td>
+                </tr>
+                <tr>
+                    <td>Fair Lending</td>
+                    <td>Diskriminierungsfreiheit</td>
+                    <td>Fairness Metrics, Bias Detection</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="warning-box">
+            <strong>⚠️ Black Box Problem:</strong> Komplexe ML-Modelle (Deep Learning, Ensembles)
+            sind oft "Black Boxes" - ihre Entscheidungen sind schwer nachvollziehbar. XAI-Methoden
+            schaffen Transparenz ohne die Modellperformance zu opfern.
+        </div>
+
+        <h2>2. SHAP - SHapley Additive exPlanations</h2>
+        <p>
+            SHAP basiert auf der Shapley-Wert-Theorie aus der Spieltheorie und bietet eine
+            mathematisch fundierte Methode zur Berechnung des Beitrags jedes Features zur Vorhersage.
+        </p>
+
+        <div class="info-box">
+            <strong>💡 Vorteil SHAP:</strong> Konsistent, lokal akkurat, und model-agnostic.
+            SHAP-Werte summieren sich zum finalen Vorhersagewert auf.
+        </div>
+
+        <div class="code-block">
+<code># SHAP für Credit Scoring Erklärungen
+import shap
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+
+class SHAPExplainer:
+    """
+    SHAP-basierte Erklärungen für Finanz-ML-Modelle
+    """
+
+    def __init__(self, model, X_train):
+        """
+        Initialisierung mit trainiertem Modell
+        """
+        self.model = model
+        self.X_train = X_train
+
+        # SHAP Explainer erstellen
+        # TreeExplainer für tree-based Modelle (sehr schnell)
+        if hasattr(model, 'estimators_'):  # Random Forest, GBM, etc.
+            self.explainer = shap.TreeExplainer(model)
+        else:
+            # KernelExplainer für beliebige Modelle (langsamer)
+            self.explainer = shap.KernelExplainer(
+                model.predict_proba,
+                shap.sample(X_train, 100)
+            )
+
+    def explain_prediction(self, instance, feature_names):
+        """
+        Erkläre einzelne Vorhersage
+        DSGVO Art. 22 - Recht auf Erklärung
+        """
+        # SHAP-Werte berechnen
+        shap_values = self.explainer.shap_values(instance)
+
+        # Für Binärklassifikation: Werte für positive Klasse
+        if isinstance(shap_values, list):
+            shap_values = shap_values[1]
+
+        # Feature Contributions
+        contributions = pd.DataFrame({
+            'feature': feature_names,
+            'value': instance.flatten(),
+            'shap_value': shap_values.flatten()
+        })
+
+        # Sortiere nach absoluter Wichtigkeit
+        contributions['abs_shap'] = contributions['shap_value'].abs()
+        contributions = contributions.sort_values('abs_shap', ascending=False)
+
+        return contributions
+
+    def generate_explanation_text(self, contributions, prediction, threshold=0.5):
+        """
+        Natürlichsprachliche Erklärung generieren
+        Für Kundenkommunikation
+        """
+        decision = "GENEHMIGT" if prediction >= threshold else "ABGELEHNT"
+
+        # Top 3 positive und negative Faktoren
+        top_positive = contributions[contributions['shap_value'] > 0].head(3)
+        top_negative = contributions[contributions['shap_value'] < 0].head(3)
+
+        explanation = f"""
+KREDITENTSCHEIDUNG: {decision}
+Wahrscheinlichkeit: {prediction:.1%}
+
+POSITIVE FAKTOREN (sprechen für Genehmigung):
+"""
+        for _, row in top_positive.iterrows():
+            explanation += f"  • {row['feature']}: {row['value']:.2f} (Einfluss: +{row['shap_value']:.3f})\n"
+
+        explanation += "\nNEGATIVE FAKTOREN (sprechen gegen Genehmigung):\n"
+        for _, row in top_negative.iterrows():
+            explanation += f"  • {row['feature']}: {row['value']:.2f} (Einfluss: {row['shap_value']:.3f})\n"
+
+        explanation += "\nDiese Entscheidung wurde durch ein KI-System getroffen. "
+        explanation += "Sie haben das Recht auf menschliche Überprüfung.\n"
+
+        return explanation
+
+    def global_feature_importance(self):
+        """
+        Globale Feature Importance über alle Vorhersagen
+        Für Model Governance und Monitoring
+        """
+        # SHAP-Werte für Trainingsset
+        shap_values = self.explainer.shap_values(self.X_train)
+
+        if isinstance(shap_values, list):
+            shap_values = shap_values[1]
+
+        # Mean absolute SHAP values
+        feature_importance = pd.DataFrame({
+            'feature': self.X_train.columns,
+            'importance': np.abs(shap_values).mean(axis=0)
+        }).sort_values('importance', ascending=False)
+
+        return feature_importance
+
+    def counterfactual_explanation(self, instance, feature_names, target_class=1):
+        """
+        Counterfactual: "Was müsste sich ändern für andere Entscheidung?"
+        Sehr nützlich für abgelehnte Kreditanträge
+        """
+        current_prediction = self.model.predict_proba(instance)[0][target_class]
+        contributions = self.explain_prediction(instance, feature_names)
+
+        # Finde Features, die geändert werden könnten
+        changeable_features = []
+
+        for _, row in contributions.iterrows():
+            if row['shap_value'] < 0:  # Negativ beeinflussend
+                # Berechne benötigte Änderung
+                changeable_features.append({
+                    'feature': row['feature'],
+                    'current_value': row['value'],
+                    'negative_impact': row['shap_value'],
+                    'suggestion': f"Erhöhen Sie {row['feature']}"
+                })
+
+        return {
+            'current_prediction': current_prediction,
+            'improvement_suggestions': sorted(
+                changeable_features,
+                key=lambda x: x['negative_impact']
+            )[:5]  # Top 5
+        }
+
+# Beispiel: Credit Scoring mit SHAP
+# Simulierte Daten
+np.random.seed(42)
+n_samples = 1000
+
+data = pd.DataFrame({
+    'income': np.random.normal(50000, 20000, n_samples),
+    'credit_score': np.random.normal(700, 100, n_samples),
+    'debt_ratio': np.random.uniform(0, 1, n_samples),
+    'employment_years': np.random.randint(0, 40, n_samples),
+    'num_accounts': np.random.randint(1, 10, n_samples),
+    'age': np.random.randint(18, 80, n_samples)
+})
+
+# Target: Kredit genehmigt (1) oder abgelehnt (0)
+data['approved'] = (
+    (data['credit_score'] > 650) &
+    (data['debt_ratio'] < 0.5) &
+    (data['income'] > 30000)
+).astype(int)
+
+X = data.drop('approved', axis=1)
+y = data['approved']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Modell trainieren
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+
+print(f"✅ Model Accuracy: {model.score(X_test, y_test):.2%}")
+
+# SHAP Explainer
+explainer = SHAPExplainer(model, X_train)
+
+# Einzelne Vorhersage erklären
+test_instance = X_test.iloc[[0]]
+prediction = model.predict_proba(test_instance)[0][1]
+
+contributions = explainer.explain_prediction(test_instance, X.columns)
+explanation_text = explainer.generate_explanation_text(contributions, prediction)
+
+print("\n" + "="*60)
+print(explanation_text)
+print("="*60)
+
+# Globale Feature Importance
+global_importance = explainer.global_feature_importance()
+print("\n📊 GLOBAL FEATURE IMPORTANCE:")
+print(global_importance)
+
+# Counterfactual für abgelehnten Antrag
+if prediction < 0.5:
+    counterfactual = explainer.counterfactual_explanation(
+        test_instance, X.columns
+    )
+    print("\n💡 VERBESSERUNGSVORSCHLÄGE:")
+    for suggestion in counterfactual['improvement_suggestions'][:3]:
+        print(f"  • {suggestion['suggestion']}")</code>
+        </div>
+
+        <h2>3. LIME - Local Interpretable Model-agnostic Explanations</h2>
+        <p>
+            LIME erklärt einzelne Vorhersagen, indem es ein lokal interpretierbares Modell
+            (z.B. lineare Regression) um die zu erklärende Instanz herum trainiert.
+        </p>
+
+        <div class="code-block">
+<code># LIME für Modell-Erklärungen
+from lime import lime_tabular
+import numpy as np
+
+class LIMEExplainer:
+    """
+    LIME-basierte Erklärungen für beliebige ML-Modelle
+    """
+
+    def __init__(self, model, X_train, feature_names, class_names):
+        """
+        Initialisierung
+        """
+        self.model = model
+        self.feature_names = feature_names
+        self.class_names = class_names
+
+        # LIME Explainer
+        self.explainer = lime_tabular.LimeTabularExplainer(
+            training_data=X_train.values,
+            feature_names=feature_names,
+            class_names=class_names,
+            mode='classification'
+        )
+
+    def explain_instance(self, instance, num_features=10):
+        """
+        Erkläre einzelne Instanz
+        """
+        # LIME-Erklärung generieren
+        explanation = self.explainer.explain_instance(
+            instance.flatten(),
+            self.model.predict_proba,
+            num_features=num_features
+        )
+
+        return explanation
+
+    def get_explanation_dict(self, explanation):
+        """
+        Extrahiere Erklärung als Dictionary
+        """
+        # Feature-Wichtigkeiten für positive Klasse
+        exp_list = explanation.as_list()
+
+        explanation_dict = {
+            'prediction': explanation.predict_proba[1],
+            'features': []
+        }
+
+        for feature_rule, weight in exp_list:
+            explanation_dict['features'].append({
+                'rule': feature_rule,
+                'weight': weight,
+                'direction': 'positive' if weight > 0 else 'negative'
+            })
+
+        return explanation_dict
+
+    def compare_explanations(self, instance1, instance2):
+        """
+        Vergleiche Erklärungen für zwei Instanzen
+        Nützlich um zu zeigen, warum ein Antrag genehmigt und ein anderer abgelehnt wurde
+        """
+        exp1 = self.explain_instance(instance1)
+        exp2 = self.explain_instance(instance2)
+
+        dict1 = self.get_explanation_dict(exp1)
+        dict2 = self.get_explanation_dict(exp2)
+
+        comparison = {
+            'instance1': {
+                'prediction': dict1['prediction'],
+                'top_factors': dict1['features'][:5]
+            },
+            'instance2': {
+                'prediction': dict2['prediction'],
+                'top_factors': dict2['features'][:5]
+            }
+        }
+
+        return comparison
+
+# Beispiel-Verwendung
+lime_explainer = LIMEExplainer(
+    model=model,
+    X_train=X_train,
+    feature_names=list(X.columns),
+    class_names=['Abgelehnt', 'Genehmigt']
+)
+
+# Einzelne Instanz erklären
+test_instance = X_test.iloc[0].values
+explanation = lime_explainer.explain_instance(test_instance)
+
+# Als Dictionary
+exp_dict = lime_explainer.get_explanation_dict(explanation)
+print("\n📋 LIME EXPLANATION:")
+print(f"Prediction: {exp_dict['prediction']:.2%}")
+print("\nTop Features:")
+for feat in exp_dict['features'][:5]:
+    print(f"  {feat['rule']}: {feat['weight']:.3f} ({feat['direction']})")</code>
+        </div>
+
+        <h2>4. Model Cards - Modell-Dokumentation</h2>
+        <p>
+            Model Cards sind standardisierte Dokumentationen für ML-Modelle, die Transparenz
+            über Entwicklung, Performance, Limitationen und ethische Überlegungen schaffen.
+        </p>
+
+        <div class="code-block">
+<code># Model Card Framework
+from datetime import datetime
+import json
+from typing import Dict, List
+
+class ModelCard:
+    """
+    Standardisierte Modell-Dokumentation
+    Gemäß Best Practices von Google und EU AI Act
+    """
+
+    def __init__(self, model_name: str, version: str):
+        self.model_name = model_name
+        self.version = version
+        self.card = {
+            'model_details': {
+                'name': model_name,
+                'version': version,
+                'date': datetime.now().isoformat(),
+                'model_type': '',
+                'paper_or_resource': '',
+                'license': '',
+                'contact': ''
+            },
+            'intended_use': {
+                'primary_use': '',
+                'primary_users': [],
+                'out_of_scope_uses': []
+            },
+            'factors': {
+                'relevant_factors': [],
+                'evaluation_factors': []
+            },
+            'metrics': {
+                'model_performance': {},
+                'decision_thresholds': {},
+                'approaches_to_uncertainty': ''
+            },
+            'training_data': {
+                'datasets': [],
+                'motivation': '',
+                'preprocessing': []
+            },
+            'evaluation_data': {
+                'datasets': [],
+                'motivation': '',
+                'preprocessing': []
+            },
+            'ethical_considerations': {
+                'sensitive_data': [],
+                'bias_risks': [],
+                'mitigation_strategies': []
+            },
+            'caveats_and_recommendations': {
+                'limitations': [],
+                'recommendations': []
+            }
+        }
+
+    def add_model_details(self, model_type: str, description: str,
+                         license: str = 'Proprietary', contact: str = ''):
+        """
+        Modell-Details hinzufügen
+        """
+        self.card['model_details'].update({
+            'model_type': model_type,
+            'description': description,
+            'license': license,
+            'contact': contact
+        })
+
+    def add_intended_use(self, primary_use: str,
+                        primary_users: List[str],
+                        out_of_scope: List[str]):
+        """
+        Verwendungszweck dokumentieren
+        """
+        self.card['intended_use'].update({
+            'primary_use': primary_use,
+            'primary_users': primary_users,
+            'out_of_scope_uses': out_of_scope
+        })
+
+    def add_performance_metrics(self, metrics: Dict):
+        """
+        Performance-Metriken hinzufügen
+        """
+        self.card['metrics']['model_performance'] = metrics
+
+    def add_fairness_metrics(self, fairness_metrics: Dict):
+        """
+        Fairness-Metriken hinzufügen
+        Wichtig für Fair Lending Compliance
+        """
+        self.card['metrics']['fairness_metrics'] = fairness_metrics
+
+    def add_training_data(self, datasets: List[str], preprocessing: List[str]):
+        """
+        Trainingsdaten dokumentieren
+        """
+        self.card['training_data'].update({
+            'datasets': datasets,
+            'preprocessing': preprocessing
+        })
+
+    def add_ethical_considerations(self, sensitive_data: List[str],
+                                   bias_risks: List[str],
+                                   mitigation: List[str]):
+        """
+        Ethische Überlegungen dokumentieren
+        """
+        self.card['ethical_considerations'].update({
+            'sensitive_data': sensitive_data,
+            'bias_risks': bias_risks,
+            'mitigation_strategies': mitigation
+        })
+
+    def add_limitations(self, limitations: List[str],
+                       recommendations: List[str]):
+        """
+        Limitationen und Empfehlungen
+        """
+        self.card['caveats_and_recommendations'].update({
+            'limitations': limitations,
+            'recommendations': recommendations
+        })
+
+    def export_card(self, filepath: str = None):
+        """
+        Model Card exportieren
+        """
+        if filepath is None:
+            filepath = f'model_card_{self.model_name}_v{self.version}.json'
+
+        with open(filepath, 'w', encoding='utf-8') as f:
+            json.dump(self.card, f, indent=2, ensure_ascii=False)
+
+        print(f"✅ Model Card exported to {filepath}")
+
+        return filepath
+
+    def generate_html_report(self):
+        """
+        HTML-Report für bessere Lesbarkeit
+        """
+        html = f"""
+        <html>
+        <head>
+            <title>Model Card: {self.model_name}</title>
+            <style>
+                body {{ font-family: Arial, sans-serif; margin: 40px; }}
+                h1 {{ color: #2c3e50; }}
+                h2 {{ color: #34495e; border-bottom: 2px solid #3498db; }}
+                .section {{ margin: 20px 0; }}
+                .metric {{ background: #ecf0f1; padding: 10px; margin: 5px 0; }}
+            </style>
+        </head>
+        <body>
+            <h1>Model Card: {self.model_name} v{self.version}</h1>
+
+            <div class="section">
+                <h2>Model Details</h2>
+                <p><strong>Type:</strong> {self.card['model_details']['model_type']}</p>
+                <p><strong>Date:</strong> {self.card['model_details']['date']}</p>
+            </div>
+
+            <div class="section">
+                <h2>Intended Use</h2>
+                <p>{self.card['intended_use']['primary_use']}</p>
+            </div>
+
+            <div class="section">
+                <h2>Performance Metrics</h2>
+        """
+
+        for metric, value in self.card['metrics']['model_performance'].items():
+            html += f'<div class="metric"><strong>{metric}:</strong> {value}</div>\n'
+
+        html += """
+            </div>
+        </body>
+        </html>
+        """
+
+        return html
+
+# Beispiel: Model Card erstellen
+model_card = ModelCard(
+    model_name="CreditScoringAI",
+    version="2.1"
+)
+
+# Model Details
+model_card.add_model_details(
+    model_type="Random Forest Classifier",
+    description="AI model for automated credit scoring and loan approval decisions",
+    license="Proprietary",
+    contact="ml-team@finai-academy.de"
+)
+
+# Intended Use
+model_card.add_intended_use(
+    primary_use="Automated credit scoring for consumer loans up to €50,000",
+    primary_users=["Credit Officers", "Loan Processing Team"],
+    out_of_scope=["Business loans", "Mortgage lending", "Credit card limits"]
+)
+
+# Performance Metrics
+model_card.add_performance_metrics({
+    'accuracy': 0.89,
+    'precision': 0.87,
+    'recall': 0.85,
+    'f1_score': 0.86,
+    'auc_roc': 0.92
+})
+
+# Fairness Metrics
+model_card.add_fairness_metrics({
+    'demographic_parity_difference': 0.03,  # < 0.05 acceptable
+    'equal_opportunity_difference': 0.02,
+    'disparate_impact_ratio': 0.97  # > 0.8 acceptable
+})
+
+# Training Data
+model_card.add_training_data(
+    datasets=["Historical loan applications 2020-2024", "Credit bureau data"],
+    preprocessing=["Missing value imputation", "Feature scaling", "SMOTE for class imbalance"]
+)
+
+# Ethical Considerations
+model_card.add_ethical_considerations(
+    sensitive_data=["Age", "Gender", "Nationality"],
+    bias_risks=[
+        "Historical bias in approval rates",
+        "Underrepresentation of certain demographics",
+        "Proxy discrimination through correlated features"
+    ],
+    mitigation=[
+        "Fairness constraints during training",
+        "Regular bias audits",
+        "Human review for borderline cases",
+        "Diverse training data"
+    ]
+)
+
+# Limitations
+model_card.add_limitations(
+    limitations=[
+        "Model performance degrades for loan amounts > €50,000",
+        "Limited data for self-employed applicants",
+        "Does not account for qualitative factors"
+    ],
+    recommendations=[
+        "Human review required for all rejections",
+        "Monthly monitoring of model drift",
+        "Quarterly fairness audits",
+        "Annual model retraining"
+    ]
+)
+
+# Export
+model_card.export_card()
+print("\n✅ Model Card created successfully")</code>
+        </div>
+
+        <h2>5. Audit Trails - Entscheidungsprotokollierung</h2>
+        <p>
+            Lückenlose Protokollierung aller AI-Entscheidungen ist essentiell für
+            Compliance, Audits und die Nachvollziehbarkeit von Entscheidungen.
+        </p>
+
+        <div class="code-block">
+<code># Audit Trail System für AI-Entscheidungen
+import hashlib
+from datetime import datetime
+import sqlite3
+import json
+
+class AIAuditTrail:
+    """
+    Audit Trail System für AI-Entscheidungen
+    Compliance mit EU AI Act Art. 12
+    """
+
+    def __init__(self, db_path='ai_audit_trail.db'):
+        self.db_path = db_path
+        self._initialize_database()
+
+    def _initialize_database(self):
+        """
+        Datenbank-Schema erstellen
+        """
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS audit_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT NOT NULL,
+                model_name TEXT NOT NULL,
+                model_version TEXT NOT NULL,
+                input_hash TEXT NOT NULL,
+                input_data TEXT,
+                prediction TEXT NOT NULL,
+                confidence REAL,
+                explanation TEXT,
+                user_id TEXT,
+                decision_id TEXT UNIQUE NOT NULL,
+                human_reviewed INTEGER DEFAULT 0,
+                human_override INTEGER DEFAULT 0,
+                override_reason TEXT,
+                compliance_flags TEXT
+            )
+        ''')
+
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_timestamp ON audit_log(timestamp)
+        ''')
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_decision_id ON audit_log(decision_id)
+        ''')
+        cursor.execute('''
+            CREATE INDEX IF NOT EXISTS idx_model ON audit_log(model_name, model_version)
+        ''')
+
+        conn.commit()
+        conn.close()
+
+    def log_decision(self, model_name: str, model_version: str,
+                    input_data: Dict, prediction: str,
+                    confidence: float, explanation: Dict = None,
+                    user_id: str = None):
+        """
+        AI-Entscheidung protokollieren
+        """
+        # Eindeutige Decision ID
+        decision_id = hashlib.sha256(
+            f"{datetime.now().isoformat()}{user_id}{model_name}".encode()
+        ).hexdigest()[:16]
+
+        # Input Hash für Deduplizierung
+        input_hash = hashlib.md5(
+            json.dumps(input_data, sort_keys=True).encode()
+        ).hexdigest()
+
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        cursor.execute('''
+            INSERT INTO audit_log (
+                timestamp, model_name, model_version,
+                input_hash, input_data, prediction,
+                confidence, explanation, user_id, decision_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (
+            datetime.now().isoformat(),
+            model_name,
+            model_version,
+            input_hash,
+            json.dumps(input_data),
+            prediction,
+            confidence,
+            json.dumps(explanation) if explanation else None,
+            user_id,
+            decision_id
+        ))
+
+        conn.commit()
+        conn.close()
+
+        return decision_id
+
+    def log_human_review(self, decision_id: str, reviewed: bool,
+                        overridden: bool = False, override_reason: str = None):
+        """
+        Menschliche Überprüfung protokollieren
+        """
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        cursor.execute('''
+            UPDATE audit_log
+            SET human_reviewed = ?,
+                human_override = ?,
+                override_reason = ?
+            WHERE decision_id = ?
+        ''', (
+            1 if reviewed else 0,
+            1 if overridden else 0,
+            override_reason,
+            decision_id
+        ))
+
+        conn.commit()
+        conn.close()
+
+    def get_decision_history(self, user_id: str = None,
+                            model_name: str = None,
+                            limit: int = 100):
+        """
+        Entscheidungshistorie abrufen
+        """
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        query = 'SELECT * FROM audit_log WHERE 1=1'
+        params = []
+
+        if user_id:
+            query += ' AND user_id = ?'
+            params.append(user_id)
+
+        if model_name:
+            query += ' AND model_name = ?'
+            params.append(model_name)
+
+        query += ' ORDER BY timestamp DESC LIMIT ?'
+        params.append(limit)
+
+        cursor.execute(query, params)
+        columns = [desc[0] for desc in cursor.description]
+        results = cursor.fetchall()
+
+        conn.close()
+
+        return [dict(zip(columns, row)) for row in results]
+
+    def generate_compliance_report(self, start_date: str, end_date: str):
+        """
+        Compliance-Report generieren
+        """
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        # Gesamtstatistiken
+        cursor.execute('''
+            SELECT
+                COUNT(*) as total_decisions,
+                SUM(human_reviewed) as reviewed_decisions,
+                SUM(human_override) as overridden_decisions,
+                AVG(confidence) as avg_confidence
+            FROM audit_log
+            WHERE timestamp BETWEEN ? AND ?
+        ''', (start_date, end_date))
+
+        stats = cursor.fetchone()
+
+        # Pro Modell
+        cursor.execute('''
+            SELECT
+                model_name,
+                model_version,
+                COUNT(*) as decisions,
+                AVG(confidence) as avg_confidence,
+                SUM(human_override) as overrides
+            FROM audit_log
+            WHERE timestamp BETWEEN ? AND ?
+            GROUP BY model_name, model_version
+        ''', (start_date, end_date))
+
+        model_stats = cursor.fetchall()
+
+        conn.close()
+
+        report = {
+            'period': {'start': start_date, 'end': end_date},
+            'summary': {
+                'total_decisions': stats[0],
+                'reviewed_decisions': stats[1],
+                'override_rate': stats[2] / stats[0] if stats[0] > 0 else 0,
+                'avg_confidence': stats[3]
+            },
+            'by_model': [
+                {
+                    'model': f"{row[0]} v{row[1]}",
+                    'decisions': row[2],
+                    'avg_confidence': row[3],
+                    'overrides': row[4]
+                }
+                for row in model_stats
+            ]
+        }
+
+        return report
+
+# Beispiel-Verwendung
+audit_system = AIAuditTrail()
+
+# Entscheidung protokollieren
+decision_id = audit_system.log_decision(
+    model_name="CreditScoringAI",
+    model_version="2.1",
+    input_data={
+        'income': 50000,
+        'credit_score': 720,
+        'debt_ratio': 0.35
+    },
+    prediction="APPROVED",
+    confidence=0.89,
+    explanation={'top_feature': 'credit_score', 'shap_value': 0.23},
+    user_id="customer_12345"
+)
+
+print(f"✅ Decision logged: {decision_id}")
+
+# Menschliche Überprüfung
+audit_system.log_human_review(
+    decision_id=decision_id,
+    reviewed=True,
+    overridden=False
+)
+
+# Compliance-Report
+report = audit_system.generate_compliance_report(
+    start_date="2025-01-01T00:00:00",
+    end_date="2025-12-31T23:59:59"
+)
+
+print("\n📊 COMPLIANCE REPORT:")
+print(f"Total Decisions: {report['summary']['total_decisions']}")
+print(f"Override Rate: {report['summary']['override_rate']:.2%}")
+print(f"Avg Confidence: {report['summary']['avg_confidence']:.2%}")</code>
+        </div>
+
+        <h2>6. Fairness & Bias Detection</h2>
+        <p>
+            Die Erkennung und Minderung von Bias ist essentiell für faire und
+            diskriminierungsfreie AI-Systeme im Finanzwesen.
+        </p>
+
+        <div class="code-block">
+<code># Fairness Metrics und Bias Detection
+import numpy as np
+import pandas as pd
+from sklearn.metrics import confusion_matrix
+
+class FairnessAnalyzer:
+    """
+    Fairness-Analyse für ML-Modelle
+    Fair Lending Compliance
+    """
+
+    def __init__(self):
+        self.fairness_metrics = {}
+
+    def demographic_parity(self, y_pred, sensitive_attribute):
+        """
+        Demographic Parity: P(Y=1|A=a) = P(Y=1|A=b)
+        Gleiche Approval-Rate über Gruppen hinweg
+        """
+        groups = np.unique(sensitive_attribute)
+        approval_rates = {}
+
+        for group in groups:
+            mask = sensitive_attribute == group
+            approval_rates[group] = y_pred[mask].mean()
+
+        # Differenz zwischen höchster und niedrigster Rate
+        max_rate = max(approval_rates.values())
+        min_rate = min(approval_rates.values())
+        parity_difference = max_rate - min_rate
+
+        return {
+            'approval_rates': approval_rates,
+            'parity_difference': parity_difference,
+            'fair': parity_difference < 0.05  # 5% Threshold
+        }
+
+    def equal_opportunity(self, y_true, y_pred, sensitive_attribute):
+        """
+        Equal Opportunity: P(Y_pred=1|Y_true=1, A=a) = P(Y_pred=1|Y_true=1, A=b)
+        Gleiche True Positive Rate über Gruppen
+        """
+        groups = np.unique(sensitive_attribute)
+        tpr_by_group = {}
+
+        for group in groups:
+            mask = sensitive_attribute == group
+            y_true_group = y_true[mask]
+            y_pred_group = y_pred[mask]
+
+            # True Positive Rate
+            tn, fp, fn, tp = confusion_matrix(
+                y_true_group, y_pred_group
+            ).ravel()
+            tpr = tp / (tp + fn) if (tp + fn) > 0 else 0
+            tpr_by_group[group] = tpr
+
+        max_tpr = max(tpr_by_group.values())
+        min_tpr = min(tpr_by_group.values())
+        opportunity_difference = max_tpr - min_tpr
+
+        return {
+            'tpr_by_group': tpr_by_group,
+            'opportunity_difference': opportunity_difference,
+            'fair': opportunity_difference < 0.05
+        }
+
+    def disparate_impact_ratio(self, y_pred, sensitive_attribute):
+        """
+        Disparate Impact Ratio: P(Y=1|A=unprivileged) / P(Y=1|A=privileged)
+        80% Rule: Ratio sollte > 0.8 sein
+        """
+        groups = np.unique(sensitive_attribute)
+
+        if len(groups) != 2:
+            raise ValueError("Disparate Impact requires exactly 2 groups")
+
+        approval_rates = {}
+        for group in groups:
+            mask = sensitive_attribute == group
+            approval_rates[group] = y_pred[mask].mean()
+
+        # Annahme: Gruppe 0 = unprivileged, Gruppe 1 = privileged
+        ratio = approval_rates[groups[0]] / approval_rates[groups[1]]
+
+        return {
+            'approval_rate_unprivileged': approval_rates[groups[0]],
+            'approval_rate_privileged': approval_rates[groups[1]],
+            'disparate_impact_ratio': ratio,
+            'fair': ratio > 0.8  # 80% Rule
+        }
+
+    def comprehensive_fairness_audit(self, y_true, y_pred,
+                                    sensitive_attributes: Dict[str, np.ndarray]):
+        """
+        Umfassende Fairness-Prüfung über multiple Attribute
+        """
+        audit_results = {}
+
+        for attr_name, attr_values in sensitive_attributes.items():
+            audit_results[attr_name] = {
+                'demographic_parity': self.demographic_parity(y_pred, attr_values),
+                'equal_opportunity': self.equal_opportunity(y_true, y_pred, attr_values),
+            }
+
+            # Disparate Impact nur für binäre Attribute
+            if len(np.unique(attr_values)) == 2:
+                audit_results[attr_name]['disparate_impact'] = \
+                    self.disparate_impact_ratio(y_pred, attr_values)
+
+        return audit_results
+
+    def generate_fairness_report(self, audit_results):
+        """
+        Fairness-Report generieren
+        """
+        print("="*70)
+        print("FAIRNESS AUDIT REPORT")
+        print("="*70)
+
+        all_fair = True
+
+        for attr_name, metrics in audit_results.items():
+            print(f"\n📊 Attribute: {attr_name}")
+            print("-"*70)
+
+            for metric_name, result in metrics.items():
+                is_fair = result.get('fair', True)
+                all_fair = all_fair and is_fair
+
+                status = "✅ FAIR" if is_fair else "❌ UNFAIR"
+                print(f"\n  {metric_name.upper()}: {status}")
+
+                if metric_name == 'demographic_parity':
+                    print(f"    Approval rates: {result['approval_rates']}")
+                    print(f"    Parity difference: {result['parity_difference']:.3f}")
+
+                elif metric_name == 'equal_opportunity':
+                    print(f"    TPR by group: {result['tpr_by_group']}")
+                    print(f"    Opportunity difference: {result['opportunity_difference']:.3f}")
+
+                elif metric_name == 'disparate_impact':
+                    print(f"    Disparate impact ratio: {result['disparate_impact_ratio']:.3f}")
+
+        print("\n" + "="*70)
+        print(f"OVERALL: {'✅ MODEL IS FAIR' if all_fair else '❌ BIAS DETECTED'}")
+        print("="*70)
+
+# Beispiel-Verwendung
+fairness_analyzer = FairnessAnalyzer()
+
+# Simulierte Daten mit Bias
+np.random.seed(42)
+n = 1000
+
+# Sensitive Attributes
+gender = np.random.choice([0, 1], n)  # 0=Female, 1=Male
+age_group = np.random.choice([0, 1], n)  # 0=Young, 1=Old
+
+# Simulierte Vorhersagen mit Bias (Männer werden bevorzugt)
+y_true = np.random.choice([0, 1], n, p=[0.3, 0.7])
+y_pred = y_true.copy()
+
+# Künstlicher Bias: Frauen haben niedrigere Approval-Rate
+female_mask = gender == 0
+y_pred[female_mask & (y_true == 1)] = np.random.choice(
+    [0, 1], np.sum(female_mask & (y_true == 1)), p=[0.2, 0.8]
+)
+
+# Fairness Audit
+audit_results = fairness_analyzer.comprehensive_fairness_audit(
+    y_true=y_true,
+    y_pred=y_pred,
+    sensitive_attributes={
+        'Gender': gender,
+        'Age Group': age_group
+    }
+)
+
+# Report generieren
+fairness_analyzer.generate_fairness_report(audit_results)</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li><strong>SHAP:</strong> Mathematisch fundierte Feature Importance und Erklärungen</li>
+                <li><strong>LIME:</strong> Lokale Approximationen für model-agnostische Erklärungen</li>
+                <li><strong>Model Cards:</strong> Standardisierte Dokumentation für Transparenz</li>
+                <li><strong>Audit Trails:</strong> Lückenlose Protokollierung aller AI-Entscheidungen</li>
+                <li><strong>Fairness Metrics:</strong> Objektive Messung von Bias und Diskriminierung</li>
+                <li><strong>Compliance:</strong> XAI ist nicht optional, sondern regulatorisch erforderlich</li>
+            </ul>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Best Practices:</strong>
+            <ul>
+                <li>Kombiniere mehrere Explainability-Methoden für robuste Erklärungen</li>
+                <li>Erstelle Model Cards vor Produktionsfreigabe</li>
+                <li>Implementiere automatische Fairness-Audits in CI/CD-Pipeline</li>
+                <li>Speichere Audit Trails für regulatorisch erforderliche Zeiträume (oft 7-10 Jahre)</li>
+                <li>Trainiere Stakeholder im Umgang mit XAI-Erklärungen</li>
+                <li>Dokumentiere alle Bias-Mitigation-Strategien</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="03-dokumente.html" class="nav-button">← Vorherige Session</a>
+            <a href="../../index.html#tag4" class="nav-button">Zurück zur Übersicht</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag4-04" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

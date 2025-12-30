@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethik und Fairness in AI - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>⚖️ Ethik und Fairness in AI</h1>
+        <div class="module-meta">
+            <span>📅 Tag 6 - Session 3</span>
+            <span>⏱️ 100 Minuten</span>
+            <span>🎯 Responsible AI</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Bias in Finanzmodellen erkennen und verstehen</li>
+            <li>Fairness-Metriken kennen und anwenden</li>
+            <li>Responsible AI Prinzipien implementieren</li>
+            <li>Diskriminierungsfreiheit in ML-Modellen sicherstellen</li>
+            <li>Regulatorische Anforderungen (EU AI Act) verstehen</li>
+        </ul>
+
+        <h2>1. Warum Fairness im Finanzsektor?</h2>
+
+        <div class="warning-box">
+            <strong>⚠️ Reale Beispiele von Bias in Financial AI:</strong>
+            <ul>
+                <li><strong>Apple Card (2019):</strong> Frauen erhielten systematisch niedrigere Kreditlimits als Männer mit identischer Bonität</li>
+                <li><strong>COMPAS (USA):</strong> Algorithmus für Kautionsentscheidungen diskriminierte gegen Afroamerikaner</li>
+                <li><strong>Amazon Hiring AI:</strong> Bevorzugte männliche Bewerber, weil historische Daten männlich-dominiert waren</li>
+                <li><strong>Mortgage Lending:</strong> Algorithmen lehnten Minderheiten häufiger ab, selbst bei gleicher Bonität</li>
+            </ul>
+        </div>
+
+        <p>
+            <strong>Konsequenzen von unfairen Modellen:</strong>
+        </p>
+        <ul>
+            <li><strong>Rechtlich:</strong> Verstöße gegen Anti-Diskriminierungsgesetze (AGG in DE, ECOA in USA)</li>
+            <li><strong>Finanziell:</strong> Klagen, Strafen, Reputationsschäden</li>
+            <li><strong>Ethisch:</strong> Verstärkung gesellschaftlicher Ungleichheiten</li>
+            <li><strong>Regulatorisch:</strong> EU AI Act klassifiziert Kredit-Scoring als Hochrisiko-System</li>
+        </ul>
+
+        <h2>2. Arten von Bias</h2>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Bias-Typ</th>
+                    <th>Beschreibung</th>
+                    <th>Beispiel</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Historical Bias</strong></td>
+                    <td>Bias existiert bereits in den Daten, weil er in der Vergangenheit vorhanden war</td>
+                    <td>Frauen haben historisch niedrigere Gehälter → Modell lernt dieses Muster</td>
+                </tr>
+                <tr>
+                    <td><strong>Representation Bias</strong></td>
+                    <td>Bestimmte Gruppen sind in den Daten unter-/überrepräsentiert</td>
+                    <td>Training nur auf Daten aus urbanen Gebieten → schlecht für ländliche Regionen</td>
+                </tr>
+                <tr>
+                    <td><strong>Measurement Bias</strong></td>
+                    <td>Features werden für verschiedene Gruppen unterschiedlich gemessen</td>
+                    <td>Credit Score ist weniger zuverlässig für junge Menschen (wenig Historie)</td>
+                </tr>
+                <tr>
+                    <td><strong>Aggregation Bias</strong></td>
+                    <td>Ein Modell für alle Gruppen, obwohl unterschiedliche Muster existieren</td>
+                    <td>Gleiches Kreditmodell für Selbständige und Angestellte</td>
+                </tr>
+                <tr>
+                    <td><strong>Evaluation Bias</strong></td>
+                    <td>Modell wird nur auf bestimmten Gruppen evaluiert</td>
+                    <td>Test nur auf Männern, obwohl Modell auch für Frauen verwendet wird</td>
+                </tr>
+                <tr>
+                    <td><strong>Deployment Bias</strong></td>
+                    <td>Modell wird in anderem Kontext verwendet als es trainiert wurde</td>
+                    <td>Modell auf deutschen Daten trainiert, aber in Österreich deployed</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>3. Geschützte Merkmale (Protected Attributes)</h2>
+
+        <p>
+            In Deutschland und der EU sind bestimmte Merkmale gesetzlich geschützt
+            und dürfen <strong>nicht</strong> zur Diskriminierung führen:
+        </p>
+
+        <div class="info-box">
+            <strong>📜 Geschützte Merkmale (nach AGG):</strong>
+            <ul>
+                <li>Geschlecht / Gender</li>
+                <li>Alter</li>
+                <li>Ethnische Herkunft / Rasse</li>
+                <li>Religion / Weltanschauung</li>
+                <li>Behinderung</li>
+                <li>Sexuelle Orientierung</li>
+            </ul>
+            <p><strong>Wichtig:</strong> Auch wenn diese Attribute nicht direkt als Features verwendet werden,
+            können Proxy-Features zu indirekter Diskriminierung führen!</p>
+        </div>
+
+        <div class="code-block">
+<code>import pandas as pd
+import numpy as np
+
+# ❌ DIREKTE Diskriminierung (offensichtlich illegal)
+def approve_loan_bad(applicant):
+    if applicant['gender'] == 'female':
+        return False  # ❌ ILLEGAL!
+    # ...
+
+# ❌ INDIREKTE Diskriminierung (subtiler, aber ebenso problematisch)
+def approve_loan_proxy(applicant):
+    # "zip_code" ist Proxy für ethnische Herkunft
+    if applicant['zip_code'] in ['10115', '10117']:  # ❌ Redlining!
+        return False
+
+    # "first_name" ist Proxy für Geschlecht/Herkunft
+    if applicant['first_name'] in ['Mohammed', 'Ali']:  # ❌ Diskriminierung!
+        return False
+
+    # ...
+
+# ✅ RICHTIG: Fairness-bewusste Entscheidung
+def approve_loan_fair(applicant, model, fairness_checker):
+    # 1. Prediction
+    score = model.predict_proba([applicant])[0][1]
+
+    # 2. Fairness Check
+    is_fair = fairness_checker.check_individual_fairness(applicant, score)
+
+    # 3. Entscheidung
+    if score > 0.7 and is_fair:
+        return True, score
+    else:
+        return False, score</code>
+        </div>
+
+        <h2>4. Fairness-Definitionen</h2>
+
+        <p>
+            Es gibt <strong>keine einheitliche Definition von Fairness</strong>! Verschiedene
+            Definitionen sind oft mathematisch inkompatibel.
+        </p>
+
+        <h3>4.1 Group Fairness (Statistische Parität)</h3>
+        <p>
+            Verschiedene Gruppen sollten ähnliche Approval-Raten haben.
+        </p>
+
+        <div class="code-block">
+<code># Demographic Parity (Statistische Parität)
+# P(Ŷ=1 | A=a) = P(Ŷ=1 | A=b)
+# Approval Rate sollte gleich sein für alle Gruppen
+
+def demographic_parity(y_pred, protected_attribute):
+    """
+    Berechnet Demographic Parity Difference
+
+    Returns:
+        Differenz in Approval Rates (0 = perfekte Parität)
+    """
+    groups = np.unique(protected_attribute)
+
+    approval_rates = {}
+    for group in groups:
+        mask = protected_attribute == group
+        approval_rate = y_pred[mask].mean()
+        approval_rates[group] = approval_rate
+
+    # Maximale Differenz
+    max_diff = max(approval_rates.values()) - min(approval_rates.values())
+
+    return max_diff, approval_rates
+
+# Beispiel
+y_pred = np.array([1, 1, 0, 1, 0, 0, 1, 1])
+gender = np.array(['m', 'm', 'm', 'm', 'f', 'f', 'f', 'f'])
+
+diff, rates = demographic_parity(y_pred, gender)
+print(f"Approval Rates: {rates}")
+print(f"Demographic Parity Difference: {diff:.3f}")
+# Ziel: diff < 0.1 (10% Schwellenwert)</code>
+        </div>
+
+        <h3>4.2 Equal Opportunity</h3>
+        <p>
+            Qualifizierte Bewerber sollten gleiche Chancen haben, unabhängig von der Gruppe.
+        </p>
+
+        <div class="code-block">
+<code># Equal Opportunity
+# P(Ŷ=1 | Y=1, A=a) = P(Ŷ=1 | Y=1, A=b)
+# True Positive Rate (Recall) sollte gleich sein
+
+def equal_opportunity(y_true, y_pred, protected_attribute):
+    """
+    Berechnet Equal Opportunity Difference
+
+    Fokus: Qualifizierte (y_true=1) sollten gleiche TPR haben
+    """
+    from sklearn.metrics import recall_score
+
+    groups = np.unique(protected_attribute)
+
+    tpr_by_group = {}
+    for group in groups:
+        mask = protected_attribute == group
+        if y_true[mask].sum() > 0:  # Nur wenn positive Beispiele existieren
+            tpr = recall_score(y_true[mask], y_pred[mask])
+            tpr_by_group[group] = tpr
+        else:
+            tpr_by_group[group] = None
+
+    # Maximale Differenz
+    valid_tprs = [v for v in tpr_by_group.values() if v is not None]
+    if len(valid_tprs) > 0:
+        max_diff = max(valid_tprs) - min(valid_tprs)
+    else:
+        max_diff = 0
+
+    return max_diff, tpr_by_group
+
+# Beispiel
+diff, tprs = equal_opportunity(y_true, y_pred, gender)
+print(f"True Positive Rates: {tprs}")
+print(f"Equal Opportunity Difference: {diff:.3f}")</code>
+        </div>
+
+        <h3>4.3 Equalized Odds</h3>
+        <p>
+            Sowohl TPR als auch FPR sollten über Gruppen gleich sein.
+        </p>
+
+        <div class="code-block">
+<code># Equalized Odds
+# P(Ŷ=1 | Y=y, A=a) = P(Ŷ=1 | Y=y, A=b) für y ∈ {0,1}
+# Sowohl TPR als auch FPR sollten gleich sein
+
+def equalized_odds(y_true, y_pred, protected_attribute):
+    """
+    Berechnet Equalized Odds Difference
+
+    Prüft TPR und FPR über Gruppen
+    """
+    from sklearn.metrics import confusion_matrix
+
+    groups = np.unique(protected_attribute)
+
+    metrics_by_group = {}
+    for group in groups:
+        mask = protected_attribute == group
+
+        tn, fp, fn, tp = confusion_matrix(y_true[mask], y_pred[mask]).ravel()
+
+        tpr = tp / (tp + fn) if (tp + fn) > 0 else 0
+        fpr = fp / (fp + tn) if (fp + tn) > 0 else 0
+
+        metrics_by_group[group] = {
+            'TPR': tpr,
+            'FPR': fpr
+        }
+
+    # Maximale Differenzen
+    tprs = [m['TPR'] for m in metrics_by_group.values()]
+    fprs = [m['FPR'] for m in metrics_by_group.values()]
+
+    tpr_diff = max(tprs) - min(tprs)
+    fpr_diff = max(fprs) - min(fprs)
+
+    max_diff = max(tpr_diff, fpr_diff)
+
+    return max_diff, metrics_by_group
+
+# Beispiel
+diff, metrics = equalized_odds(y_true, y_pred, gender)
+print(f"Metrics by Group: {metrics}")
+print(f"Equalized Odds Difference: {diff:.3f}")</code>
+        </div>
+
+        <h2>5. Fairness-Metriken implementieren</h2>
+
+        <div class="code-block">
+<code>import numpy as np
+import pandas as pd
+from sklearn.metrics import confusion_matrix
+
+class FairnessEvaluator:
+    """
+    Umfassende Fairness-Evaluation für ML-Modelle
+    """
+
+    def __init__(self, y_true, y_pred, y_prob, protected_attrs):
+        """
+        Args:
+            y_true: True labels
+            y_pred: Predictions
+            y_prob: Prediction probabilities
+            protected_attrs: DataFrame mit geschützten Attributen
+        """
+        self.y_true = y_true
+        self.y_pred = y_pred
+        self.y_prob = y_prob
+        self.protected_attrs = protected_attrs
+        self.results = {}
+
+    def evaluate_all(self):
+        """Führt alle Fairness-Checks durch"""
+        print("=" * 80)
+        print("FAIRNESS EVALUATION REPORT")
+        print("=" * 80)
+
+        for attr in self.protected_attrs.columns:
+            print(f"\nProtected Attribute: {attr}")
+            print("-" * 80)
+
+            self._evaluate_demographic_parity(attr)
+            self._evaluate_equal_opportunity(attr)
+            self._evaluate_equalized_odds(attr)
+            self._evaluate_calibration(attr)
+
+        self.print_summary()
+
+    def _evaluate_demographic_parity(self, attr):
+        """Demographic Parity"""
+        groups = self.protected_attrs[attr].unique()
+        approval_rates = {}
+
+        for group in groups:
+            mask = self.protected_attrs[attr] == group
+            approval_rates[group] = self.y_pred[mask].mean()
+
+        diff = max(approval_rates.values()) - min(approval_rates.values())
+
+        print(f"\n1. Demographic Parity:")
+        for group, rate in approval_rates.items():
+            print(f"   {group}: {rate:.2%}")
+        print(f"   Difference: {diff:.3f} {'✓' if diff < 0.1 else '✗'}")
+
+        self.results[f'{attr}_demographic_parity'] = {
+            'rates': approval_rates,
+            'difference': diff,
+            'passed': diff < 0.1
+        }
+
+    def _evaluate_equal_opportunity(self, attr):
+        """Equal Opportunity"""
+        from sklearn.metrics import recall_score
+
+        groups = self.protected_attrs[attr].unique()
+        tprs = {}
+
+        for group in groups:
+            mask = self.protected_attrs[attr] == group
+            if self.y_true[mask].sum() > 0:
+                tprs[group] = recall_score(self.y_true[mask], self.y_pred[mask])
+
+        if len(tprs) > 0:
+            diff = max(tprs.values()) - min(tprs.values())
+
+            print(f"\n2. Equal Opportunity (TPR):")
+            for group, tpr in tprs.items():
+                print(f"   {group}: {tpr:.2%}")
+            print(f"   Difference: {diff:.3f} {'✓' if diff < 0.1 else '✗'}")
+
+            self.results[f'{attr}_equal_opportunity'] = {
+                'tprs': tprs,
+                'difference': diff,
+                'passed': diff < 0.1
+            }
+
+    def _evaluate_equalized_odds(self, attr):
+        """Equalized Odds"""
+        groups = self.protected_attrs[attr].unique()
+        metrics = {}
+
+        for group in groups:
+            mask = self.protected_attrs[attr] == group
+
+            try:
+                tn, fp, fn, tp = confusion_matrix(
+                    self.y_true[mask],
+                    self.y_pred[mask]
+                ).ravel()
+
+                tpr = tp / (tp + fn) if (tp + fn) > 0 else 0
+                fpr = fp / (fp + tn) if (fp + tn) > 0 else 0
+
+                metrics[group] = {'TPR': tpr, 'FPR': fpr}
+            except:
+                metrics[group] = {'TPR': 0, 'FPR': 0}
+
+        tprs = [m['TPR'] for m in metrics.values()]
+        fprs = [m['FPR'] for m in metrics.values()]
+
+        tpr_diff = max(tprs) - min(tprs)
+        fpr_diff = max(fprs) - min(fprs)
+        max_diff = max(tpr_diff, fpr_diff)
+
+        print(f"\n3. Equalized Odds:")
+        for group, m in metrics.items():
+            print(f"   {group}: TPR={m['TPR']:.2%}, FPR={m['FPR']:.2%}")
+        print(f"   Max Difference: {max_diff:.3f} {'✓' if max_diff < 0.1 else '✗'}")
+
+        self.results[f'{attr}_equalized_odds'] = {
+            'metrics': metrics,
+            'difference': max_diff,
+            'passed': max_diff < 0.1
+        }
+
+    def _evaluate_calibration(self, attr):
+        """Calibration (Predicted vs. Actual)"""
+        groups = self.protected_attrs[attr].unique()
+        calibration = {}
+
+        for group in groups:
+            mask = self.protected_attrs[attr] == group
+            predicted_mean = self.y_prob[mask].mean()
+            actual_mean = self.y_true[mask].mean()
+            calibration[group] = {
+                'predicted': predicted_mean,
+                'actual': actual_mean,
+                'diff': abs(predicted_mean - actual_mean)
+            }
+
+        print(f"\n4. Calibration:")
+        for group, cal in calibration.items():
+            print(f"   {group}: Pred={cal['predicted']:.2%}, "
+                  f"Actual={cal['actual']:.2%}, Diff={cal['diff']:.3f}")
+
+        self.results[f'{attr}_calibration'] = calibration
+
+    def print_summary(self):
+        """Druckt Zusammenfassung"""
+        print("\n" + "=" * 80)
+        print("SUMMARY")
+        print("=" * 80)
+
+        total_checks = sum(1 for k in self.results.keys()
+                          if 'passed' in self.results[k])
+        passed_checks = sum(1 for k in self.results.keys()
+                           if self.results[k].get('passed', False))
+
+        print(f"Passed: {passed_checks}/{total_checks} checks")
+
+        if passed_checks == total_checks:
+            print("\n✅ Model passes all fairness checks!")
+        else:
+            print(f"\n⚠️ Model failed {total_checks - passed_checks} fairness checks")
+            print("Review and mitigate bias before deployment!")
+
+    def get_fairness_report(self):
+        """Gibt detaillierten Report zurück"""
+        return self.results
+
+# Verwendung
+protected_attrs = pd.DataFrame({
+    'gender': gender,
+    'age_group': age_group
+})
+
+evaluator = FairnessEvaluator(
+    y_true=y_test,
+    y_pred=y_pred,
+    y_prob=y_prob,
+    protected_attrs=protected_attrs
+)
+
+evaluator.evaluate_all()
+report = evaluator.get_fairness_report()</code>
+        </div>
+
+        <h2>6. Bias Mitigation Strategien</h2>
+
+        <h3>6.1 Pre-processing: Data Reweighting</h3>
+        <div class="code-block">
+<code>from sklearn.utils.class_weight import compute_sample_weight
+
+def reweight_data_for_fairness(X, y, protected_attr):
+    """
+    Reweighted Daten um Bias zu reduzieren
+
+    Gibt jedem (Gruppe, Label)-Paar gleiches Gewicht
+    """
+    # Kombiniere geschütztes Attribut mit Label
+    groups = pd.Series(protected_attr).astype(str) + '_' + pd.Series(y).astype(str)
+
+    # Berechne Gewichte
+    weights = compute_sample_weight(
+        class_weight='balanced',
+        y=groups
+    )
+
+    print("Gewichte berechnet:")
+    for group in np.unique(protected_attr):
+        mask = protected_attr == group
+        avg_weight = weights[mask].mean()
+        print(f"  {group}: Durchschnittliches Gewicht = {avg_weight:.3f}")
+
+    return weights
+
+# Training mit Gewichten
+weights = reweight_data_for_fairness(X_train, y_train, gender_train)
+
+model = RandomForestClassifier()
+model.fit(X_train, y_train, sample_weight=weights)  # ✓ Mit Gewichten!</code>
+        </div>
+
+        <h3>6.2 In-processing: Fairness Constraints</h3>
+        <div class="code-block">
+<code># Fairness Constraints während des Trainings
+# Beispiel mit fairlearn Library
+
+from fairlearn.reductions import ExponentiatedGradient, DemographicParity
+from sklearn.linear_model import LogisticRegression
+
+# Base Estimator
+base_model = LogisticRegression(max_iter=1000)
+
+# Fairness-aware Training
+mitigator = ExponentiatedGradient(
+    estimator=base_model,
+    constraints=DemographicParity()  # Oder EqualizedOdds()
+)
+
+# Training
+mitigator.fit(X_train, y_train, sensitive_features=gender_train)
+
+# Prediction
+y_pred_fair = mitigator.predict(X_test)
+
+# Fairness Check
+from fairlearn.metrics import demographic_parity_difference
+
+dp_diff = demographic_parity_difference(
+    y_true=y_test,
+    y_pred=y_pred_fair,
+    sensitive_features=gender_test
+)
+
+print(f"Demographic Parity Difference: {dp_diff:.3f}")
+# Ziel: < 0.1</code>
+        </div>
+
+        <h3>6.3 Post-processing: Threshold Optimization</h3>
+        <div class="code-block">
+<code>from sklearn.metrics import roc_curve
+
+def optimize_thresholds_for_fairness(y_true, y_prob, protected_attr,
+                                      target_metric='equal_opportunity'):
+    """
+    Optimiert verschiedene Thresholds für jede Gruppe
+    um Fairness zu erreichen
+    """
+    groups = np.unique(protected_attr)
+    thresholds = {}
+
+    if target_metric == 'equal_opportunity':
+        # Gleiche TPR für alle Gruppen
+        target_tpr = 0.8  # Ziel-TPR
+
+        for group in groups:
+            mask = protected_attr == group
+
+            # ROC Curve
+            fpr, tpr, thresh = roc_curve(y_true[mask], y_prob[mask])
+
+            # Finde Threshold für Ziel-TPR
+            idx = np.argmin(np.abs(tpr - target_tpr))
+            thresholds[group] = thresh[idx]
+
+    elif target_metric == 'demographic_parity':
+        # Gleiche Approval Rate für alle Gruppen
+        target_rate = 0.5  # Ziel-Approval-Rate
+
+        for group in groups:
+            mask = protected_attr == group
+
+            # Sortiere Probabilities
+            sorted_probs = np.sort(y_prob[mask])[::-1]
+
+            # Finde Threshold für Ziel-Rate
+            idx = int(len(sorted_probs) * target_rate)
+            thresholds[group] = sorted_probs[idx] if idx < len(sorted_probs) else 0.5
+
+    print("Optimierte Thresholds:")
+    for group, thresh in thresholds.items():
+        print(f"  {group}: {thresh:.3f}")
+
+    return thresholds
+
+def predict_with_group_thresholds(y_prob, protected_attr, thresholds):
+    """
+    Wendet gruppenspezifische Thresholds an
+    """
+    y_pred = np.zeros(len(y_prob))
+
+    for group, thresh in thresholds.items():
+        mask = protected_attr == group
+        y_pred[mask] = (y_prob[mask] >= thresh).astype(int)
+
+    return y_pred
+
+# Verwendung
+thresholds = optimize_thresholds_for_fairness(
+    y_test, y_prob, gender_test,
+    target_metric='equal_opportunity'
+)
+
+y_pred_fair = predict_with_group_thresholds(y_prob, gender_test, thresholds)
+
+# Fairness Check
+evaluator = FairnessEvaluator(y_test, y_pred_fair, y_prob, protected_attrs_test)
+evaluator.evaluate_all()</code>
+        </div>
+
+        <h2>7. EU AI Act & Regulierung</h2>
+
+        <div class="info-box">
+            <strong>📜 EU AI Act (2024):</strong>
+            <p>
+                Der EU AI Act klassifiziert AI-Systeme nach Risiko und definiert
+                Anforderungen für Hochrisiko-Systeme.
+            </p>
+
+            <h4>Hochrisiko AI-Systeme im Finanzbereich:</h4>
+            <ul>
+                <li>Kreditwürdigkeitsprüfung (Credit Scoring)</li>
+                <li>Bonitätsbewertungen</li>
+                <li>Versicherungs-Pricing und Underwriting</li>
+                <li>Betrugserkennung (wenn es zu Ablehnung führt)</li>
+            </ul>
+
+            <h4>Anforderungen für Hochrisiko-Systeme:</h4>
+            <ul>
+                <li>✓ Risikomanagement-System</li>
+                <li>✓ Datenqualität und Data Governance</li>
+                <li>✓ Technische Dokumentation</li>
+                <li>✓ Transparenz und Information für Nutzer</li>
+                <li>✓ Menschliche Aufsicht (Human-in-the-loop)</li>
+                <li>✓ Robustheit, Accuracy, Cybersecurity</li>
+                <li>✓ Logging und Audit Trail</li>
+            </ul>
+        </div>
+
+        <h3>7.1 Compliance Checkliste</h3>
+
+        <div class="code-block">
+<code># EU AI Act Compliance Checkliste für Credit Scoring
+
+"""
+DATA GOVERNANCE
+"""
+# ☐ Datenherkunft dokumentiert
+# ☐ Datenqualität geprüft und dokumentiert
+# ☐ Repräsentativität der Daten nachgewiesen
+# ☐ Geschützte Attribute identifiziert
+# ☐ GDPR Compliance sichergestellt
+
+"""
+MODEL DEVELOPMENT
+"""
+# ☐ Entwicklungsprozess dokumentiert
+# ☐ Training Data dokumentiert (Herkunft, Größe, Eigenschaften)
+# ☐ Model Architecture dokumentiert
+# ☐ Hyperparameter dokumentiert
+# ☐ Training Process dokumentiert
+
+"""
+TESTING & VALIDATION
+"""
+# ☐ Test Daten dokumentiert (repräsentativ, unabhängig)
+# ☐ Performance Metriken dokumentiert
+# ☐ Fairness Tests durchgeführt und dokumentiert
+# ☐ Robustness Tests durchgeführt
+# ☐ Adversarial Testing durchgeführt
+# ☐ Edge Cases getestet
+
+"""
+RISK MANAGEMENT
+"""
+# ☐ Risiko-Assessment durchgeführt
+# ☐ Mitigation Strategien definiert
+# ☐ Monitoring Plan erstellt
+# ☐ Incident Response Plan definiert
+# ☐ Model Governance etabliert
+
+"""
+TRANSPARENCY & EXPLAINABILITY
+"""
+# ☐ Model Explanations verfügbar (SHAP, LIME)
+# ☐ User Information Material erstellt
+# ☐ Recht auf Erklärung implementiert
+# ☐ Ablehnungsgründe können kommuniziert werden
+
+"""
+HUMAN OVERSIGHT
+"""
+# ☐ Human-in-the-loop Prozess definiert
+# ☐ Eskalationsprozess für Edge Cases
+# ☐ Override-Mechanismus vorhanden
+# ☐ Regelmäßige Human Review
+
+"""
+LOGGING & AUDIT
+"""
+# ☐ Alle Predictions geloggt
+# ☐ Input Daten geloggt
+# ☐ Model Versionen getrackt
+# ☐ Audit Trail vorhanden
+# ☐ Retention Policy definiert
+
+"""
+MONITORING & MAINTENANCE
+"""
+# ☐ Performance Monitoring aktiv
+# ☐ Fairness Monitoring aktiv
+# ☐ Drift Detection aktiv
+# ☐ Retraining Prozess definiert
+# ☐ Update Prozedur dokumentiert</code>
+        </div>
+
+        <h2>8. Praktische Implementierung: Responsible AI Pipeline</h2>
+
+        <div class="code-block">
+<code>import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+import joblib
+from datetime import datetime
+
+class ResponsibleAIPipeline:
+    """
+    End-to-End Pipeline mit Fairness und Compliance
+    """
+
+    def __init__(self, protected_attributes):
+        self.protected_attributes = protected_attributes
+        self.model = None
+        self.fairness_report = None
+        self.audit_log = []
+
+    def train(self, X, y, protected_data):
+        """
+        Training mit Fairness Checks
+        """
+        print("=" * 60)
+        print("RESPONSIBLE AI TRAINING PIPELINE")
+        print("=" * 60)
+
+        # 1. Data Quality Check
+        print("\n1. Data Quality Check...")
+        self._check_data_quality(X, y)
+
+        # 2. Bias Detection in Training Data
+        print("\n2. Training Data Bias Check...")
+        self._check_training_bias(y, protected_data)
+
+        # 3. Split mit Stratifikation
+        print("\n3. Creating Train/Test Split...")
+        X_train, X_test, y_train, y_test, p_train, p_test = train_test_split(
+            X, y, protected_data,
+            test_size=0.2,
+            stratify=y,
+            random_state=42
+        )
+
+        # 4. Model Training
+        print("\n4. Training Model...")
+        self.model = RandomForestClassifier(
+            n_estimators=100,
+            max_depth=10,
+            random_state=42
+        )
+        self.model.fit(X_train, y_train)
+
+        # 5. Evaluation
+        print("\n5. Model Evaluation...")
+        y_pred = self.model.predict(X_test)
+        y_prob = self.model.predict_proba(X_test)[:, 1]
+
+        from sklearn.metrics import roc_auc_score, accuracy_score
+        auc = roc_auc_score(y_test, y_prob)
+        acc = accuracy_score(y_test, y_pred)
+
+        print(f"   Accuracy: {acc:.4f}")
+        print(f"   ROC-AUC:  {auc:.4f}")
+
+        # 6. Fairness Evaluation
+        print("\n6. Fairness Evaluation...")
+        evaluator = FairnessEvaluator(y_test, y_pred, y_prob, p_test)
+        evaluator.evaluate_all()
+        self.fairness_report = evaluator.get_fairness_report()
+
+        # 7. Explainability
+        print("\n7. Generating Explanations...")
+        self._generate_explanations(X_train, X_test)
+
+        # 8. Audit Log
+        self._log_training(X_train, y_train, auc, acc)
+
+        print("\n✓ Training completed!")
+
+    def _check_data_quality(self, X, y):
+        """Prüft Datenqualität"""
+        assert X.isnull().sum().sum() == 0, "Missing values detected!"
+        assert len(X) > 1000, "Insufficient data!"
+        assert y.mean() > 0.01, "Extremely imbalanced data!"
+        print("   ✓ Data quality checks passed")
+
+    def _check_training_bias(self, y, protected_data):
+        """Prüft auf Bias in Training Daten"""
+        for attr in protected_data.columns:
+            groups = protected_data[attr].unique()
+            rates = {}
+            for group in groups:
+                mask = protected_data[attr] == group
+                rates[group] = y[mask].mean()
+
+            diff = max(rates.values()) - min(rates.values())
+
+            print(f"   {attr}:")
+            for group, rate in rates.items():
+                print(f"     {group}: {rate:.2%}")
+
+            if diff > 0.2:
+                print(f"   ⚠️ WARNING: High label imbalance ({diff:.2%})")
+
+    def _generate_explanations(self, X_train, X_test):
+        """Generiert SHAP Explanations"""
+        try:
+            import shap
+
+            # SHAP für Random Forest
+            explainer = shap.TreeExplainer(self.model)
+            shap_values = explainer.shap_values(X_test[:100])
+
+            print("   ✓ SHAP explanations generated")
+            self.explainer = explainer
+
+        except ImportError:
+            print("   ⚠️ SHAP not available. Install with: pip install shap")
+
+    def _log_training(self, X_train, y_train, auc, acc):
+        """Loggt Training für Audit Trail"""
+        log_entry = {
+            'timestamp': datetime.now(),
+            'action': 'model_training',
+            'training_samples': len(X_train),
+            'positive_rate': y_train.mean(),
+            'accuracy': acc,
+            'auc': auc,
+            'model_version': '1.0'
+        }
+        self.audit_log.append(log_entry)
+
+    def predict_with_explanation(self, X_sample):
+        """
+        Prediction mit Erklärung (für EU AI Act Compliance)
+        """
+        # Prediction
+        prediction = self.model.predict([X_sample])[0]
+        probability = self.model.predict_proba([X_sample])[0][1]
+
+        # Explanation (Feature Importance für diese Prediction)
+        feature_importance = {}
+        if hasattr(self, 'explainer'):
+            import shap
+            shap_values = self.explainer.shap_values([X_sample])
+            # Feature contributions
+            for i, col in enumerate(X.columns):
+                feature_importance[col] = shap_values[1][0][i]
+
+        # Log Prediction
+        self._log_prediction(X_sample, prediction, probability)
+
+        return {
+            'prediction': int(prediction),
+            'probability': float(probability),
+            'explanation': feature_importance,
+            'model_version': '1.0',
+            'timestamp': datetime.now()
+        }
+
+    def _log_prediction(self, X_sample, prediction, probability):
+        """Loggt jede Prediction für Audit Trail"""
+        log_entry = {
+            'timestamp': datetime.now(),
+            'action': 'prediction',
+            'input': X_sample.tolist(),
+            'prediction': int(prediction),
+            'probability': float(probability)
+        }
+        self.audit_log.append(log_entry)
+
+    def save_for_compliance(self, path):
+        """
+        Speichert Modell mit Compliance-Dokumentation
+        """
+        import json
+
+        # Modell speichern
+        joblib.dump(self.model, f"{path}/model.pkl")
+
+        # Fairness Report
+        with open(f"{path}/fairness_report.json", 'w') as f:
+            json.dump(self.fairness_report, f, indent=2, default=str)
+
+        # Audit Log
+        with open(f"{path}/audit_log.json", 'w') as f:
+            json.dump(self.audit_log, f, indent=2, default=str)
+
+        print(f"✓ Model and compliance documentation saved to {path}/")
+
+# Verwendung
+pipeline = ResponsibleAIPipeline(
+    protected_attributes=['gender', 'age_group']
+)
+
+pipeline.train(X, y, protected_data)
+pipeline.save_for_compliance('models/credit_model_v1/')
+
+# Prediction mit Erklärung
+result = pipeline.predict_with_explanation(X_test.iloc[0])
+print(result)</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li><strong>Fairness ist essentiell:</strong> Nicht nur ethisch, auch rechtlich verpflichtend</li>
+                <li><strong>Verschiedene Fairness-Definitionen:</strong> Demographic Parity, Equal Opportunity, Equalized Odds</li>
+                <li><strong>Bias Mitigation:</strong> Pre-processing, In-processing, Post-processing Methoden</li>
+                <li><strong>EU AI Act:</strong> Strenge Anforderungen für Hochrisiko-Systeme im Finanzbereich</li>
+                <li><strong>Compliance:</strong> Dokumentation, Audit Trails, Explainability sind Pflicht</li>
+                <li><strong>Continuous Monitoring:</strong> Fairness muss auch in Produktion überwacht werden</li>
+                <li><strong>Human Oversight:</strong> KI unterstützt Entscheidungen, ersetzt sie nicht</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="02-best-practices.html" class="nav-button">← Vorherige Session</a>
+            <a href="04-projekt.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag6-03" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalisierte Empfehlungen - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>🎯 Personalisierte Empfehlungen</h1>
+        <div class="module-meta">
+            <span>📅 Tag 5 - Session 3</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>🤝 Recommendation Systems</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Recommendation Engines für Finanzprodukte entwickeln</li>
+            <li>Collaborative Filtering implementieren (User-Based, Item-Based)</li>
+            <li>Content-Based Filtering mit Feature Engineering anwenden</li>
+            <li>Hybrid Recommendation Systems aufbauen</li>
+            <li>Matrix Factorization und Deep Learning Ansätze nutzen</li>
+        </ul>
+
+        <h2>1. Einführung in Recommendation Systems</h2>
+        <p>
+            <strong>Recommendation Systems</strong> sind AI-Systeme, die Nutzern personalisierte
+            Vorschläge machen. Im Banking-Kontext empfehlen sie Finanzprodukte, Investitionen
+            oder Services basierend auf Kundenprofil und Verhalten.
+        </p>
+
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Ansatz</th>
+                    <th>Prinzip</th>
+                    <th>Vorteile</th>
+                    <th>Nachteile</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Collaborative Filtering</td>
+                    <td>Nutzer mit ähnlichen Präferenzen</td>
+                    <td>Keine Feature-Engineering nötig</td>
+                    <td>Cold Start Problem</td>
+                </tr>
+                <tr>
+                    <td>Content-Based</td>
+                    <td>Ähnlichkeit zwischen Produkten</td>
+                    <td>Funktioniert für neue Nutzer</td>
+                    <td>Begrenzte Diversität</td>
+                </tr>
+                <tr>
+                    <td>Hybrid</td>
+                    <td>Kombination mehrerer Ansätze</td>
+                    <td>Best of both worlds</td>
+                    <td>Komplexer zu implementieren</td>
+                </tr>
+                <tr>
+                    <td>Knowledge-Based</td>
+                    <td>Explizite Regeln und Constraints</td>
+                    <td>Erklärbar, regulierungskonform</td>
+                    <td>Weniger personalisiert</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <strong>💡 Business Impact:</strong> Personalisierte Empfehlungen steigern Cross-Selling
+            um 20-40% und erhöhen Customer Engagement um 60%. Amazon generiert 35% seines Umsatzes
+            durch Recommendations - im Banking ist das Potenzial ähnlich groß.
+        </div>
+
+        <h2>2. Collaborative Filtering</h2>
+        <p>
+            <strong>Collaborative Filtering</strong> nutzt das Verhalten vieler Nutzer, um
+            Empfehlungen zu generieren. "Kunden, die Produkt A kauften, kauften auch Produkt B."
+        </p>
+
+        <h3>2.1 User-Based Collaborative Filtering</h3>
+        <div class="code-block">
+<code># User-Based Collaborative Filtering
+import numpy as np
+import pandas as pd
+from sklearn.metrics.pairwise import cosine_similarity
+from scipy.sparse import csr_matrix
+
+# Beispiel: Kunden-Produkt Matrix
+# Rows = Kunden, Columns = Produkte, Values = Interaktionen (0/1 oder Rating)
+
+# Simulierte Daten: Welche Kunden haben welche Produkte?
+np.random.seed(42)
+n_customers = 500
+products = [
+    'Girokonto', 'Kreditkarte', 'Sparkonto', 'Depot', 'Baufinanzierung',
+    'Privatkredit', 'Versicherung', 'ETF-Sparplan', 'Festgeld', 'Business-Konto'
+]
+
+# User-Item-Matrix erstellen
+user_item_matrix = pd.DataFrame(
+    np.random.choice([0, 1], size=(n_customers, len(products)),
+                     p=[0.7, 0.3]),  # 30% haben ein Produkt
+    columns=products
+)
+
+# Basis-Produkte: Girokonto haben fast alle
+user_item_matrix['Girokonto'] = np.random.choice([0, 1], n_customers, p=[0.1, 0.9])
+
+# Korrelationen einbauen: Wer Kreditkarte hat, hat oft auch Sparkonto
+kreditkarte_users = user_item_matrix['Kreditkarte'] == 1
+user_item_matrix.loc[kreditkarte_users, 'Sparkonto'] = np.random.choice(
+    [0, 1], kreditkarte_users.sum(), p=[0.3, 0.7]
+)
+
+print("User-Item Matrix Shape:", user_item_matrix.shape)
+print("\nProdukt-Adoption:")
+print(user_item_matrix.sum().sort_values(ascending=False))
+
+# User-Similarity Matrix berechnen (Cosine Similarity)
+user_similarity = cosine_similarity(user_item_matrix)
+user_similarity_df = pd.DataFrame(
+    user_similarity,
+    index=user_item_matrix.index,
+    columns=user_item_matrix.index
+)
+
+class UserBasedCF:
+    def __init__(self, user_item_matrix, user_similarity, k=10):
+        self.user_item_matrix = user_item_matrix
+        self.user_similarity = user_similarity
+        self.k = k  # Anzahl ähnlicher Nutzer
+
+    def recommend(self, user_id, n_recommendations=5):
+        """Empfiehlt Produkte basierend auf ähnlichen Nutzern"""
+
+        # Finde k ähnlichste Nutzer (excluding self)
+        similar_users = self.user_similarity[user_id].argsort()[::-1][1:self.k+1]
+
+        # Produkte, die der Nutzer bereits hat
+        user_products = self.user_item_matrix.iloc[user_id]
+        owned_products = set(user_products[user_products == 1].index)
+
+        # Sammle Empfehlungen von ähnlichen Nutzern
+        recommendations = {}
+
+        for similar_user in similar_users:
+            similarity_score = self.user_similarity[user_id, similar_user]
+
+            # Produkte des ähnlichen Nutzers
+            similar_user_products = self.user_item_matrix.iloc[similar_user]
+
+            for product in similar_user_products[similar_user_products == 1].index:
+                if product not in owned_products:
+                    if product not in recommendations:
+                        recommendations[product] = 0
+                    recommendations[product] += similarity_score
+
+        # Sortiere nach Score
+        sorted_recs = sorted(recommendations.items(),
+                            key=lambda x: x[1], reverse=True)
+
+        return sorted_recs[:n_recommendations]
+
+# Beispiel-Empfehlungen
+cf_recommender = UserBasedCF(user_item_matrix, user_similarity, k=20)
+
+user_id = 0
+print(f"\nKunde {user_id} hat folgende Produkte:")
+print(user_item_matrix.iloc[user_id][user_item_matrix.iloc[user_id] == 1].index.tolist())
+
+recommendations = cf_recommender.recommend(user_id, n_recommendations=3)
+print(f"\nEmpfehlungen für Kunde {user_id}:")
+for product, score in recommendations:
+    print(f"  {product}: Score {score:.2f}")</code>
+        </div>
+
+        <h3>2.2 Item-Based Collaborative Filtering</h3>
+        <div class="code-block">
+<code># Item-Based Collaborative Filtering
+# Oft effizienter als User-Based, da Produkt-Ähnlichkeit stabiler ist
+
+class ItemBasedCF:
+    def __init__(self, user_item_matrix):
+        self.user_item_matrix = user_item_matrix
+
+        # Item-Similarity berechnen (Produkte als Rows)
+        item_item_matrix = user_item_matrix.T
+        self.item_similarity = cosine_similarity(item_item_matrix)
+        self.item_similarity_df = pd.DataFrame(
+            self.item_similarity,
+            index=user_item_matrix.columns,
+            columns=user_item_matrix.columns
+        )
+
+    def recommend(self, user_id, n_recommendations=5):
+        """Empfiehlt Produkte basierend auf Produkt-Ähnlichkeit"""
+
+        user_products = self.user_item_matrix.iloc[user_id]
+        owned_products = user_products[user_products == 1].index
+
+        # Sammle Empfehlungen basierend auf ähnlichen Produkten
+        recommendations = {}
+
+        for owned_product in owned_products:
+            # Finde ähnliche Produkte
+            similar_items = self.item_similarity_df[owned_product].sort_values(
+                ascending=False
+            )[1:]  # Exclude self
+
+            for product, similarity in similar_items.items():
+                if product not in owned_products:
+                    if product not in recommendations:
+                        recommendations[product] = 0
+                    recommendations[product] += similarity
+
+        sorted_recs = sorted(recommendations.items(),
+                            key=lambda x: x[1], reverse=True)
+
+        return sorted_recs[:n_recommendations]
+
+    def get_similar_products(self, product, n=5):
+        """Findet ähnliche Produkte"""
+        return self.item_similarity_df[product].sort_values(
+            ascending=False
+        )[1:n+1]
+
+# Item-Based Recommender
+item_cf = ItemBasedCF(user_item_matrix)
+
+print("\nProdukt-Ähnlichkeiten:")
+for product in ['Kreditkarte', 'Depot', 'Baufinanzierung']:
+    print(f"\nÄhnlich zu {product}:")
+    similar = item_cf.get_similar_products(product, n=3)
+    for sim_product, score in similar.items():
+        print(f"  {sim_product}: {score:.3f}")
+
+# Empfehlungen
+user_id = 5
+recs_item = item_cf.recommend(user_id, n_recommendations=3)
+print(f"\nItem-Based Empfehlungen für Kunde {user_id}:")
+for product, score in recs_item:
+    print(f"  {product}: Score {score:.2f}")</code>
+        </div>
+
+        <h3>2.3 Matrix Factorization (SVD)</h3>
+        <div class="code-block">
+<code># Matrix Factorization mit SVD für bessere Skalierbarkeit
+from sklearn.decomposition import TruncatedSVD
+from scipy.sparse import csr_matrix
+
+class MatrixFactorizationCF:
+    def __init__(self, user_item_matrix, n_factors=20):
+        self.user_item_matrix = user_item_matrix
+        self.n_factors = n_factors
+
+        # SVD für dimensionality reduction
+        # User-Item Matrix = User-Features × Item-Features^T
+        self.svd = TruncatedSVD(n_components=n_factors, random_state=42)
+
+        # Sparse Matrix für Effizienz
+        sparse_matrix = csr_matrix(user_item_matrix.values)
+        self.user_factors = self.svd.fit_transform(sparse_matrix)
+        self.item_factors = self.svd.components_.T
+
+    def predict_rating(self, user_id, item_idx):
+        """Vorhersage für User-Item-Paar"""
+        prediction = np.dot(self.user_factors[user_id], self.item_factors[item_idx])
+        return prediction
+
+    def recommend(self, user_id, n_recommendations=5):
+        """Empfiehlt Produkte basierend auf predicted ratings"""
+
+        user_products = self.user_item_matrix.iloc[user_id]
+        owned_products = set(user_products[user_products == 1].index)
+
+        # Predictions für alle Produkte
+        predictions = {}
+        for item_idx, product in enumerate(self.user_item_matrix.columns):
+            if product not in owned_products:
+                pred = self.predict_rating(user_id, item_idx)
+                predictions[product] = pred
+
+        sorted_recs = sorted(predictions.items(),
+                            key=lambda x: x[1], reverse=True)
+
+        return sorted_recs[:n_recommendations]
+
+# Matrix Factorization Recommender
+mf_recommender = MatrixFactorizationCF(user_item_matrix, n_factors=15)
+
+user_id = 10
+recs_mf = mf_recommender.recommend(user_id, n_recommendations=3)
+print(f"\nMatrix Factorization Empfehlungen für Kunde {user_id}:")
+for product, score in recs_mf:
+    print(f"  {product}: Score {score:.3f}")</code>
+        </div>
+
+        <h2>3. Content-Based Filtering</h2>
+        <p>
+            <strong>Content-Based Filtering</strong> empfiehlt Produkte basierend auf ihren
+            Eigenschaften und dem bisherigen Verhalten des Nutzers.
+        </p>
+
+        <div class="code-block">
+<code># Content-Based Filtering für Finanzprodukte
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Produkt-Features definieren
+product_features = pd.DataFrame({
+    'product': products,
+    'category': [
+        'Banking', 'Payment', 'Savings', 'Investment', 'Lending',
+        'Lending', 'Insurance', 'Investment', 'Savings', 'Banking'
+    ],
+    'risk_level': ['Low', 'Medium', 'Low', 'High', 'Medium',
+                   'Medium', 'Low', 'Medium', 'Low', 'Low'],
+    'return_potential': ['None', 'Low', 'Low', 'High', 'None',
+                        'None', 'None', 'Medium', 'Low', 'None'],
+    'liquidity': ['High', 'High', 'Medium', 'High', 'Low',
+                  'High', 'Medium', 'High', 'Low', 'High'],
+    'fees': ['Low', 'Medium', 'Low', 'Medium', 'High',
+             'Medium', 'High', 'Low', 'Low', 'Low'],
+    'description': [
+        'Girokonto für tägliche Transaktionen',
+        'Kreditkarte mit Cashback und Versicherungen',
+        'Sparkonto mit attraktiver Verzinsung',
+        'Wertpapierdepot für ETFs und Aktien',
+        'Baufinanzierung mit günstigen Zinsen',
+        'Privatkredit für persönliche Projekte',
+        'Versicherungspaket für finanzielle Sicherheit',
+        'ETF-Sparplan für langfristigen Vermögensaufbau',
+        'Festgeld mit garantierter Rendite',
+        'Business-Konto für Selbstständige und Unternehmen'
+    ]
+})
+
+class ContentBasedRecommender:
+    def __init__(self, product_features):
+        self.product_features = product_features
+
+        # One-Hot Encoding für kategorische Features
+        self.encoded_features = pd.get_dummies(
+            product_features[['category', 'risk_level', 'return_potential',
+                             'liquidity', 'fees']]
+        )
+
+        # TF-IDF für Beschreibungen
+        self.tfidf = TfidfVectorizer(stop_words='english', max_features=50)
+        tfidf_matrix = self.tfidf.fit_transform(product_features['description'])
+        tfidf_df = pd.DataFrame(
+            tfidf_matrix.toarray(),
+            columns=self.tfidf.get_feature_names_out()
+        )
+
+        # Kombiniere Features
+        self.combined_features = pd.concat([
+            self.encoded_features.reset_index(drop=True),
+            tfidf_df
+        ], axis=1)
+
+        # Produkt-Ähnlichkeit berechnen
+        self.product_similarity = cosine_similarity(self.combined_features)
+
+    def recommend_similar_products(self, product_name, n=5):
+        """Findet ähnliche Produkte basierend auf Features"""
+        product_idx = self.product_features[
+            self.product_features['product'] == product_name
+        ].index[0]
+
+        similarity_scores = list(enumerate(self.product_similarity[product_idx]))
+        similarity_scores = sorted(similarity_scores,
+                                  key=lambda x: x[1], reverse=True)[1:n+1]
+
+        recommendations = []
+        for idx, score in similarity_scores:
+            recommendations.append({
+                'product': self.product_features.iloc[idx]['product'],
+                'similarity': score,
+                'category': self.product_features.iloc[idx]['category']
+            })
+
+        return recommendations
+
+    def recommend_for_user_profile(self, user_profile, user_products, n=5):
+        """Empfiehlt basierend auf User-Profil"""
+
+        # Erstelle User-Feature-Vector basierend auf Profil
+        user_preferences = {
+            'risk_tolerance': user_profile.get('risk_tolerance', 'Medium'),
+            'investment_goal': user_profile.get('investment_goal', 'Growth'),
+            'liquidity_need': user_profile.get('liquidity_need', 'High')
+        }
+
+        scores = {}
+
+        for idx, product in self.product_features.iterrows():
+            if product['product'] in user_products:
+                continue  # Skip already owned products
+
+            score = 0
+
+            # Risk matching
+            if user_preferences['risk_tolerance'] == 'High' and \
+               product['risk_level'] in ['Medium', 'High']:
+                score += 2
+            elif user_preferences['risk_tolerance'] == 'Low' and \
+                 product['risk_level'] == 'Low':
+                score += 2
+
+            # Investment goal matching
+            if user_preferences['investment_goal'] == 'Growth' and \
+               product['return_potential'] in ['Medium', 'High']:
+                score += 2
+
+            # Liquidity matching
+            if user_preferences['liquidity_need'] == 'High' and \
+               product['liquidity'] == 'High':
+                score += 1
+
+            scores[product['product']] = score
+
+        sorted_recs = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+        return sorted_recs[:n]
+
+# Content-Based Recommender
+cb_recommender = ContentBasedRecommender(product_features)
+
+# Ähnliche Produkte
+print("\nÄhnliche Produkte zu 'Depot':")
+similar = cb_recommender.recommend_similar_products('Depot', n=3)
+for rec in similar:
+    print(f"  {rec['product']}: {rec['similarity']:.3f} ({rec['category']})")
+
+# User-Profile basierte Empfehlungen
+user_profile = {
+    'risk_tolerance': 'High',
+    'investment_goal': 'Growth',
+    'liquidity_need': 'Medium'
+}
+user_products = ['Girokonto', 'Kreditkarte']
+
+print("\nEmpfehlungen für risikofreudigen Anleger:")
+profile_recs = cb_recommender.recommend_for_user_profile(
+    user_profile, user_products, n=3
+)
+for product, score in profile_recs:
+    print(f"  {product}: Score {score}")</code>
+        </div>
+
+        <h2>4. Hybrid Recommendation System</h2>
+        <p>
+            <strong>Hybrid Systems</strong> kombinieren mehrere Ansätze, um die Stärken zu nutzen
+            und Schwächen zu kompensieren.
+        </p>
+
+        <div class="code-block">
+<code># Hybrid Recommendation System
+class HybridRecommender:
+    def __init__(self, cf_recommender, cb_recommender,
+                 cf_weight=0.6, cb_weight=0.4):
+        self.cf_recommender = cf_recommender
+        self.cb_recommender = cb_recommender
+        self.cf_weight = cf_weight
+        self.cb_weight = cb_weight
+
+    def recommend(self, user_id, user_profile, user_products, n_recommendations=5):
+        """
+        Hybrid-Empfehlungen durch gewichtete Kombination
+        """
+
+        # Collaborative Filtering Empfehlungen
+        cf_recs = self.cf_recommender.recommend(user_id, n_recommendations=10)
+        cf_scores = {product: score for product, score in cf_recs}
+
+        # Content-Based Empfehlungen
+        cb_recs = self.cb_recommender.recommend_for_user_profile(
+            user_profile, user_products, n=10
+        )
+        cb_scores = {product: score for product, score in cb_recs}
+
+        # Normalisiere Scores
+        if cf_scores:
+            cf_max = max(cf_scores.values())
+            cf_scores = {k: v/cf_max for k, v in cf_scores.items()}
+
+        if cb_scores:
+            cb_max = max(cb_scores.values())
+            cb_scores = {k: v/cb_max for k, v in cb_scores.items()}
+
+        # Kombiniere Scores
+        all_products = set(cf_scores.keys()) | set(cb_scores.keys())
+        hybrid_scores = {}
+
+        for product in all_products:
+            cf_score = cf_scores.get(product, 0)
+            cb_score = cb_scores.get(product, 0)
+
+            hybrid_score = (
+                self.cf_weight * cf_score +
+                self.cb_weight * cb_score
+            )
+            hybrid_scores[product] = hybrid_score
+
+        # Sortiere und gebe Top-N zurück
+        sorted_recs = sorted(hybrid_scores.items(),
+                            key=lambda x: x[1], reverse=True)
+
+        return sorted_recs[:n_recommendations]
+
+    def explain_recommendation(self, product, cf_score, cb_score):
+        """Erklärt warum ein Produkt empfohlen wurde"""
+        explanations = []
+
+        if cf_score > 0:
+            explanations.append(
+                f"Kunden mit ähnlichen Produkten haben {product} oft"
+            )
+
+        if cb_score > 0:
+            explanations.append(
+                f"{product} passt zu Ihrem Risikoprofil und Ihren Anlagezielen"
+            )
+
+        return " und ".join(explanations)
+
+# Hybrid Recommender
+hybrid_recommender = HybridRecommender(
+    mf_recommender, cb_recommender,
+    cf_weight=0.6, cb_weight=0.4
+)
+
+user_id = 15
+user_profile = {
+    'risk_tolerance': 'Medium',
+    'investment_goal': 'Balanced',
+    'liquidity_need': 'Medium'
+}
+user_products = user_item_matrix.iloc[user_id]
+owned = user_products[user_products == 1].index.tolist()
+
+print(f"\nKunde {user_id} besitzt: {owned}")
+print("\nHybrid-Empfehlungen:")
+hybrid_recs = hybrid_recommender.recommend(user_id, user_profile, owned, n_recommendations=5)
+for product, score in hybrid_recs:
+    print(f"  {product}: Score {score:.3f}")</code>
+        </div>
+
+        <h2>5. Deep Learning für Recommendations</h2>
+        <p>
+            Neuronale Netze können komplexe, nicht-lineare Beziehungen zwischen Features lernen.
+        </p>
+
+        <div class="code-block">
+<code># Neural Collaborative Filtering
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import Dataset, DataLoader
+
+class ProductRecommenderNN(nn.Module):
+    def __init__(self, n_users, n_products, embedding_dim=50, hidden_dims=[128, 64]):
+        super().__init__()
+
+        # Embeddings für Users und Products
+        self.user_embedding = nn.Embedding(n_users, embedding_dim)
+        self.product_embedding = nn.Embedding(n_products, embedding_dim)
+
+        # MLP für Interaktion
+        layers = []
+        input_dim = embedding_dim * 2
+
+        for hidden_dim in hidden_dims:
+            layers.append(nn.Linear(input_dim, hidden_dim))
+            layers.append(nn.ReLU())
+            layers.append(nn.Dropout(0.2))
+            input_dim = hidden_dim
+
+        layers.append(nn.Linear(input_dim, 1))
+        layers.append(nn.Sigmoid())
+
+        self.mlp = nn.Sequential(*layers)
+
+    def forward(self, user_ids, product_ids):
+        # Get embeddings
+        user_embed = self.user_embedding(user_ids)
+        product_embed = self.product_embedding(product_ids)
+
+        # Concatenate
+        x = torch.cat([user_embed, product_embed], dim=1)
+
+        # MLP
+        output = self.mlp(x)
+        return output.squeeze()
+
+class InteractionDataset(Dataset):
+    def __init__(self, user_item_matrix):
+        self.interactions = []
+
+        # Erstelle Trainingspaare (user, product, label)
+        for user_id in range(len(user_item_matrix)):
+            for product_id, value in enumerate(user_item_matrix.iloc[user_id]):
+                self.interactions.append((user_id, product_id, value))
+
+    def __len__(self):
+        return len(self.interactions)
+
+    def __getitem__(self, idx):
+        user_id, product_id, label = self.interactions[idx]
+        return (
+            torch.tensor(user_id, dtype=torch.long),
+            torch.tensor(product_id, dtype=torch.long),
+            torch.tensor(label, dtype=torch.float)
+        )
+
+class DeepRecommender:
+    def __init__(self, user_item_matrix, embedding_dim=50):
+        self.user_item_matrix = user_item_matrix
+        self.n_users = len(user_item_matrix)
+        self.n_products = len(user_item_matrix.columns)
+
+        self.model = ProductRecommenderNN(
+            self.n_users, self.n_products, embedding_dim
+        )
+
+    def train(self, epochs=10, batch_size=128, lr=0.001):
+        """Trainiert das Modell"""
+        dataset = InteractionDataset(self.user_item_matrix)
+        dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+
+        criterion = nn.BCELoss()
+        optimizer = optim.Adam(self.model.parameters(), lr=lr)
+
+        self.model.train()
+        for epoch in range(epochs):
+            total_loss = 0
+
+            for user_ids, product_ids, labels in dataloader:
+                optimizer.zero_grad()
+
+                predictions = self.model(user_ids, product_ids)
+                loss = criterion(predictions, labels)
+
+                loss.backward()
+                optimizer.step()
+
+                total_loss += loss.item()
+
+            if (epoch + 1) % 2 == 0:
+                print(f"Epoch {epoch+1}/{epochs}, Loss: {total_loss/len(dataloader):.4f}")
+
+    def recommend(self, user_id, n_recommendations=5):
+        """Empfiehlt Produkte für einen Nutzer"""
+        self.model.eval()
+
+        with torch.no_grad():
+            user_products = self.user_item_matrix.iloc[user_id]
+            owned_products = set(user_products[user_products == 1].index)
+
+            # Predictions für alle Produkte
+            user_tensor = torch.tensor([user_id] * self.n_products, dtype=torch.long)
+            product_tensor = torch.tensor(range(self.n_products), dtype=torch.long)
+
+            predictions = self.model(user_tensor, product_tensor).numpy()
+
+            # Erstelle Empfehlungen
+            recommendations = []
+            for product_id, score in enumerate(predictions):
+                product_name = self.user_item_matrix.columns[product_id]
+                if product_name not in owned_products:
+                    recommendations.append((product_name, score))
+
+            recommendations.sort(key=lambda x: x[1], reverse=True)
+            return recommendations[:n_recommendations]
+
+# Deep Learning Recommender (Training kann etwas dauern)
+print("\nTrainiere Neural Collaborative Filtering Modell...")
+deep_recommender = DeepRecommender(user_item_matrix, embedding_dim=30)
+deep_recommender.train(epochs=5, batch_size=64, lr=0.01)
+
+# Empfehlungen
+user_id = 20
+deep_recs = deep_recommender.recommend(user_id, n_recommendations=3)
+print(f"\nDeep Learning Empfehlungen für Kunde {user_id}:")
+for product, score in deep_recs:
+    print(f"  {product}: Score {score:.3f}")</code>
+        </div>
+
+        <h2>6. Evaluation von Recommendation Systems</h2>
+        <p>
+            Wichtige Metriken zur Evaluation von Empfehlungssystemen:
+        </p>
+
+        <div class="code-block">
+<code># Evaluation Metrics für Recommender Systems
+from sklearn.metrics import precision_score, recall_score, ndcg_score
+
+class RecommenderEvaluator:
+    def __init__(self, test_data):
+        self.test_data = test_data
+
+    def precision_at_k(self, recommendations, k=5):
+        """Precision@K: Anteil relevanter Items in Top-K"""
+        relevant = set(self.test_data)
+        recommended = set([item for item, _ in recommendations[:k]])
+
+        if len(recommended) == 0:
+            return 0
+
+        return len(relevant & recommended) / len(recommended)
+
+    def recall_at_k(self, recommendations, k=5):
+        """Recall@K: Anteil gefundener relevanter Items"""
+        relevant = set(self.test_data)
+        recommended = set([item for item, _ in recommendations[:k]])
+
+        if len(relevant) == 0:
+            return 0
+
+        return len(relevant & recommended) / len(relevant)
+
+    def mean_average_precision(self, recommendations):
+        """MAP: Durchschnittliche Precision über alle Positionen"""
+        relevant = set(self.test_data)
+        average_precision = 0
+        num_relevant = 0
+
+        for i, (item, _) in enumerate(recommendations, 1):
+            if item in relevant:
+                num_relevant += 1
+                precision_at_i = num_relevant / i
+                average_precision += precision_at_i
+
+        if num_relevant == 0:
+            return 0
+
+        return average_precision / len(relevant)
+
+    def coverage(self, all_recommendations, total_items):
+        """Coverage: Anteil aller Produkte, die empfohlen werden"""
+        recommended_items = set()
+        for recs in all_recommendations:
+            recommended_items.update([item for item, _ in recs])
+
+        return len(recommended_items) / total_items
+
+    def diversity(self, recommendations, item_similarity_matrix):
+        """Diversity: Durchschnittliche Unähnlichkeit der Empfehlungen"""
+        if len(recommendations) < 2:
+            return 0
+
+        items = [item for item, _ in recommendations]
+        similarities = []
+
+        for i in range(len(items)):
+            for j in range(i+1, len(items)):
+                sim = item_similarity_matrix.loc[items[i], items[j]]
+                similarities.append(1 - sim)  # Dissimilarity
+
+        return np.mean(similarities)
+
+# Beispiel-Evaluation
+test_products = ['Sparkonto', 'ETF-Sparplan']
+evaluator = RecommenderEvaluator(test_products)
+
+# Evaluiere verschiedene Recommender
+recommendations = hybrid_recs
+
+print("\n=== Evaluation ===")
+print(f"Precision@3: {evaluator.precision_at_k(recommendations, k=3):.3f}")
+print(f"Recall@3: {evaluator.recall_at_k(recommendations, k=3):.3f}")
+print(f"MAP: {evaluator.mean_average_precision(recommendations):.3f}")</code>
+        </div>
+
+        <h2>7. Business Rules & Compliance</h2>
+        <div class="warning-box">
+            <strong>⚠️ Wichtige Überlegungen:</strong>
+            <ul>
+                <li><strong>Regulierung:</strong> MiFID II verlangt Suitability-Checks bei Finanzprodukten</li>
+                <li><strong>Fairness:</strong> Keine Diskriminierung nach Alter, Geschlecht, Herkunft</li>
+                <li><strong>Transparenz:</strong> Erklärbare Empfehlungen (Explainable AI)</li>
+                <li><strong>Datenschutz:</strong> DSGVO-konforme Datenverarbeitung</li>
+                <li><strong>Risk Management:</strong> Keine riskanten Produkte an Risikoaverse</li>
+            </ul>
+        </div>
+
+        <div class="code-block">
+<code># Compliance-Layer für Empfehlungen
+class ComplianceLayer:
+    def __init__(self):
+        self.product_requirements = {
+            'Depot': {'min_income': 30000, 'min_age': 18, 'risk_tolerance': 'Medium'},
+            'Baufinanzierung': {'min_income': 40000, 'min_age': 21},
+            'ETF-Sparplan': {'min_age': 18, 'risk_tolerance': 'Medium'},
+            'Privatkredit': {'min_income': 25000, 'min_age': 18}
+        }
+
+    def is_suitable(self, product, user_profile):
+        """Prüft Eignung des Produkts für Kunden"""
+        if product not in self.product_requirements:
+            return True, "Keine spezifischen Anforderungen"
+
+        requirements = self.product_requirements[product]
+
+        # Income Check
+        if 'min_income' in requirements:
+            if user_profile.get('income', 0) < requirements['min_income']:
+                return False, f"Mindesteinkommen von {requirements['min_income']}€ erforderlich"
+
+        # Age Check
+        if 'min_age' in requirements:
+            if user_profile.get('age', 0) < requirements['min_age']:
+                return False, f"Mindestalter von {requirements['min_age']} Jahren erforderlich"
+
+        # Risk Tolerance
+        if 'risk_tolerance' in requirements:
+            user_risk = user_profile.get('risk_tolerance', 'Low')
+            required_risk = requirements['risk_tolerance']
+
+            risk_levels = {'Low': 0, 'Medium': 1, 'High': 2}
+            if risk_levels.get(user_risk, 0) < risk_levels.get(required_risk, 0):
+                return False, "Risikoprofil nicht geeignet"
+
+        return True, "Produkt geeignet"
+
+    def filter_recommendations(self, recommendations, user_profile):
+        """Filtert Empfehlungen nach Compliance"""
+        compliant_recs = []
+
+        for product, score in recommendations:
+            suitable, reason = self.is_suitable(product, user_profile)
+
+            if suitable:
+                compliant_recs.append({
+                    'product': product,
+                    'score': score,
+                    'reason': 'Empfohlen basierend auf Ihrem Profil'
+                })
+            else:
+                # Optional: Zeige auch ungeeignete Produkte mit Hinweis
+                pass
+
+        return compliant_recs
+
+# Compliance-geprüfte Empfehlungen
+compliance = ComplianceLayer()
+user_profile = {'income': 35000, 'age': 28, 'risk_tolerance': 'Medium'}
+
+compliant = compliance.filter_recommendations(hybrid_recs, user_profile)
+print("\n=== Compliance-geprüfte Empfehlungen ===")
+for rec in compliant[:5]:
+    print(f"{rec['product']}: {rec['score']:.3f} - {rec['reason']}")</code>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Collaborative Filtering nutzt Verhalten ähnlicher Nutzer</li>
+                <li>Content-Based Filtering empfiehlt basierend auf Produkt-Features</li>
+                <li>Hybrid Systems kombinieren mehrere Ansätze für beste Ergebnisse</li>
+                <li>Matrix Factorization (SVD) skaliert besser als klassisches CF</li>
+                <li>Deep Learning lernt komplexe, nicht-lineare Muster</li>
+                <li>Evaluation mit Precision, Recall, MAP, Diversity</li>
+                <li>Compliance-Layer essentiell für Finanzprodukte (MiFID II, Suitability)</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="02-analytics.html" class="nav-button">← Vorherige Session</a>
+            <a href="04-sentiment.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag5-03" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

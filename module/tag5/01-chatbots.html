@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbots im Banking - FinAI Academy</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="module-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <a href="../../index.html" class="brand-text">FinAI Academy</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Übersicht</a></li>
+            <li><a href="../../index.html#module">Module</a></li>
+            <li><a href="../../index.html#tools">Tools</a></li>
+        </ul>
+    </nav>
+
+    <header class="module-header">
+        <h1>💬 Chatbots im Banking</h1>
+        <div class="module-meta">
+            <span>📅 Tag 5 - Session 1</span>
+            <span>⏱️ 90 Minuten</span>
+            <span>🤖 Conversational AI</span>
+        </div>
+    </header>
+
+    <main class="module-content">
+        <h2>Lernziele dieser Session</h2>
+        <ul>
+            <li>Conversational AI und ihre Anwendung im Banking verstehen</li>
+            <li>Intent Recognition und Entity Extraction implementieren</li>
+            <li>Dialog Management Systeme entwickeln</li>
+            <li>LLMs für Kundenservice einsetzen</li>
+            <li>Chatbot-Architektur für Finanzinstitute aufbauen</li>
+        </ul>
+
+        <h2>1. Einführung in Banking Chatbots</h2>
+        <p>
+            <strong>Chatbots</strong> revolutionieren den Kundenservice im Finanzsektor. Sie ermöglichen
+            24/7 Verfügbarkeit, reduzieren Kosten und verbessern die Customer Experience durch
+            sofortige, personalisierte Antworten.
+        </p>
+
+        <h3>1.1 Einsatzgebiete im Banking</h3>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Bereich</th>
+                    <th>Anwendung</th>
+                    <th>Nutzen</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Kundenservice</td>
+                    <td>Kontostandabfragen, Transaktionshistorie</td>
+                    <td>80% Kostenreduktion bei Standardanfragen</td>
+                </tr>
+                <tr>
+                    <td>Beratung</td>
+                    <td>Produktempfehlungen, Anlageberatung</td>
+                    <td>Höhere Conversion-Rate</td>
+                </tr>
+                <tr>
+                    <td>Transaktionen</td>
+                    <td>Überweisungen, Zahlungen</td>
+                    <td>Schnellere Abwicklung</td>
+                </tr>
+                <tr>
+                    <td>Support</td>
+                    <td>Kartensperrung, PIN-Reset</td>
+                    <td>Sofortige Problemlösung</td>
+                </tr>
+                <tr>
+                    <td>Compliance</td>
+                    <td>KYC-Prozesse, Dokumentensammlung</td>
+                    <td>Automatisierte Compliance</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="info-box">
+            <strong>💡 Statistik:</strong> 67% der Kunden bevorzugen Self-Service-Kanäle für
+            einfache Bankgeschäfte. Chatbots können bis zu 85% der Standardanfragen automatisch
+            bearbeiten.
+        </div>
+
+        <h2>2. Intent Recognition - Absichtserkennung</h2>
+        <p>
+            <strong>Intent Recognition</strong> ist der Prozess, die Absicht des Nutzers aus einer
+            natürlichsprachlichen Eingabe zu extrahieren. Dies ist der erste Schritt jeder
+            Chatbot-Interaktion.
+        </p>
+
+        <h3>2.1 Klassische Ansätze</h3>
+        <div class="code-block">
+<code># Intent Classification mit scikit-learn
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import train_test_split
+
+# Trainingsdaten
+training_data = [
+    ("Wie hoch ist mein Kontostand?", "check_balance"),
+    ("Zeige mir meine letzten Transaktionen", "show_transactions"),
+    ("Ich möchte Geld überweisen", "transfer_money"),
+    ("Meine Karte wurde gestohlen", "block_card"),
+    ("Welche Kreditkarten bieten Sie an?", "product_inquiry"),
+    ("Was ist mein aktueller Kontostand?", "check_balance"),
+    ("Sende 100 Euro an Max Mustermann", "transfer_money"),
+    ("Zeig mir die Umsätze der letzten Woche", "show_transactions"),
+    ("Ich brauche eine neue Kreditkarte", "product_inquiry"),
+    ("Sperre bitte meine Karte", "block_card"),
+]
+
+# Daten vorbereiten
+texts = [text for text, _ in training_data]
+intents = [intent for _, intent in training_data]
+
+# Train-Test-Split
+X_train, X_test, y_train, y_test = train_test_split(
+    texts, intents, test_size=0.2, random_state=42
+)
+
+# Pipeline erstellen
+intent_classifier = Pipeline([
+    ('tfidf', TfidfVectorizer(ngram_range=(1, 2))),
+    ('clf', MultinomialNB())
+])
+
+# Training
+intent_classifier.fit(X_train, y_train)
+
+# Vorhersage
+test_queries = [
+    "Was ist auf meinem Konto?",
+    "Überweisung an Freund",
+    "Karte verloren"
+]
+
+for query in test_queries:
+    predicted_intent = intent_classifier.predict([query])[0]
+    confidence = max(intent_classifier.predict_proba([query])[0])
+    print(f"Query: {query}")
+    print(f"Intent: {predicted_intent}, Confidence: {confidence:.2f}\n")</code>
+        </div>
+
+        <h3>2.2 Deep Learning Ansätze</h3>
+        <div class="code-block">
+<code># Intent Classification mit Transformers
+from transformers import pipeline, AutoTokenizer, AutoModelForSequenceClassification
+import torch
+
+# Vortrainiertes deutsches Modell verwenden
+model_name = "deepset/gbert-base"
+
+# Custom Intent Classifier Training
+from transformers import Trainer, TrainingArguments
+import numpy as np
+
+class IntentClassifier:
+    def __init__(self, model_name="deepset/gbert-base"):
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        self.intents = [
+            "check_balance", "show_transactions", "transfer_money",
+            "block_card", "product_inquiry", "complaint", "appointment"
+        ]
+        self.model = AutoModelForSequenceClassification.from_pretrained(
+            model_name, num_labels=len(self.intents)
+        )
+
+    def predict(self, text):
+        inputs = self.tokenizer(text, return_tensors="pt",
+                               truncation=True, padding=True)
+
+        with torch.no_grad():
+            outputs = self.model(**inputs)
+            predictions = torch.nn.functional.softmax(outputs.logits, dim=-1)
+
+        confidence, predicted_class = torch.max(predictions, dim=1)
+        intent = self.intents[predicted_class.item()]
+
+        return {
+            "intent": intent,
+            "confidence": confidence.item(),
+            "all_scores": {
+                self.intents[i]: predictions[0][i].item()
+                for i in range(len(self.intents))
+            }
+        }
+
+# Verwendung
+classifier = IntentClassifier()
+result = classifier.predict("Ich möchte 500 Euro auf mein Sparkonto überweisen")
+print(f"Erkannte Absicht: {result['intent']}")
+print(f"Konfidenz: {result['confidence']:.2%}")</code>
+        </div>
+
+        <h2>3. Entity Extraction - Entitäten-Extraktion</h2>
+        <p>
+            Nach der Intent-Erkennung müssen relevante <strong>Entitäten</strong> (z.B. Beträge,
+            Kontonummern, Daten) aus der Eingabe extrahiert werden.
+        </p>
+
+        <div class="code-block">
+<code># Named Entity Recognition für Banking
+import spacy
+from spacy.training import Example
+import re
+
+# Custom NER für Banking-Entitäten
+class BankingNER:
+    def __init__(self):
+        self.nlp = spacy.load("de_core_news_sm")
+
+        # Custom Entities: MONEY, ACCOUNT, IBAN, DATE, PERSON
+
+    def extract_entities(self, text):
+        doc = self.nlp(text)
+        entities = {
+            "money": [],
+            "account": [],
+            "iban": [],
+            "date": [],
+            "person": []
+        }
+
+        # Geldbeträge extrahieren
+        money_pattern = r'(\d+(?:[.,]\d{2})?)\s*(?:Euro|EUR|€)'
+        for match in re.finditer(money_pattern, text):
+            entities["money"].append({
+                "value": match.group(1).replace(',', '.'),
+                "currency": "EUR",
+                "raw": match.group(0)
+            })
+
+        # IBANs extrahieren
+        iban_pattern = r'\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b'
+        for match in re.finditer(iban_pattern, text):
+            entities["iban"].append(match.group(0))
+
+        # Kontonummern
+        account_pattern = r'\b\d{8,10}\b'
+        for match in re.finditer(account_pattern, text):
+            if match.group(0) not in ' '.join(entities["iban"]):
+                entities["account"].append(match.group(0))
+
+        # Personen mit spaCy NER
+        for ent in doc.ents:
+            if ent.label_ == "PER":
+                entities["person"].append(ent.text)
+            elif ent.label_ == "DATE":
+                entities["date"].append(ent.text)
+
+        return entities
+
+# Beispiel
+ner = BankingNER()
+text = "Überweise 500 Euro an Max Mustermann auf IBAN DE89370400440532013000"
+entities = ner.extract_entities(text)
+
+print("Extrahierte Entitäten:")
+for entity_type, values in entities.items():
+    if values:
+        print(f"  {entity_type}: {values}")</code>
+        </div>
+
+        <h2>4. Dialog Management</h2>
+        <p>
+            <strong>Dialog Management</strong> steuert den Gesprächsfluss und verwaltet den
+            Kontext über mehrere Turns hinweg.
+        </p>
+
+        <h3>4.1 State-Based Dialog Management</h3>
+        <div class="code-block">
+<code># Einfaches Dialog Management System
+from enum import Enum
+from dataclasses import dataclass
+from typing import Dict, List, Optional
+
+class DialogState(Enum):
+    GREETING = "greeting"
+    INTENT_RECOGNITION = "intent_recognition"
+    SLOT_FILLING = "slot_filling"
+    CONFIRMATION = "confirmation"
+    EXECUTION = "execution"
+    CLOSING = "closing"
+
+@dataclass
+class DialogContext:
+    state: DialogState
+    intent: Optional[str] = None
+    slots: Dict[str, any] = None
+    missing_slots: List[str] = None
+    history: List[str] = None
+
+    def __post_init__(self):
+        if self.slots is None:
+            self.slots = {}
+        if self.missing_slots is None:
+            self.missing_slots = []
+        if self.history is None:
+            self.history = []
+
+class BankingDialogManager:
+    def __init__(self):
+        self.context = DialogContext(state=DialogState.GREETING)
+        self.intent_slots = {
+            "transfer_money": ["amount", "recipient", "iban"],
+            "check_balance": ["account_type"],
+            "show_transactions": ["date_from", "date_to"],
+            "block_card": ["card_number", "reason"]
+        }
+
+    def process_turn(self, user_input, intent, entities):
+        """Verarbeitet einen Dialog-Turn"""
+        self.context.history.append(user_input)
+
+        if self.context.state == DialogState.GREETING:
+            self.context.state = DialogState.INTENT_RECOGNITION
+            self.context.intent = intent
+            self.context.missing_slots = self.intent_slots.get(intent, []).copy()
+
+        # Slots aus Entitäten füllen
+        self._fill_slots(entities)
+
+        # Prüfen ob alle Slots gefüllt sind
+        if not self.context.missing_slots:
+            self.context.state = DialogState.CONFIRMATION
+            return self._generate_confirmation()
+        else:
+            self.context.state = DialogState.SLOT_FILLING
+            return self._ask_for_missing_slot()
+
+    def _fill_slots(self, entities):
+        """Füllt Slots basierend auf extrahierten Entitäten"""
+        slot_mapping = {
+            "amount": "money",
+            "recipient": "person",
+            "iban": "iban",
+            "date_from": "date",
+            "date_to": "date"
+        }
+
+        for slot in self.context.missing_slots.copy():
+            entity_type = slot_mapping.get(slot)
+            if entity_type and entity_type in entities and entities[entity_type]:
+                self.context.slots[slot] = entities[entity_type][0]
+                self.context.missing_slots.remove(slot)
+
+    def _ask_for_missing_slot(self):
+        """Fragt nach fehlendem Slot"""
+        slot = self.context.missing_slots[0]
+
+        questions = {
+            "amount": "Welchen Betrag möchten Sie überweisen?",
+            "recipient": "An wen soll die Überweisung gehen?",
+            "iban": "Wie lautet die IBAN des Empfängers?",
+            "account_type": "Welches Konto möchten Sie abfragen? (Girokonto/Sparkonto)",
+            "date_from": "Ab welchem Datum möchten Sie die Transaktionen sehen?",
+            "card_number": "Wie lautet die Kartennummer?"
+        }
+
+        return questions.get(slot, f"Bitte geben Sie {slot} an.")
+
+    def _generate_confirmation(self):
+        """Generiert Bestätigungsnachricht"""
+        if self.context.intent == "transfer_money":
+            return (f"Möchten Sie {self.context.slots['amount']} EUR an "
+                   f"{self.context.slots['recipient']} "
+                   f"(IBAN: {self.context.slots['iban']}) überweisen?")
+        return "Bitte bestätigen Sie die Aktion."
+
+# Beispiel-Dialog
+dm = BankingDialogManager()
+
+# Turn 1
+response = dm.process_turn(
+    "Ich möchte Geld überweisen",
+    intent="transfer_money",
+    entities={}
+)
+print(f"Bot: {response}")
+
+# Turn 2
+response = dm.process_turn(
+    "500 Euro",
+    intent="transfer_money",
+    entities={"money": [{"value": "500", "currency": "EUR"}]}
+)
+print(f"Bot: {response}")
+
+# Turn 3
+response = dm.process_turn(
+    "An Max Mustermann",
+    intent="transfer_money",
+    entities={"person": ["Max Mustermann"]}
+)
+print(f"Bot: {response}")</code>
+        </div>
+
+        <h2>5. LLM-basierte Chatbots</h2>
+        <p>
+            Moderne <strong>Large Language Models</strong> ermöglichen natürlichere, flexiblere
+            Konversationen ohne explizite Intent-Klassifikation.
+        </p>
+
+        <div class="code-block">
+<code># LLM-basierter Banking Chatbot mit GPT
+import openai
+from typing import List, Dict
+
+class LLMBankingChatbot:
+    def __init__(self, api_key: str):
+        openai.api_key = api_key
+        self.conversation_history: List[Dict] = []
+        self.system_prompt = """Du bist ein hilfreicher Banking-Assistent.
+
+Deine Aufgaben:
+- Beantworte Fragen zu Konten, Transaktionen und Produkten
+- Führe Kunden durch Prozesse (Überweisung, Kartensperrung, etc.)
+- Extrahiere relevante Informationen (Beträge, IBANs, Namen)
+- Bleibe professionell und sicherheitsbewusst
+
+Wichtige Sicherheitsregeln:
+- Führe KEINE Transaktionen direkt aus - leite zur Bestätigung weiter
+- Frage NIEMALS nach PIN oder Passwort
+- Bei sensiblen Anfragen: Authentifizierung über offizielle Kanäle
+
+Antworte präzise, freundlich und auf Deutsch."""
+
+        self.conversation_history.append({
+            "role": "system",
+            "content": self.system_prompt
+        })
+
+    def chat(self, user_message: str) -> str:
+        """Sendet Nachricht und erhält Antwort"""
+        self.conversation_history.append({
+            "role": "user",
+            "content": user_message
+        })
+
+        response = openai.ChatCompletion.create(
+            model="gpt-4",
+            messages=self.conversation_history,
+            temperature=0.7,
+            max_tokens=500
+        )
+
+        assistant_message = response.choices[0].message.content
+
+        self.conversation_history.append({
+            "role": "assistant",
+            "content": assistant_message
+        })
+
+        return assistant_message
+
+    def extract_intent_and_entities(self, user_message: str) -> Dict:
+        """Nutzt LLM zur Intent- und Entity-Extraktion"""
+        extraction_prompt = f"""Analysiere folgende Kundenanfrage und extrahiere:
+1. Intent (transfer_money, check_balance, show_transactions, block_card, product_inquiry)
+2. Entities (amount, recipient, iban, account_type, date_from, date_to, card_number)
+
+Anfrage: {user_message}
+
+Antworte im JSON-Format."""
+
+        response = openai.ChatCompletion.create(
+            model="gpt-4",
+            messages=[{"role": "user", "content": extraction_prompt}],
+            temperature=0
+        )
+
+        import json
+        try:
+            return json.loads(response.choices[0].message.content)
+        except:
+            return {"intent": "unknown", "entities": {}}
+
+# Beispiel-Verwendung
+# chatbot = LLMBankingChatbot(api_key="your-api-key")
+# response = chatbot.chat("Wie hoch ist mein Kontostand?")
+# print(response)</code>
+        </div>
+
+        <h2>6. Chatbot-Architektur für Banken</h2>
+        <p>
+            Eine produktionsreife Banking-Chatbot-Architektur benötigt mehrere Komponenten:
+        </p>
+
+        <div class="code-block">
+<code># Vollständige Chatbot-Architektur
+class EnterprisebankingChatbot:
+    def __init__(self):
+        # NLU Pipeline
+        self.intent_classifier = IntentClassifier()
+        self.entity_extractor = BankingNER()
+
+        # Dialog Management
+        self.dialog_manager = BankingDialogManager()
+
+        # Backend Integration
+        self.banking_api = BankingAPIClient()
+
+        # Security & Compliance
+        self.security_layer = SecurityLayer()
+        self.audit_logger = AuditLogger()
+
+        # Analytics
+        self.analytics = ChatbotAnalytics()
+
+    def process_message(self, user_id: str, message: str) -> Dict:
+        """Hauptverarbeitungslogik"""
+
+        # 1. Security Check
+        if not self.security_layer.validate_session(user_id):
+            return {"response": "Bitte authentifizieren Sie sich erneut."}
+
+        # 2. Intent & Entity Recognition
+        intent_result = self.intent_classifier.predict(message)
+        entities = self.entity_extractor.extract_entities(message)
+
+        # 3. Dialog Management
+        response = self.dialog_manager.process_turn(
+            message, intent_result['intent'], entities
+        )
+
+        # 4. Action Execution (bei Bestätigung)
+        if self.dialog_manager.context.state == DialogState.EXECUTION:
+            action_result = self._execute_action(
+                user_id,
+                self.dialog_manager.context.intent,
+                self.dialog_manager.context.slots
+            )
+            response = self._format_action_result(action_result)
+
+        # 5. Logging & Analytics
+        self.audit_logger.log_interaction(user_id, message, response)
+        self.analytics.track_conversation(
+            user_id, intent_result['intent'], intent_result['confidence']
+        )
+
+        return {
+            "response": response,
+            "intent": intent_result['intent'],
+            "confidence": intent_result['confidence'],
+            "state": self.dialog_manager.context.state.value
+        }
+
+    def _execute_action(self, user_id: str, intent: str, slots: Dict):
+        """Führt Backend-Aktionen aus"""
+        if intent == "transfer_money":
+            return self.banking_api.transfer(
+                user_id=user_id,
+                amount=slots['amount'],
+                recipient_iban=slots['iban']
+            )
+        elif intent == "check_balance":
+            return self.banking_api.get_balance(user_id)
+        elif intent == "block_card":
+            return self.banking_api.block_card(
+                user_id=user_id,
+                card_number=slots['card_number']
+            )
+
+        return {"status": "error", "message": "Unbekannte Aktion"}</code>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Sicherheitsaspekte:</strong>
+            <ul>
+                <li>Multi-Faktor-Authentifizierung für sensible Aktionen</li>
+                <li>Verschlüsselung aller Kommunikation (TLS 1.3)</li>
+                <li>Kein Speichern sensibler Daten (PIN, Passwörter) im Chatbot</li>
+                <li>Rate Limiting gegen Missbrauch</li>
+                <li>Compliance mit DSGVO und PSD2</li>
+                <li>Audit Logging aller Transaktionen</li>
+            </ul>
+        </div>
+
+        <h2>7. Performance-Metriken</h2>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Metrik</th>
+                    <th>Beschreibung</th>
+                    <th>Zielwert</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Intent Accuracy</td>
+                    <td>Korrekte Intent-Erkennung</td>
+                    <td>&gt; 95%</td>
+                </tr>
+                <tr>
+                    <td>Entity Extraction F1</td>
+                    <td>Präzision bei Entitäten-Extraktion</td>
+                    <td>&gt; 90%</td>
+                </tr>
+                <tr>
+                    <td>Conversation Success Rate</td>
+                    <td>Erfolgreich abgeschlossene Dialoge</td>
+                    <td>&gt; 85%</td>
+                </tr>
+                <tr>
+                    <td>Average Response Time</td>
+                    <td>Antwortzeit pro Nachricht</td>
+                    <td>&lt; 2 Sekunden</td>
+                </tr>
+                <tr>
+                    <td>Containment Rate</td>
+                    <td>Automatisch gelöste Anfragen</td>
+                    <td>&gt; 80%</td>
+                </tr>
+                <tr>
+                    <td>Customer Satisfaction</td>
+                    <td>CSAT Score</td>
+                    <td>&gt; 4.0/5.0</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>8. Best Practices</h2>
+        <div class="info-box">
+            <strong>💡 Empfehlungen:</strong>
+            <ul>
+                <li><strong>Hybrid Approach:</strong> Kombiniere regelbasierte und ML-Ansätze</li>
+                <li><strong>Graceful Degradation:</strong> Eskaliere zu Human-Agent bei Unsicherheit</li>
+                <li><strong>Continuous Learning:</strong> Nutze Feedback zur Modellverbesserung</li>
+                <li><strong>Multilingual Support:</strong> Unterstütze mehrere Sprachen</li>
+                <li><strong>Personality:</strong> Konsistente, freundliche Bot-Persönlichkeit</li>
+                <li><strong>Transparency:</strong> Kommuniziere klar, dass es ein Bot ist</li>
+            </ul>
+        </div>
+
+        <h2>Zusammenfassung</h2>
+        <div class="success-box">
+            <strong>✅ Key Takeaways:</strong>
+            <ul>
+                <li>Intent Recognition klassifiziert Nutzerabsichten mit ML/Deep Learning</li>
+                <li>Entity Extraction identifiziert relevante Informationen (Beträge, IBANs, etc.)</li>
+                <li>Dialog Management steuert Gesprächsfluss und Kontext</li>
+                <li>LLMs ermöglichen natürlichere, flexiblere Konversationen</li>
+                <li>Enterprise-Architektur benötigt Security, Compliance und Backend-Integration</li>
+                <li>Kontinuierliches Monitoring und Optimierung sind essentiell</li>
+            </ul>
+        </div>
+
+        <div class="navigation-buttons">
+            <a href="../../index.html#tag5" class="nav-button">← Zurück zur Übersicht</a>
+            <a href="02-analytics.html" class="nav-button">Nächste Session →</a>
+        </div>
+
+        <button class="nav-button complete-module-btn" data-module-id="tag5-01" style="margin-top: 1rem; width: 100%;">
+            Als abgeschlossen markieren
+        </button>
+    </main>
+
+    <script src="../../js/main.js"></script>
+</body>
+</html>

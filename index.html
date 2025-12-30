@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI im Finanzbereich - Kompletter Kurs</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🏦</span>
+            <span class="brand-text">FinAI Academy</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#accueil">Start</a></li>
+            <li><a href="#programm">Programm</a></li>
+            <li><a href="#module">Module</a></li>
+            <li><a href="#tools">Tools</a></li>
+            <li><a href="#ressourcen">Ressourcen</a></li>
+        </ul>
+        <div class="progress-container">
+            <span class="progress-text">Fortschritt: <span id="progress">0%</span></span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="accueil" class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">Intensivkurs 2025</div>
+            <h1>🤖 Künstliche Intelligenz<br>im Finanzwesen</h1>
+            <p class="hero-subtitle">Von den Grundlagen bis zur praktischen Implementierung - Ihr kompletter Leitfaden für AI in Banking, Trading und FinTech</p>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number">6</span>
+                    <span class="stat-label">Tage</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">42h</span>
+                    <span class="stat-label">Lerninhalt</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">30+</span>
+                    <span class="stat-label">Use Cases</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">50+</span>
+                    <span class="stat-label">Beispiele</span>
+                </div>
+            </div>
+            <a href="#programm" class="cta-button">Kurs starten</a>
+        </div>
+    </header>
+
+    <!-- Lernziele Section -->
+    <section id="programm" class="objectives">
+        <h2>🎯 Lernziele des Kurses</h2>
+        <div class="objectives-grid">
+            <div class="objective-card">
+                <span class="objective-icon">📊</span>
+                <h3>Grundlagen verstehen</h3>
+                <p>Machine Learning, Deep Learning und AI-Konzepte im Finanzkontext meistern</p>
+            </div>
+            <div class="objective-card">
+                <span class="objective-icon">🛡️</span>
+                <h3>Risiken managen</h3>
+                <p>Kreditrisiko-Modellierung und Fraud Detection mit modernen AI-Methoden</p>
+            </div>
+            <div class="objective-card">
+                <span class="objective-icon">📈</span>
+                <h3>Trading automatisieren</h3>
+                <p>Algorithmisches Trading und Portfolio-Optimierung mit AI</p>
+            </div>
+            <div class="objective-card">
+                <span class="objective-icon">⚖️</span>
+                <h3>Compliance sichern</h3>
+                <p>RegTech, KYC/AML und regulatorische Anforderungen mit AI erfüllen</p>
+            </div>
+            <div class="objective-card">
+                <span class="objective-icon">💬</span>
+                <h3>Kunden begeistern</h3>
+                <p>Chatbots, personalisierte Beratung und Customer Analytics</p>
+            </div>
+            <div class="objective-card">
+                <span class="objective-icon">🚀</span>
+                <h3>Praktisch umsetzen</h3>
+                <p>Best Practices, Tools und ethische Implementierung</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kursprogramm -->
+    <section id="module" class="program">
+        <h2>📚 Kursprogramm</h2>
+
+        <!-- Tag 1 -->
+        <div class="day-card" id="tag1">
+            <div class="day-header">
+                <div class="day-number">Tag 1</div>
+                <div class="day-title">
+                    <h3>🎓 Grundlagen: AI im Finanzsektor</h3>
+                    <span class="day-duration">7h Lernzeit</span>
+                </div>
+            </div>
+            <div class="day-content">
+                <div class="session">
+                    <div class="session-time">09:00 - 10:30</div>
+                    <div class="session-info">
+                        <h4>Einführung in AI und Machine Learning</h4>
+                        <p>Grundbegriffe, Geschichte und aktuelle Entwicklungen</p>
+                        <div class="session-resources">
+                            <a href="module/tag1/01-einfuehrung.html" class="resource-link">📄 Skript</a>
+                            <a href="module/tag1/slides/01-intro.html" class="resource-link">🎯 Slides</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">10:45 - 12:15</div>
+                    <div class="session-info">
+                        <h4>AI-Anwendungen im Banking</h4>
+                        <p>Überblick über Einsatzgebiete und Erfolgsbeispiele</p>
+                        <div class="session-resources">
+                            <a href="module/tag1/02-anwendungen.html" class="resource-link">📄 Skript</a>
+                            <a href="module/tag1/uebungen/01-analyse.html" class="resource-link">📝 Übung</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">13:30 - 15:00</div>
+                    <div class="session-info">
+                        <h4>Daten im Finanzwesen</h4>
+                        <p>Datentypen, Quellen und Qualitätsanforderungen</p>
+                        <div class="session-resources">
+                            <a href="module/tag1/03-daten.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag1/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">15:15 - 17:00</div>
+                    <div class="session-info">
+                        <h4>Erste ML-Modelle für Finanzdaten</h4>
+                        <p>Hands-on: Ihr erstes Prognosemodell</p>
+                        <div class="session-resources">
+                            <a href="module/tag1/04-erste-modelle.html" class="resource-link">📄 Skript</a>
+                            <a href="loesungen/tag1/" class="resource-link">✅ Lösung</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tag 2 -->
+        <div class="day-card" id="tag2">
+            <div class="day-header">
+                <div class="day-number">Tag 2</div>
+                <div class="day-title">
+                    <h3>🛡️ Risikomanagement & Fraud Detection</h3>
+                    <span class="day-duration">7h Lernzeit</span>
+                </div>
+            </div>
+            <div class="day-content">
+                <div class="session">
+                    <div class="session-time">09:00 - 10:30</div>
+                    <div class="session-info">
+                        <h4>Kreditrisiko-Modellierung</h4>
+                        <p>Credit Scoring mit Machine Learning</p>
+                        <div class="session-resources">
+                            <a href="module/tag2/01-kreditrisiko.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag2/credit-scoring/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">10:45 - 12:15</div>
+                    <div class="session-info">
+                        <h4>Fraud Detection Grundlagen</h4>
+                        <p>Betrugserkennung mit überwachtem Lernen</p>
+                        <div class="session-resources">
+                            <a href="module/tag2/02-fraud-basics.html" class="resource-link">📄 Skript</a>
+                            <a href="module/tag2/slides/02-fraud.html" class="resource-link">🎯 Slides</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">13:30 - 15:00</div>
+                    <div class="session-info">
+                        <h4>Anomalieerkennung</h4>
+                        <p>Unüberwachte Methoden für unbekannte Betrugsmuster</p>
+                        <div class="session-resources">
+                            <a href="module/tag2/03-anomalie.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag2/anomaly/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">15:15 - 17:00</div>
+                    <div class="session-info">
+                        <h4>Real-Time Fraud Detection</h4>
+                        <p>Echtzeit-Systeme und Streaming-Architekturen</p>
+                        <div class="session-resources">
+                            <a href="module/tag2/04-realtime.html" class="resource-link">📄 Skript</a>
+                            <a href="loesungen/tag2/" class="resource-link">✅ Lösung</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tag 3 -->
+        <div class="day-card" id="tag3">
+            <div class="day-header">
+                <div class="day-number">Tag 3</div>
+                <div class="day-title">
+                    <h3>📈 Algorithmischer Handel & Portfolio</h3>
+                    <span class="day-duration">7h Lernzeit</span>
+                </div>
+            </div>
+            <div class="day-content">
+                <div class="session">
+                    <div class="session-time">09:00 - 10:30</div>
+                    <div class="session-info">
+                        <h4>Einführung Algo-Trading</h4>
+                        <p>Grundlagen des algorithmischen Handels</p>
+                        <div class="session-resources">
+                            <a href="module/tag3/01-algo-intro.html" class="resource-link">📄 Skript</a>
+                            <a href="module/tag3/slides/01-trading.html" class="resource-link">🎯 Slides</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">10:45 - 12:15</div>
+                    <div class="session-info">
+                        <h4>ML für Kursprognosen</h4>
+                        <p>Time Series Forecasting und Feature Engineering</p>
+                        <div class="session-resources">
+                            <a href="module/tag3/02-prognosen.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag3/forecasting/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">13:30 - 15:00</div>
+                    <div class="session-info">
+                        <h4>Portfolio-Optimierung</h4>
+                        <p>Moderne Portfolio-Theorie meets AI</p>
+                        <div class="session-resources">
+                            <a href="module/tag3/03-portfolio.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag3/portfolio/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">15:15 - 17:00</div>
+                    <div class="session-info">
+                        <h4>Robo-Advisors</h4>
+                        <p>Automatisierte Anlageberatung entwickeln</p>
+                        <div class="session-resources">
+                            <a href="module/tag3/04-robo-advisor.html" class="resource-link">📄 Skript</a>
+                            <a href="loesungen/tag3/" class="resource-link">✅ Lösung</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tag 4 -->
+        <div class="day-card" id="tag4">
+            <div class="day-header">
+                <div class="day-number">Tag 4</div>
+                <div class="day-title">
+                    <h3>⚖️ RegTech & Compliance</h3>
+                    <span class="day-duration">7h Lernzeit</span>
+                </div>
+            </div>
+            <div class="day-content">
+                <div class="session">
+                    <div class="session-time">09:00 - 10:30</div>
+                    <div class="session-info">
+                        <h4>Regulatorische Landschaft</h4>
+                        <p>DSGVO, MiFID II, Basel III/IV und AI-Regulierung</p>
+                        <div class="session-resources">
+                            <a href="module/tag4/01-regulierung.html" class="resource-link">📄 Skript</a>
+                            <a href="module/tag4/slides/01-regtech.html" class="resource-link">🎯 Slides</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">10:45 - 12:15</div>
+                    <div class="session-info">
+                        <h4>KYC/AML mit AI</h4>
+                        <p>Automatisierte Identitätsprüfung und Geldwäsche-Erkennung</p>
+                        <div class="session-resources">
+                            <a href="module/tag4/02-kyc-aml.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag4/kyc/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">13:30 - 15:00</div>
+                    <div class="session-info">
+                        <h4>Dokumentenverarbeitung</h4>
+                        <p>NLP für Verträge, Reports und Compliance-Dokumente</p>
+                        <div class="session-resources">
+                            <a href="module/tag4/03-dokumente.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag4/nlp/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">15:15 - 17:00</div>
+                    <div class="session-info">
+                        <h4>Explainable AI für Compliance</h4>
+                        <p>Modell-Transparenz und Audit-Trails</p>
+                        <div class="session-resources">
+                            <a href="module/tag4/04-explainability.html" class="resource-link">📄 Skript</a>
+                            <a href="loesungen/tag4/" class="resource-link">✅ Lösung</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tag 5 -->
+        <div class="day-card" id="tag5">
+            <div class="day-header">
+                <div class="day-number">Tag 5</div>
+                <div class="day-title">
+                    <h3>💬 Kundenservice & Personalisierung</h3>
+                    <span class="day-duration">7h Lernzeit</span>
+                </div>
+            </div>
+            <div class="day-content">
+                <div class="session">
+                    <div class="session-time">09:00 - 10:30</div>
+                    <div class="session-info">
+                        <h4>Chatbots im Banking</h4>
+                        <p>Conversational AI für Finanzdienstleistungen</p>
+                        <div class="session-resources">
+                            <a href="module/tag5/01-chatbots.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag5/chatbot/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">10:45 - 12:15</div>
+                    <div class="session-info">
+                        <h4>Customer Analytics</h4>
+                        <p>Kundensegmentierung und Churn Prediction</p>
+                        <div class="session-resources">
+                            <a href="module/tag5/02-analytics.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag5/churn/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">13:30 - 15:00</div>
+                    <div class="session-info">
+                        <h4>Personalisierte Empfehlungen</h4>
+                        <p>Recommendation Engines für Finanzprodukte</p>
+                        <div class="session-resources">
+                            <a href="module/tag5/03-empfehlungen.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag5/recommendations/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">15:15 - 17:00</div>
+                    <div class="session-info">
+                        <h4>Sentiment-Analyse</h4>
+                        <p>Marktstimmung aus News und Social Media</p>
+                        <div class="session-resources">
+                            <a href="module/tag5/04-sentiment.html" class="resource-link">📄 Skript</a>
+                            <a href="loesungen/tag5/" class="resource-link">✅ Lösung</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tag 6 -->
+        <div class="day-card" id="tag6">
+            <div class="day-header">
+                <div class="day-number">Tag 6</div>
+                <div class="day-title">
+                    <h3>🚀 Praktische Implementierung</h3>
+                    <span class="day-duration">7h Lernzeit</span>
+                </div>
+            </div>
+            <div class="day-content">
+                <div class="session">
+                    <div class="session-time">09:00 - 10:30</div>
+                    <div class="session-info">
+                        <h4>MLOps für Finance</h4>
+                        <p>Deployment, Monitoring und Model Governance</p>
+                        <div class="session-resources">
+                            <a href="module/tag6/01-mlops.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag6/mlops/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">10:45 - 12:15</div>
+                    <div class="session-info">
+                        <h4>Best Practices & Do's and Don'ts</h4>
+                        <p>Bewährte Methoden und häufige Fehler vermeiden</p>
+                        <div class="session-resources">
+                            <a href="module/tag6/02-best-practices.html" class="resource-link">📄 Skript</a>
+                            <a href="module/tag6/checklisten/" class="resource-link">✅ Checklisten</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">13:30 - 15:00</div>
+                    <div class="session-info">
+                        <h4>Ethik und Fairness</h4>
+                        <p>Bias-Erkennung und faire AI-Systeme</p>
+                        <div class="session-resources">
+                            <a href="module/tag6/03-ethik.html" class="resource-link">📄 Skript</a>
+                            <a href="beispiele/tag6/fairness/" class="resource-link">💻 Code</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="session">
+                    <div class="session-time">15:15 - 17:00</div>
+                    <div class="session-info">
+                        <h4>Abschlussprojekt</h4>
+                        <p>End-to-End AI-Lösung entwickeln</p>
+                        <div class="session-resources">
+                            <a href="module/tag6/04-projekt.html" class="resource-link">📄 Skript</a>
+                            <a href="loesungen/tag6/" class="resource-link">✅ Lösung</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Use Cases Section -->
+    <section id="usecases" class="usecases">
+        <h2>🏢 Praxis Use Cases</h2>
+        <div class="usecase-grid">
+            <div class="usecase-card">
+                <div class="usecase-icon">🏦</div>
+                <h3>Deutsche Bank</h3>
+                <p>AI-gestützte Kreditentscheidungen in Sekunden statt Tagen</p>
+                <a href="usecases/deutsche-bank.html">Case Study lesen</a>
+            </div>
+            <div class="usecase-card">
+                <div class="usecase-icon">💳</div>
+                <h3>PayPal</h3>
+                <p>Fraud Detection mit 99.9% Genauigkeit</p>
+                <a href="usecases/paypal.html">Case Study lesen</a>
+            </div>
+            <div class="usecase-card">
+                <div class="usecase-icon">📊</div>
+                <h3>BlackRock</h3>
+                <p>Aladdin: AI-Portfolio-Management für Billionen</p>
+                <a href="usecases/blackrock.html">Case Study lesen</a>
+            </div>
+            <div class="usecase-card">
+                <div class="usecase-icon">🤖</div>
+                <h3>N26</h3>
+                <p>Vollautomatisches KYC in unter 5 Minuten</p>
+                <a href="usecases/n26.html">Case Study lesen</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section id="tools" class="tools">
+        <h2>🛠️ Tools & Frameworks</h2>
+        <div class="tools-grid">
+            <div class="tool-card">
+                <div class="tool-header">
+                    <span class="tool-type">Python Library</span>
+                    <span class="tool-free">Kostenlos</span>
+                </div>
+                <h3>scikit-learn</h3>
+                <p>Machine Learning für Kreditscoring und Klassifikation</p>
+                <a href="https://scikit-learn.org" target="_blank" class="tool-link">Zugriff</a>
+            </div>
+            <div class="tool-card">
+                <div class="tool-header">
+                    <span class="tool-type">Deep Learning</span>
+                    <span class="tool-free">Kostenlos</span>
+                </div>
+                <h3>TensorFlow / PyTorch</h3>
+                <p>Neuronale Netze für komplexe Finanzmodelle</p>
+                <a href="https://tensorflow.org" target="_blank" class="tool-link">Zugriff</a>
+            </div>
+            <div class="tool-card">
+                <div class="tool-header">
+                    <span class="tool-type">Time Series</span>
+                    <span class="tool-free">Kostenlos</span>
+                </div>
+                <h3>Prophet / statsmodels</h3>
+                <p>Zeitreihenprognosen für Kurse und Trends</p>
+                <a href="https://facebook.github.io/prophet/" target="_blank" class="tool-link">Zugriff</a>
+            </div>
+            <div class="tool-card">
+                <div class="tool-header">
+                    <span class="tool-type">NLP</span>
+                    <span class="tool-free">Kostenlos</span>
+                </div>
+                <h3>Hugging Face Transformers</h3>
+                <p>Sentiment-Analyse und Dokumentenverarbeitung</p>
+                <a href="https://huggingface.co" target="_blank" class="tool-link">Zugriff</a>
+            </div>
+            <div class="tool-card">
+                <div class="tool-header">
+                    <span class="tool-type">Explainability</span>
+                    <span class="tool-free">Kostenlos</span>
+                </div>
+                <h3>SHAP / LIME</h3>
+                <p>Modelltransparenz für Compliance</p>
+                <a href="https://shap.readthedocs.io" target="_blank" class="tool-link">Zugriff</a>
+            </div>
+            <div class="tool-card">
+                <div class="tool-header">
+                    <span class="tool-type">MLOps</span>
+                    <span class="tool-free">Kostenlos</span>
+                </div>
+                <h3>MLflow</h3>
+                <p>Model Tracking und Deployment</p>
+                <a href="https://mlflow.org" target="_blank" class="tool-link">Zugriff</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Do's and Don'ts -->
+    <section id="ressourcen" class="dos-donts">
+        <h2>✅ Do's and ❌ Don'ts</h2>
+        <div class="dos-donts-container">
+            <div class="dos">
+                <h3>✅ Do's</h3>
+                <ul>
+                    <li>Datenqualität vor Modellkomplexität priorisieren</li>
+                    <li>Modelle regelmäßig auf Bias und Fairness prüfen</li>
+                    <li>Explainability von Anfang an einplanen</li>
+                    <li>Robuste Backtesting-Frameworks nutzen</li>
+                    <li>Feature Engineering mit Domänenwissen kombinieren</li>
+                    <li>Regulatorische Anforderungen früh einbeziehen</li>
+                    <li>Monitoring und Alerting implementieren</li>
+                    <li>Dokumentation und Audit-Trails führen</li>
+                </ul>
+            </div>
+            <div class="donts">
+                <h3>❌ Don'ts</h3>
+                <ul>
+                    <li>Modelle blind auf Produktionsdaten anwenden</li>
+                    <li>Overfitting ignorieren - besonders bei Finanzdaten</li>
+                    <li>Black-Box-Modelle ohne Erklärbarkeit einsetzen</li>
+                    <li>Look-ahead Bias beim Training übersehen</li>
+                    <li>Nur auf historische Performance vertrauen</li>
+                    <li>Regulatorische Compliance nachträglich behandeln</li>
+                    <li>Model Drift ohne Monitoring laufen lassen</li>
+                    <li>Sensible Daten ohne Anonymisierung verarbeiten</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Zusammenfassung -->
+    <section class="summary">
+        <h2>📋 Kursübersicht</h2>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Tag</th>
+                    <th>Thema</th>
+                    <th>Schwerpunkte</th>
+                    <th>Materialien</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>Grundlagen</td>
+                    <td>ML-Basics, Finanzdaten, erste Modelle</td>
+                    <td>4 Skripte, 2 Übungen</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Risikomanagement</td>
+                    <td>Credit Scoring, Fraud Detection, Anomalien</td>
+                    <td>4 Skripte, 3 Code-Beispiele</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Trading & Portfolio</td>
+                    <td>Algo-Trading, Prognosen, Robo-Advisors</td>
+                    <td>4 Skripte, 4 Code-Beispiele</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>RegTech</td>
+                    <td>KYC/AML, NLP, Explainability</td>
+                    <td>4 Skripte, 3 Code-Beispiele</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>Kundenservice</td>
+                    <td>Chatbots, Analytics, Sentiment</td>
+                    <td>4 Skripte, 4 Code-Beispiele</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td>Implementierung</td>
+                    <td>MLOps, Best Practices, Ethik, Projekt</td>
+                    <td>4 Skripte, Checklisten</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>🏦 FinAI Academy</h4>
+                <p>Ihr Komplettkurs für AI im Finanzwesen</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#programm">Programm</a></li>
+                    <li><a href="#tools">Tools</a></li>
+                    <li><a href="glossar.html">Glossar</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Ressourcen</h4>
+                <ul>
+                    <li><a href="literatur.html">Literatur</a></li>
+                    <li><a href="datasets.html">Datasets</a></li>
+                    <li><a href="faq.html">FAQ</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 FinAI Academy - AI im Finanzwesen</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
